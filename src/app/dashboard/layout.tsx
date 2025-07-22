@@ -32,7 +32,14 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const isActive = (path: string) => pathname.startsWith(path) && (path === "/dashboard" ? pathname === path : true)
+  const isActive = (path: string) => {
+    // Exact match for /dashboard
+    if (path === "/dashboard") {
+      return pathname === path;
+    }
+    // Starts with for other paths
+    return pathname.startsWith(path);
+  }
 
   return (
     <SidebarProvider>
