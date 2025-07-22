@@ -25,7 +25,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-slate-900 p-4">
+    <div className="flex items-center justify-center min-h-screen p-4">
        <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
       <Card className="mx-auto max-w-md w-full z-10 bg-slate-900/80 backdrop-blur-sm border-slate-700/50">
         <CardHeader>

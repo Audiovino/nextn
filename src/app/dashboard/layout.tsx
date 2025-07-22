@@ -119,11 +119,11 @@ export default function DashboardLayout({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="flex h-12 items-center justify-between border-b bg-background/50 backdrop-blur-sm px-4">
+        <header className="flex h-12 items-center justify-between border-b bg-transparent px-4">
             <SidebarTrigger />
             <HeaderTitle />
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background">
+        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-transparent">
             {children}
         </main>
       </SidebarInset>

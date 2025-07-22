@@ -28,7 +28,7 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 
 export default function Home() {
   return (
-    <div className="bg-slate-900 text-white min-h-screen overflow-x-hidden">
+    <div className="text-white min-h-screen overflow-x-hidden">
       <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
         <div className="container mx-auto flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2 group">
@@ -75,7 +75,7 @@ export default function Home() {
           </div>
         </section>
         
-        <section className="py-24 bg-slate-900">
+        <section className="py-24">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
@@ -93,7 +93,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="bg-slate-900 border-t border-slate-800 py-8">
+      <footer className="border-t border-slate-800 py-8">
         <div className="container mx-auto px-4 text-center text-slate-400">
           <p>&copy; 2024 Conexión Directa. Todos los derechos reservados.</p>
           <div className="flex justify-center gap-4 mt-4">

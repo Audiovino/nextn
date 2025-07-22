@@ -40,7 +40,7 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 345 35% 15%;
     --foreground: 0 0% 98%;
     --card: 222.2 84% 4.9%;
     --card-foreground: 0 0% 98%;
@@ -76,6 +76,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  .dark body {
+    background-image: linear-gradient(to right top, #4c1d35, #4f1c32, #521a2e, #55192a, #571726);
   }
 }
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export default function TosPage() {
     return (
-        <div className="bg-slate-900 min-h-screen text-slate-300">
+        <div className="min-h-screen text-slate-300">
             <header className="py-4 px-4 md:px-8">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">

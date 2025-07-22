@@ -27,7 +27,7 @@ const faqs = [
 
 export default function FaqPage() {
     return (
-        <div className="bg-slate-900 min-h-screen">
+        <div className="min-h-screen">
             <header className="py-4 px-4 md:px-8">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
