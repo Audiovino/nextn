@@ -19,7 +19,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 
-const buildings = [
+const initialBuildings = [
   { id: 1, address: "Avellaneda 1200", neighborhood: "Caballito", notices: [
     { type: "Venta", text: "Alguien quiere vender" }
   ]},
@@ -28,7 +28,7 @@ const buildings = [
     { type: "Sin Novedades", text: "Encargado aún no consultó." }
   ]},
   { id: 4, address: "Av. Cabildo 800", neighborhood: "Belgrano", notices: [
-      { type: "Compra", text: "Alguien quiere comprar." },
+      { type: "Venta", text: "Alguien quiere vender." },
       { type: "Alquiler", text: "Alguien quiere alquilar." }
   ]},
 ];
@@ -45,10 +45,34 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 1000));
     // For now, we'll just return a success message.
-    return { success: true, message: "Aviso creado exitosamente." };
+    const typeMapping = {
+      sell: "Venta",
+      rent: "Alquiler",
+      buy: "Compra",
+      none: "Sin Novedades",
+    }
+    const noticeText = {
+      sell: "Sé que alguien quiere VENDER",
+      rent: "Sé que alguien quiere ALQUILAR",
+      buy: "Sé que alguien quiere COMPRAR",
+      none: "Sin Novedades",
+    }
+    const newNotice = {
+        type: typeMapping[values.type],
+        text: values.details || noticeText[values.type],
+    }
+    return { success: true, message: "Aviso creado exitosamente.", notice: newNotice };
 }
 
-function CreateNoticeDialog({ buildingAddress }: { buildingAddress: string }) {
+function CreateNoticeDialog({ 
+    buildingId, 
+    buildingAddress, 
+    onNoticeCreated 
+}: { 
+    buildingId: number, 
+    buildingAddress: string, 
+    onNoticeCreated: (buildingId: number, notice: any) => void 
+}) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -65,11 +89,12 @@ function CreateNoticeDialog({ buildingAddress }: { buildingAddress: string }) {
     const result = await createNoticeAction(values);
     setIsSubmitting(false);
 
-    if (result.success) {
+    if (result.success && result.notice) {
       toast({
         title: "¡Éxito!",
         description: result.message,
       });
+      onNoticeCreated(buildingId, result.notice);
       setOpen(false);
       form.reset();
     } else {
@@ -174,6 +199,23 @@ function CreateNoticeDialog({ buildingAddress }: { buildingAddress: string }) {
 
 
 export default function ManagerDashboard() {
+  const [buildings, setBuildings] = React.useState(initialBuildings);
+
+  const handleNoticeCreated = (buildingId: number, notice: any) => {
+    setBuildings(currentBuildings => 
+      currentBuildings.map(building => {
+        if (building.id === buildingId) {
+          // Si el primer aviso es "Sin Novedades", lo reemplazamos. Si no, agregamos el nuevo.
+          const newNotices = building.notices.length === 1 && building.notices[0].type === "Sin Novedades"
+            ? [notice]
+            : [...building.notices, notice];
+          return { ...building, notices: newNotices };
+        }
+        return building;
+      })
+    );
+  };
+
   return (
     <div className="flex flex-col h-full">
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
@@ -235,7 +277,11 @@ export default function ManagerDashboard() {
               )}
             </CardContent>
             <CardFooter>
-               <CreateNoticeDialog buildingAddress={building.address} />
+               <CreateNoticeDialog 
+                buildingId={building.id} 
+                buildingAddress={building.address} 
+                onNoticeCreated={handleNoticeCreated} 
+               />
             </CardFooter>
           </Card>
         ))}
