@@ -11,20 +11,18 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const buildings = [
   { id: 1, name: "Edificio A.C.A.", address: "Avellaneda 1200", notices: [
-    { type: "Venta", text: "Posible 2 ambientes.", details: "Piso 5, contrafrente. Con cochera." }
+    { type: "Venta", text: "Alguien quiere vender" }
   ]},
   { id: 2, name: "Consorcio Av. San Martín", address: "Av. San Martín 2550", notices: []},
   { id: 3, name: "Torres del Sol", address: "Uriarte 2100", notices: [
-    { type: "Sin Novedades", text: "Encargado aún no consultó.", details: "" }
+    { type: "Sin Novedades", text: "Encargado aún no consultó." }
   ]},
   { id: 4, name: "Complejo Residencial", address: "Av. Cabildo 800", notices: [
-      { type: "Compra", text: "Propietario busca comprar.", details: "" },
-      { type: "Alquiler", text: "3 ambientes libre en 30 días.", details: "Piso 10, frente." }
+      { type: "Compra", text: "Alguien quiere comprar." },
+      { type: "Alquiler", text: "Alguien quiere alquilar." }
   ]},
 ];
 
@@ -74,7 +72,6 @@ export default function ManagerDashboard() {
                                 {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500" /> : <MessageCircle className="h-4 w-4 mr-2 text-accent" />}
                                 {notice.text}
                             </span>
-                             {notice.details && <p className="text-xs text-muted-foreground pl-6 mt-1">{notice.details}</p>}
                         </div>
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
                             <Button variant="ghost" size="icon" className="h-7 w-7"><Edit className="h-4 w-4" /></Button>
@@ -109,47 +106,23 @@ export default function ManagerDashboard() {
                         <Label>Tipo de Aviso</Label>
                         <RadioGroup defaultValue="sell" className="grid grid-cols-2 gap-2">
                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
-                              <RadioGroupItem value="sell" id="sell" /> Venta
+                              <RadioGroupItem value="sell" id="sell" /> Sé que alguien quiere vender
                           </Label>
                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
-                              <RadioGroupItem value="rent" id="rent" /> Alquiler
+                              <RadioGroupItem value="rent" id="rent" /> Sé que alguien quiere alquilar
                           </Label>
                            <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
-                              <RadioGroupItem value="buy" id="buy" /> Compra
+                              <RadioGroupItem value="buy" id="buy" /> Sé que alguien quiere comprar
                           </Label>
                            <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-amber-500 cursor-pointer has-[:checked]:bg-amber-500/10 has-[:checked]:border-amber-500 text-sm">
                               <RadioGroupItem value="none" id="none" /> Sin Novedades
                           </Label>
                         </RadioGroup>
                       </div>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <Label htmlFor="floor">Piso</Label>
-                          <Input id="floor" placeholder="Ej: 5" />
-                        </div>
-                        <div className="space-y-2">
-                          <Label htmlFor="disposition">Disposición</Label>
-                           <Select>
-                              <SelectTrigger id="disposition">
-                                  <SelectValue placeholder="Seleccionar" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                  <SelectItem value="frente">Frente</SelectItem>
-                                  <SelectItem value="contrafrente">Contrafrente</SelectItem>
-                                  <SelectItem value="interno">Interno</SelectItem>
-                              </SelectContent>
-                          </Select>
-                        </div>
-                      </div>
                       <div className="space-y-2">
-                         <Label>Detalles Adicionales</Label>
-                         <Textarea id="details" placeholder="Ej: Es un 2 ambientes. Tiene 3 ascensores. Amenities: SUM y pileta." />
+                         <Label htmlFor="details">Detalles Adicionales (Opcional)</Label>
+                         <Textarea id="details" placeholder="Ej: Me comentó que es en un piso alto..." />
                       </div>
-                       <div className="flex items-center space-x-2">
-                          <Checkbox id="garage" />
-                          <Label htmlFor="garage" className="font-normal">Tiene cochera</Label>
-                      </div>
-
                     </div>
                     <DialogFooter>
                         <Button type="submit" className="w-full">Crear Aviso</Button>
