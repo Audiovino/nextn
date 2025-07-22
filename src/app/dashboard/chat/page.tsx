@@ -1,5 +1,5 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import Link from "next/link";
@@ -17,6 +17,7 @@ export default function ChatListPage() {
       <Card>
         <CardHeader>
           <CardTitle>Mis Chats</CardTitle>
+          <CardDescription>Seleccioná un chat para ver el historial de mensajes.</CardDescription>
           <div className="relative mt-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
             <Input placeholder="Buscar por nombre o dirección..." className="pl-10" />
