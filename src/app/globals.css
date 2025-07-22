@@ -78,7 +78,7 @@
     @apply bg-background text-foreground;
   }
   .dark body {
-    background-image: linear-gradient(to right top, #4c1d35, #4f1c32, #521a2e, #55192a, #571726);
+    background-image: linear-gradient(to right top, #757575, #616161, #4d4d4d, #3a3a3a, #282828);
   }
 }
 
