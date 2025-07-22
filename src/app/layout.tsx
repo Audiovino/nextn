@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
+import Link from 'next/link';
+import { Home } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
   title: 'EncaProp',
@@ -22,6 +25,16 @@ export default function RootLayout({
       <body className="font-body antialiased">
         {children}
         <Toaster />
+        <Link href="/" passHref>
+          <Button
+            variant="default"
+            size="icon"
+            className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-2xl bg-accent hover:bg-accent/90 text-accent-foreground z-50"
+          >
+            <Home className="h-7 w-7" />
+            <span className="sr-only">Volver al Inicio</span>
+          </Button>
+        </Link>
       </body>
     </html>
   );
