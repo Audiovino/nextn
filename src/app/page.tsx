@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Building, Users, Search, MessageSquare, QrCode, ShieldCheck } from 'lucide-react';
+import { Home, Users, Search, MessageSquare, QrCode, ShieldCheck } from 'lucide-react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -26,13 +26,13 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
   );
 }
 
-export default function Home() {
+export default function HomePage() {
   return (
     <div className="text-white min-h-screen overflow-x-hidden">
       <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
         <div className="container mx-auto flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2 group">
-            <Building className="h-7 w-7 text-accent transition-transform duration-300 group-hover:scale-110" />
+            <Home className="h-7 w-7 text-accent transition-transform duration-300 group-hover:scale-110" />
             <span className="text-xl font-bold text-white">Conexión Directa</span>
           </Link>
           <div className="hidden md:flex items-center gap-2">

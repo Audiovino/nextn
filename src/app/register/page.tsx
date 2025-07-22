@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Building } from "lucide-react";
+import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function RegisterPage() {
@@ -31,7 +31,7 @@ export default function RegisterPage() {
         <CardHeader>
            <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
-                <Building className="h-8 w-8 text-accent transition-transform duration-300 group-hover:scale-110" />
+                <Home className="h-8 w-8 text-accent transition-transform duration-300 group-hover:scale-110" />
             </Link>
           </div>
           <CardTitle className="text-2xl text-center">Crear una cuenta</CardTitle>
