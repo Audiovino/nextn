@@ -87,7 +87,6 @@ export default function Home() {
               <FeatureCard icon={<MessageSquare size={32} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
               <FeatureCard icon={<QrCode size={32} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
               <FeatureCard icon={<ShieldCheck size={32} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
-              <FeatureCard icon={<Building size={32} />} title="Sin Matrícula Obligatoria" description="Facilitamos el acceso a asesores colaboradores, pidiendo solo el respaldo de su inmobiliaria." />
             </div>
           </div>
         </section>
