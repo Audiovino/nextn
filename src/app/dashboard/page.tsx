@@ -16,11 +16,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import React from "react";
+import React, { useState } from "react";
 
-const notices = [
-  { id: 1, building: "Avellaneda 1200", location: "Villa del Parque", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
-  { id: 2, building: "Av. San Martín 2550", location: "Caballito", type: "Alquiler", details: "Unidad de 3 ambientes podría liberarse.", manager: "Luis" },
+const allNotices = [
+  { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
+  { id: 2, building: "Av. San Martín 2550", location: "Villa Crespo", type: "Alquiler", details: "Unidad de 3 ambientes podría liberarse.", manager: "Luis" },
   { id: 3, building: "Uriarte 2100", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true },
   { id: 4, building: "Av. Cabildo 800", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana" },
   { id: 5, building: "Av. Corrientes 5200", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto" },
@@ -43,7 +43,12 @@ async function createRequestAction(values: z.infer<typeof formSchema>) {
 }
 
 
-function NoticeCard({ notice }: { notice: typeof notices[0] }) {
+function NoticeCard({ notice }: { notice: typeof allNotices[0] }) {
+  const typeMapping: { [key: string]: string } = {
+      Venta: 'bg-primary',
+      Alquiler: 'bg-green-600',
+      Compra: 'bg-blue-600',
+  };
   return (
     <div className="group perspective-1000">
       <Card className="transform-style-3d relative w-full h-56 rounded-lg shadow-lg transition-transform duration-500 group-hover:[transform:rotateY(180deg)]">
@@ -52,7 +57,7 @@ function NoticeCard({ notice }: { notice: typeof notices[0] }) {
           <div>
             <div className="flex justify-between items-start">
               <CardTitle className="text-lg font-bold">{notice.building}</CardTitle>
-              <span className={`px-2 py-1 text-xs rounded-full text-white ${notice.type === 'Venta' ? 'bg-primary' : 'bg-green-600'}`}>{notice.type}</span>
+              <span className={`px-2 py-1 text-xs rounded-full text-white ${typeMapping[notice.type] || 'bg-gray-500'}`}>{notice.type}</span>
             </div>
             <CardDescription className="flex items-center gap-2 mt-1">
               <MapPin className="w-4 h-4" />
@@ -191,6 +196,27 @@ function CreateRequestDialog() {
 
 
 export default function AsesorDashboard() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState("all");
+  const [displayedNotices, setDisplayedNotices] = useState(allNotices);
+
+  const handleSearch = () => {
+    const lowercasedQuery = searchQuery.toLowerCase();
+    
+    const filtered = allNotices.filter(notice => {
+      const matchesQuery = lowercasedQuery === '' ||
+        notice.building.toLowerCase().includes(lowercasedQuery) ||
+        notice.location.toLowerCase().includes(lowercasedQuery);
+        
+      const matchesType = filterType === 'all' || notice.type.toLowerCase() === filterType;
+      
+      return matchesQuery && matchesType;
+    });
+    
+    setDisplayedNotices(filtered);
+  };
+
+
   return (
     <div className="flex flex-col h-full">
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
@@ -206,9 +232,14 @@ export default function AsesorDashboard() {
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input placeholder="Buscar por dirección o barrio..." className="pl-10" />
+              <Input 
+                placeholder="Buscar por dirección o barrio..." 
+                className="pl-10" 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
             </div>
-            <Select>
+            <Select value={filterType} onValueChange={setFilterType}>
               <SelectTrigger className="w-full md:w-[180px]">
                 <SelectValue placeholder="Filtrar por tipo" />
               </SelectTrigger>
@@ -219,16 +250,18 @@ export default function AsesorDashboard() {
                 <SelectItem value="compra">Compra</SelectItem>
               </SelectContent>
             </Select>
-            <Button className="w-full md:w-auto">Buscar</Button>
+            <Button className="w-full md:w-auto" onClick={handleSearch}>Buscar</Button>
           </div>
         </CardContent>
       </Card>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {notices.map((notice) => (
+        {displayedNotices.map((notice) => (
           <NoticeCard key={notice.id} notice={notice} />
         ))}
       </div>
     </div>
   )
 }
+
+    
