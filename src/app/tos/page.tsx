@@ -31,7 +31,7 @@ export default function TosPage() {
                     </ul>
                     <h3>Encargados:</h3>
                     <ul>
-                        <li>Usted se compromete a no compartir información personal o sensible de los residentes de los edificios que administra. Todos los avisos deben ser de carácter general y anónimo.</li>
+                        <li>Usted se compromete a no compartir información personal o sensible de los residentes de los edificios que administra. Todos los avisos deben ser de carácter general y anónimos.</li>
                     </ul>
 
                     <h2>4. Exclusión de Responsabilidad</h2>
