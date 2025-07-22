@@ -1,0 +1,27 @@
+"use client"
+
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+export function HeaderTitle() {
+  const pathname = usePathname();
+  const [title, setTitle] = useState('');
+
+  useEffect(() => {
+    const pathSegments = pathname.split('/').filter(Boolean);
+    let currentTitle = 'Dashboard';
+
+    if (pathSegments.length > 1) {
+        const lastSegment = pathSegments[pathSegments.length - 1];
+        if (pathSegments[1] === 'chat' && pathSegments.length > 2) {
+             currentTitle = 'Chat';
+        } else {
+            currentTitle = lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1).replace('-', ' ');
+        }
+    }
+    
+    setTitle(currentTitle);
+  }, [pathname]);
+
+  return <h1 className="text-lg font-semibold">{title}</h1>;
+}

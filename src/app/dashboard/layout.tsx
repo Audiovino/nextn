@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { usePathname } from "next/navigation"
+import { HeaderTitle } from "@/components/header-title"
 
 export default function DashboardLayout({
   children,
@@ -31,7 +32,7 @@ export default function DashboardLayout({
   children: React.ReactNode
 }) {
   const pathname = usePathname()
-  const isActive = (path: string) => pathname === path
+  const isActive = (path: string) => pathname.startsWith(path) && (path === "/dashboard" ? pathname === path : true)
 
   return (
     <SidebarProvider>
@@ -120,7 +121,7 @@ export default function DashboardLayout({
       <SidebarInset>
         <header className="flex h-12 items-center justify-between border-b bg-background/50 backdrop-blur-sm px-4">
             <SidebarTrigger />
-            <h1 className="text-lg font-semibold">{pathname.split('/').pop()?.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Dashboard'}</h1>
+            <HeaderTitle />
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background">
             {children}
