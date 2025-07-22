@@ -9,7 +9,7 @@ const faqs = [
     },
     {
         question: "¿La app interviene en las comisiones o en la operación?",
-        answer: "No, en absoluto. Conexión Directa es un simple directorio de contactos para facilitar el primer encuentro. No manejamos dinero, no cobramos comisiones ni participamos en la redacción de boletos o contratos. La negociación es 100% entre las partes."
+        answer: "No, en absoluto. EncaProp es un simple directorio de contactos para facilitar el primer encuentro. No manejamos dinero, no cobramos comisiones ni participamos en la redacción de boletos o contratos. La negociación es 100% entre las partes."
     },
     {
         question: "¿Cómo protege la app la privacidad de los vecinos?",
@@ -32,7 +32,7 @@ export default function FaqPage() {
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                         <Home className="h-7 w-7 text-accent transition-transform duration-300 group-hover:scale-110" />
-                        <span className="text-xl font-bold text-white">Conexión Directa</span>
+                        <span className="text-xl font-bold text-white">EncaProp</span>
                     </Link>
                 </div>
             </header>

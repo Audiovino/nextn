@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Conexión Directa',
+  title: 'EncaProp',
   description: 'Conectando encargados y asesores inmobiliarios.',
 };
 

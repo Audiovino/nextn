@@ -8,7 +8,7 @@ export default function TosPage() {
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                         <Home className="h-7 w-7 text-accent transition-transform duration-300 group-hover:scale-110" />
-                        <span className="text-xl font-bold text-white">Conexión Directa</span>
+                        <span className="text-xl font-bold text-white">EncaProp</span>
                     </Link>
                 </div>
             </header>
@@ -18,7 +18,7 @@ export default function TosPage() {
                     <p className="lead">Última actualización: 10/07/2024</p>
 
                     <h2>1. Aceptación de los Términos</h2>
-                    <p>Al registrarse y utilizar la plataforma "Conexión Directa" (en adelante, "la Plataforma"), usted acepta y se compromete a cumplir con los presentes Términos y Condiciones. Si no está de acuerdo con alguno de los términos, no debe utilizar la Plataforma.</p>
+                    <p>Al registrarse y utilizar la plataforma "EncaProp" (en adelante, "la Plataforma"), usted acepta y se compromete a cumplir con los presentes Términos y Condiciones. Si no está de acuerdo con alguno de los términos, no debe utilizar la Plataforma.</p>
 
                     <h2>2. Descripción del Servicio</h2>
                     <p>La Plataforma es un simple directorio de contactos que tiene como único objetivo facilitar la comunicación inicial entre encargados de edificios ("Encargados") y asesores inmobiliarios ("Asesores"). La Plataforma no participa, intermedia, ni se responsabiliza por ninguna negociación, acuerdo, o transacción que pueda surgir entre los usuarios.</p>
@@ -35,7 +35,7 @@ export default function TosPage() {
                     </ul>
 
                     <h2>4. Exclusión de Responsabilidad</h2>
-                    <p>Conexión Directa no verifica la veracidad de la información proporcionada por los usuarios. La Plataforma no será responsable por disputas, daños, pérdidas o cualquier tipo de perjuicio que pueda surgir de la interacción entre usuarios. Toda la responsabilidad recae en las partes que deciden contactarse y, eventualmente, realizar una operación.</p>
+                    <p>EncaProp no verifica la veracidad de la información proporcionada por los usuarios. La Plataforma no será responsable por disputas, daños, pérdidas o cualquier tipo de perjuicio que pueda surgir de la interacción entre usuarios. Toda la responsabilidad recae en las partes que deciden contactarse y, eventualmente, realizar una operación.</p>
 
                     <h2>5. Prohibiciones</h2>
                     <p>Está estrictamente prohibido utilizar la Plataforma para:</p>

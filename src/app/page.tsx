@@ -4,7 +4,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Home, Users, Search, MessageSquare, QrCode, ShieldCheck } from 'lucide-react';
+import { Home, Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X } from 'lucide-react';
+import { useState } from 'react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -27,13 +28,15 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 }
 
 export default function HomePage() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   return (
     <div className="text-white min-h-screen overflow-x-hidden">
       <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
         <div className="container mx-auto flex justify-between items-center">
           <Link href="/" className="flex items-center gap-2 group">
             <Home className="h-7 w-7 text-accent transition-transform duration-300 group-hover:scale-110" />
-            <span className="text-xl font-bold text-white">Conexión Directa</span>
+            <span className="text-xl font-bold text-white">EncaProp</span>
           </Link>
           <div className="hidden md:flex items-center gap-2">
             <Button variant="ghost" className="text-white hover:bg-white/10" asChild>
@@ -43,7 +46,39 @@ export default function HomePage() {
               <Link href="/register">Crear Cuenta</Link>
             </Button>
           </div>
+          <div className="md:hidden">
+            <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
+              <Menu className="h-6 w-6 text-white" />
+            </Button>
+          </div>
         </div>
+        {mobileMenuOpen && (
+          <div className="absolute top-0 inset-x-0 p-2 transition transform origin-top-right md:hidden z-30">
+            <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-slate-900 divide-y-2 divide-slate-800">
+              <div className="pt-5 pb-6 px-5">
+                <div className="flex items-center justify-between">
+                  <Link href="/" className="flex items-center gap-2 group">
+                    <Home className="h-7 w-7 text-accent" />
+                    <span className="text-xl font-bold text-white">EncaProp</span>
+                  </Link>
+                  <div className="-mr-2">
+                    <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
+                      <X className="h-6 w-6 text-white" />
+                    </Button>
+                  </div>
+                </div>
+                <div className="mt-6">
+                  <nav className="grid gap-y-8">
+                    <Link href="/login" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Ingresar</Link>
+                    <Link href="/register" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Crear Cuenta</Link>
+                    <Link href="/faq" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Preguntas Frecuentes</Link>
+                    <Link href="/tos" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Términos de Servicio</Link>
+                  </nav>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </header>
 
       <main>
@@ -58,10 +93,10 @@ export default function HomePage() {
             className="absolute inset-0 z-0 opacity-10"
           />
           <div className="relative z-10 flex flex-col items-center">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-              Conexión Directa
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
+              EncaProp
             </h1>
-            <p className="text-base sm:text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-8">
+            <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
               La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
             </p>
             <div className="flex gap-4">
@@ -94,7 +129,7 @@ export default function HomePage() {
 
       <footer className="border-t border-slate-800 py-8">
         <div className="container mx-auto px-4 text-center text-slate-400">
-          <p>&copy; 2024 Conexión Directa. Todos los derechos reservados.</p>
+          <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
           <div className="flex justify-center gap-4 mt-4">
             <Link href="/faq" className="hover:text-accent">Preguntas Frecuentes</Link>
             <span className="text-slate-600">|</span>

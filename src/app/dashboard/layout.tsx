@@ -42,7 +42,7 @@ export default function DashboardLayout({
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors">
               <Home className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="font-semibold text-lg">Conexión</span>
+            <span className="font-semibold text-lg">EncaProp</span>
           </Link>
         </SidebarHeader>
         <SidebarContent>
