@@ -39,17 +39,17 @@ export default function ChatPage() {
         </div>
       </header>
 
-      <div className="flex items-center justify-center gap-2 p-2 bg-muted/50 text-xs text-muted-foreground border-b">
-        <Shield className="h-4 w-4 text-primary" />
+      <div className="flex items-center justify-center gap-2 p-2 bg-muted/50 text-xs text-muted-foreground border-b text-center">
+        <Shield className="h-4 w-4 text-primary shrink-0" />
         <p>Recuerde: la operación final debe ser concretada por un profesional habilitado y bajo las normas de CUCAI.</p>
       </div>
       
-      <ScrollArea className="flex-1 p-4">
+      <ScrollArea className="flex-1 p-2 md:p-4">
         <div className="space-y-4">
           {messages.map((message, index) => (
             <div key={index} className={cn("flex items-end gap-2", message.from === 'me' ? 'justify-end' : 'justify-start')}>
               {message.from === 'other' && <Avatar className="h-8 w-8"><AvatarFallback>DJ</AvatarFallback></Avatar>}
-              <div className={cn("max-w-xs md:max-w-md p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-muted rounded-bl-none')}>
+              <div className={cn("max-w-[80%] md:max-w-md p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-muted rounded-bl-none')}>
                 <p>{message.text}</p>
                 <span className={cn("text-xs mt-1 block", message.from === 'me' ? 'text-primary-foreground/70 text-right' : 'text-muted-foreground/70 text-left')}>{message.time}</span>
               </div>
