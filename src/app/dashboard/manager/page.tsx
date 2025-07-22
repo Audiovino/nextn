@@ -17,25 +17,27 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
+import { Input } from "@/components/ui/input";
 
 const buildings = [
-  { id: 1, name: "Edificio A.C.A.", address: "Avellaneda 1200", notices: [
+  { id: 1, address: "Avellaneda 1200", neighborhood: "Caballito", notices: [
     { type: "Venta", text: "Alguien quiere vender" }
   ]},
-  { id: 2, name: "Consorcio Av. San Martín", address: "Av. San Martín 2550", notices: []},
-  { id: 3, name: "Torres del Sol", address: "Uriarte 2100", notices: [
+  { id: 2, address: "Av. San Martín 2550", neighborhood: "Villa Crespo", notices: []},
+  { id: 3, address: "Uriarte 2100", neighborhood: "Palermo", notices: [
     { type: "Sin Novedades", text: "Encargado aún no consultó." }
   ]},
-  { id: 4, name: "Complejo Residencial", address: "Av. Cabildo 800", notices: [
+  { id: 4, address: "Av. Cabildo 800", neighborhood: "Belgrano", notices: [
       { type: "Compra", text: "Alguien quiere comprar." },
       { type: "Alquiler", text: "Alguien quiere alquilar." }
   ]},
 ];
 
 const noticeSchema = z.object({
-  type: z.string({ required_error: "Por favor, seleccioná un tipo de aviso." }),
+  type: z.enum(["sell", "rent", "buy", "none"], { required_error: "Por favor, seleccioná un tipo de aviso." }),
   details: z.string().optional(),
 });
+
 
 async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     // TODO: Implement database logic and notifications
@@ -46,7 +48,7 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     return { success: true, message: "Aviso creado exitosamente." };
 }
 
-function CreateNoticeDialog({ buildingName }: { buildingName: string }) {
+function CreateNoticeDialog({ buildingAddress }: { buildingAddress: string }) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -88,7 +90,7 @@ function CreateNoticeDialog({ buildingName }: { buildingName: string }) {
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
           <DialogHeader>
-              <DialogTitle>Anotar Charla / Novedad para {buildingName}</DialogTitle>
+              <DialogTitle>Anotar Novedad para {buildingAddress}</DialogTitle>
               <DialogDescription>
                   Creá un aviso interno para los asesores. Tu identidad y la de los vecinos es siempre anónima.
               </DialogDescription>
@@ -112,7 +114,7 @@ function CreateNoticeDialog({ buildingName }: { buildingName: string }) {
                             <FormControl>
                               <RadioGroupItem value="sell" />
                             </FormControl>
-                            Sé que alguien quiere vender
+                            Sé que alguien quiere VENDER
                           </Label>
                         </FormItem>
                          <FormItem>
@@ -120,7 +122,7 @@ function CreateNoticeDialog({ buildingName }: { buildingName: string }) {
                             <FormControl>
                               <RadioGroupItem value="rent" />
                             </FormControl>
-                            Sé que alguien quiere alquilar
+                            Sé que alguien quiere ALQUILAR
                           </Label>
                         </FormItem>
                          <FormItem>
@@ -128,7 +130,7 @@ function CreateNoticeDialog({ buildingName }: { buildingName: string }) {
                             <FormControl>
                               <RadioGroupItem value="buy" />
                             </FormControl>
-                            Sé que alguien quiere comprar
+                            Sé que alguien quiere COMPRAR
                           </Label>
                         </FormItem>
                         <FormItem>
@@ -152,7 +154,7 @@ function CreateNoticeDialog({ buildingName }: { buildingName: string }) {
                   <FormItem>
                     <FormLabel>Detalles Adicionales (Opcional)</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Ej: Me comentó que es en un piso alto..." {...field} />
+                      <Textarea placeholder="Ej: Me comentó que es en un piso alto, posible 3 ambientes, tiene balcón..." {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -190,8 +192,8 @@ export default function ManagerDashboard() {
             <CardHeader>
               <div className="flex justify-between items-center">
                 <div>
-                    <CardTitle className="flex items-center gap-2"><Building className="w-5 h-5 text-primary" /> {building.name}</CardTitle>
-                    <CardDescription>{building.address}</CardDescription>
+                    <CardTitle className="flex items-center gap-2"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
+                    <CardDescription>{building.neighborhood}</CardDescription>
                 </div>
                  <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -214,7 +216,7 @@ export default function ManagerDashboard() {
                     <li key={index} className="text-sm flex justify-between items-start group">
                         <div className="flex-1">
                             <span className="flex items-center font-medium">
-                                {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500" /> : <MessageCircle className="h-4 w-4 mr-2 text-accent" />}
+                                {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500" /> : <MessageCircle className="h-4 w-4 mr-2 text-primary" />}
                                 {notice.text}
                             </span>
                         </div>
@@ -233,7 +235,7 @@ export default function ManagerDashboard() {
               )}
             </CardContent>
             <CardFooter>
-               <CreateNoticeDialog buildingName={building.name} />
+               <CreateNoticeDialog buildingAddress={building.address} />
             </CardFooter>
           </Card>
         ))}

@@ -5,10 +5,10 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 
 const chats = [
-  { id: 1, name: "Don José", building: "Edificio A.C.A.", lastMessage: "Hola Lucía, tengo un 2 amb...", time: "10:42 AM", unread: 2, online: true },
-  { id: 2, name: "Carlos", building: "Torres del Sol", lastMessage: "Perfecto, te aviso cualquier cosa.", time: "Ayer", unread: 0, online: false },
-  { id: 3, name: "Ana", building: "Complejo Residencial", lastMessage: "Gracias por la información, muy amable.", time: "2d atrás", unread: 0, online: true },
-  { id: 4, name: "Roberto", building: "Edificio Centenario", lastMessage: "Ok, quedamos así entonces.", time: "1w atrás", unread: 0, online: false },
+  { id: 1, name: "Don José", building: "Avellaneda 1200", lastMessage: "Hola Lucía, tengo un 2 amb...", time: "10:42 AM", unread: 2, online: true },
+  { id: 2, name: "Carlos", building: "Uriarte 2100", lastMessage: "Perfecto, te aviso cualquier cosa.", time: "Ayer", unread: 0, online: false },
+  { id: 3, name: "Ana", building: "Av. Cabildo 800", lastMessage: "Gracias por la información, muy amable.", time: "2d atrás", unread: 0, online: true },
+  { id: 4, name: "Roberto", building: "Av. Corrientes 5200", lastMessage: "Ok, quedamos así entonces.", time: "1w atrás", unread: 0, online: false },
 ]
 
 export default function ChatListPage() {
@@ -19,7 +19,7 @@ export default function ChatListPage() {
           <CardTitle>Mis Chats</CardTitle>
           <div className="relative mt-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input placeholder="Buscar por nombre o edificio..." className="pl-10" />
+            <Input placeholder="Buscar por nombre o dirección..." className="pl-10" />
           </div>
         </CardHeader>
         <CardContent className="p-0">

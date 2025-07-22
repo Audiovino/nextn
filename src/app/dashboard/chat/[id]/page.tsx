@@ -35,7 +35,7 @@ export default function ChatPage() {
         </Avatar>
         <div className="flex-1">
           <h2 className="font-semibold">Don José</h2>
-          <p className="text-xs text-muted-foreground">Edificio A.C.A. | Online</p>
+          <p className="text-xs text-muted-foreground">Avellaneda 1200 | Online</p>
         </div>
       </header>
 
