@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -6,21 +7,52 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Paperclip, SendHorizonal, Shield } from "lucide-react";
+import { ArrowLeft, Paperclip, SendHorizonal, Shield, Info } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import React from "react";
 
-const messages = [
-  { from: "other", text: "Hola Lucía, tengo un 2 amb en el 5º piso con balcón. ¿Querés coordinar para mostrarlo mañana?", time: "10:42 AM" },
-  { from: "me", text: "¡Hola Don José! Buenísimo. Sí, claro. ¿Por la mañana le queda bien?", time: "10:43 AM" },
-  { from: "other", text: "Sí, perfecto. Puede ser a las 10hs.", time: "10:45 AM" },
-  { from: "me", text: "Genial, agendado. Mañana a las 10hs estoy por ahí. ¡Gracias!", time: "10:46 AM" },
-  { from: "other", text: "Dale, te espero.", time: "10:46 AM" },
+// Mock data - in a real app, this would be fetched based on the [id]
+const allNotices = [
+  { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
+  { id: 2, building: "Av. San Martín 2550", location: "Villa Crespo", type: "Alquiler", details: "Unidad de 3 ambientes podría liberarse.", manager: "Luis" },
+  { id: 3, building: "Uriarte 2100", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true },
+  { id: 4, building: "Av. Cabildo 800", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana" },
+  { id: 5, building: "Av. Corrientes 5200", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto" },
+  { id: 6, building: "Av. Rivadavia 8800", location: "Flores", type: "Venta", details: "Encargado aún sin novedades.", manager: "Marta", noNews: true },
 ];
 
 export default function ChatPage() {
   const params = useParams();
+  const noticeId = params.id ? parseInt(Array.isArray(params.id) ? params.id[0] : params.id, 10) : null;
+  const notice = allNotices.find(n => n.id === noticeId);
+
+  const initialMessage = notice ? `Hola, te contacto por el aviso en ${notice.building}: "${notice.details}"` : "Hola, ¿cómo estás?";
   
+  const [messages, setMessages] = React.useState([
+    { from: "me", text: initialMessage, time: "10:41 AM" },
+    { from: "other", text: "Hola Lucía, te confirmo que sí, sigue disponible. ¿Querés coordinar para mostrarlo mañana?", time: "10:42 AM" },
+    { from: "me", text: "¡Buenísimo! Sí, claro. ¿Por la mañana le queda bien?", time: "10:43 AM" },
+    { from: "other", text: "Sí, perfecto. Puede ser a las 10hs.", time: "10:45 AM" },
+    { from: "me", text: "Genial, agendado. Mañana a las 10hs estoy por ahí. ¡Gracias!", time: "10:46 AM" },
+    { from: "other", text: "Dale, te espero.", time: "10:46 AM" },
+  ]);
+
+  if (!notice) {
+    return (
+        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center">
+            <CardContent className="text-center">
+                <Info className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <h2 className="text-xl font-semibold mb-2">Aviso no encontrado</h2>
+                <p className="text-muted-foreground mb-4">No se pudo encontrar el aviso relacionado con este chat.</p>
+                <Button asChild>
+                    <Link href="/dashboard">Volver al Dashboard</Link>
+                </Button>
+            </CardContent>
+        </Card>
+    );
+  }
+
   return (
     <Card className="h-[calc(100vh-10rem)] flex flex-col">
       <header className="flex items-center gap-4 p-3 border-b">
@@ -31,11 +63,11 @@ export default function ChatPage() {
         </Link>
         <Avatar className="h-10 w-10">
           <AvatarImage src={`https://placehold.co/80x80`} />
-          <AvatarFallback>DJ</AvatarFallback>
+          <AvatarFallback>{notice.manager.substring(0,2)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
-          <h2 className="font-semibold">Don José</h2>
-          <p className="text-xs text-muted-foreground">Avellaneda 1200 | Online</p>
+          <h2 className="font-semibold">{notice.manager}</h2>
+          <p className="text-xs text-muted-foreground">{notice.building} | Online</p>
         </div>
       </header>
 
@@ -48,8 +80,8 @@ export default function ChatPage() {
         <div className="space-y-4">
           {messages.map((message, index) => (
             <div key={index} className={cn("flex items-end gap-2", message.from === 'me' ? 'justify-end' : 'justify-start')}>
-              {message.from === 'other' && <Avatar className="h-8 w-8"><AvatarFallback>DJ</AvatarFallback></Avatar>}
-              <div className={cn("max-w-[80%] md:max-w-md p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-muted rounded-bl-none')}>
+              {message.from === 'other' && <Avatar className="h-8 w-8"><AvatarFallback>{notice.manager.substring(0,2)}</AvatarFallback></Avatar>}
+              <div className={cn("max-w-[80%] p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-muted rounded-bl-none')}>
                 <p>{message.text}</p>
                 <span className={cn("text-xs mt-1 block", message.from === 'me' ? 'text-primary-foreground/70 text-right' : 'text-muted-foreground/70 text-left')}>{message.time}</span>
               </div>
@@ -73,3 +105,4 @@ export default function ChatPage() {
     </Card>
   )
 }
+
