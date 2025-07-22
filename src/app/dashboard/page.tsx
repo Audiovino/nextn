@@ -4,11 +4,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { MessageSquare, Search, MapPin, Building, PlusCircle } from "lucide-react";
+import { MessageSquare, Search, MapPin, Home, PlusCircle } from "lucide-react";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import React from "react";
 
 const notices = [
   { id: 1, building: "Edificio A.C.A.", location: "Villa del Parque", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
@@ -18,6 +25,22 @@ const notices = [
   { id: 5, building: "Edificio Centenario", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto" },
   { id: 6, building: "Altos de Rivadavia", location: "Flores", type: "Venta", details: "Encargado aún sin novedades.", manager: "Marta", noNews: true },
 ];
+
+const formSchema = z.object({
+  type: z.string({ required_error: "Por favor, seleccioná un tipo." }),
+  zone: z.string().min(3, "La zona debe tener al menos 3 caracteres."),
+  details: z.string().optional(),
+});
+
+async function createRequestAction(values: z.infer<typeof formSchema>) {
+    // TODO: Implement database logic and notifications
+    console.log("Creating request with values:", values);
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    // For now, we'll just return a success message.
+    return { success: true, message: "Pedido creado exitosamente." };
+}
+
 
 function NoticeCard({ notice }: { notice: typeof notices[0] }) {
   return (
@@ -37,7 +60,7 @@ function NoticeCard({ notice }: { notice: typeof notices[0] }) {
           </div>
           <p className="text-sm mt-2">{notice.details}</p>
           <div className="flex items-center text-xs text-muted-foreground mt-2">
-            <Building className="w-4 h-4 mr-2" />
+            <Home className="w-4 h-4 mr-2" />
             <span>Encargado: {notice.manager}</span>
           </div>
         </div>
@@ -56,6 +79,115 @@ function NoticeCard({ notice }: { notice: typeof notices[0] }) {
   );
 }
 
+function CreateRequestDialog() {
+  const { toast } = useToast();
+  const [open, setOpen] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      zone: "",
+      details: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsSubmitting(true);
+    const result = await createRequestAction(values);
+    setIsSubmitting(false);
+
+    if (result.success) {
+      toast({
+        title: "¡Éxito!",
+        description: result.message,
+      });
+      setOpen(false);
+      form.reset();
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No se pudo crear el pedido. Por favor, intentá de nuevo.",
+      });
+    }
+  }
+
+  return (
+     <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Crear Pedido
+            </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+            <DialogTitle>Crear nuevo pedido</DialogTitle>
+            <DialogDescription>
+                Describí qué estás buscando para que los encargados te puedan encontrar.
+            </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+                 <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+                    <FormField
+                      control={form.control}
+                      name="type"
+                      render={({ field }) => (
+                        <FormItem className="grid grid-cols-4 items-center gap-4">
+                          <FormLabel className="text-right">Tipo</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="col-span-3">
+                                  <SelectValue placeholder="Seleccionar tipo"/>
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="venta">Busco para venta</SelectItem>
+                                <SelectItem value="alquiler">Busco para alquiler</SelectItem>
+                                <SelectItem value="compra">Busco para compra</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage className="col-span-4 text-right" />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="zone"
+                      render={({ field }) => (
+                         <FormItem className="grid grid-cols-4 items-center gap-4">
+                            <FormLabel className="text-right">Zona</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3" />
+                            </FormControl>
+                             <FormMessage className="col-span-4 text-right" />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="details"
+                      render={({ field }) => (
+                         <FormItem className="grid grid-cols-4 items-center gap-4">
+                            <FormLabel className="text-right">Detalles</FormLabel>
+                             <FormControl>
+                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
+                             </FormControl>
+                              <FormMessage className="col-span-4 text-right" />
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? "Guardando..." : "Guardar Pedido"}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </Form>
+        </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function AsesorDashboard() {
   return (
@@ -65,46 +197,7 @@ export default function AsesorDashboard() {
             <h1 className="text-2xl font-bold">Dashboard de Asesor</h1>
             <p className="text-muted-foreground">Encontrá tu próxima oportunidad.</p>
         </div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Crear Pedido
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
-            <DialogHeader>
-              <DialogTitle>Crear nuevo pedido</DialogTitle>
-              <DialogDescription>
-                Describí qué estás buscando para que los encargados te puedan encontrar.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="type" className="text-right">Tipo</Label>
-                <Select>
-                    <SelectTrigger className="col-span-3">
-                        <SelectValue placeholder="Seleccionar tipo"/>
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="venta">Busco para venta</SelectItem>
-                        <SelectItem value="alquiler">Busco para alquiler</SelectItem>
-                    </SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="zone" className="text-right">Zona</Label>
-                <Input id="zone" placeholder="Ej: Villa del Parque" className="col-span-3" />
-              </div>
-              <div className="grid grid-cols-4 items-center gap-4">
-                <Label htmlFor="details" className="text-right">Detalles</Label>
-                <Textarea id="details" placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button type="submit">Guardar Pedido</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <CreateRequestDialog />
       </div>
       
       <Card className="mb-6">
@@ -138,3 +231,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    
