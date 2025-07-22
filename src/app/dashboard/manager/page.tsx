@@ -1,6 +1,7 @@
 
 "use client";
 
+import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle } from "lucide-react";
@@ -9,8 +10,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
 
 const buildings = [
   { id: 1, name: "Edificio A.C.A.", address: "Avellaneda 1200", notices: [
@@ -25,6 +31,145 @@ const buildings = [
       { type: "Alquiler", text: "Alguien quiere alquilar." }
   ]},
 ];
+
+const noticeSchema = z.object({
+  type: z.string({ required_error: "Por favor, seleccioná un tipo de aviso." }),
+  details: z.string().optional(),
+});
+
+async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
+    // TODO: Implement database logic and notifications
+    console.log("Creating notice with values:", values);
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    // For now, we'll just return a success message.
+    return { success: true, message: "Aviso creado exitosamente." };
+}
+
+function CreateNoticeDialog({ buildingName }: { buildingName: string }) {
+  const { toast } = useToast();
+  const [open, setOpen] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  
+  const form = useForm<z.infer<typeof noticeSchema>>({
+    resolver: zodResolver(noticeSchema),
+    defaultValues: {
+      details: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof noticeSchema>) {
+    setIsSubmitting(true);
+    const result = await createNoticeAction(values);
+    setIsSubmitting(false);
+
+    if (result.success) {
+      toast({
+        title: "¡Éxito!",
+        description: result.message,
+      });
+      setOpen(false);
+      form.reset();
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No se pudo crear el aviso. Por favor, intentá de nuevo.",
+      });
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+          <Button variant="outline" className="w-full">
+              <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla
+          </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+              <DialogTitle>Anotar Charla / Novedad para {buildingName}</DialogTitle>
+              <DialogDescription>
+                  Creá un aviso interno para los asesores. Tu identidad y la de los vecinos es siempre anónima.
+              </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="type"
+                render={({ field }) => (
+                  <FormItem className="space-y-3">
+                    <FormLabel>Tipo de Aviso</FormLabel>
+                    <FormControl>
+                      <RadioGroup
+                        onValueChange={field.onChange}
+                        defaultValue={field.value}
+                        className="grid grid-cols-2 gap-2"
+                      >
+                        <FormItem>
+                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
+                            <FormControl>
+                              <RadioGroupItem value="sell" />
+                            </FormControl>
+                            Sé que alguien quiere vender
+                          </Label>
+                        </FormItem>
+                         <FormItem>
+                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
+                            <FormControl>
+                              <RadioGroupItem value="rent" />
+                            </FormControl>
+                            Sé que alguien quiere alquilar
+                          </Label>
+                        </FormItem>
+                         <FormItem>
+                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
+                            <FormControl>
+                              <RadioGroupItem value="buy" />
+                            </FormControl>
+                            Sé que alguien quiere comprar
+                          </Label>
+                        </FormItem>
+                        <FormItem>
+                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-amber-500 cursor-pointer has-[:checked]:bg-amber-500/10 has-[:checked]:border-amber-500 text-sm">
+                            <FormControl>
+                              <RadioGroupItem value="none" />
+                            </FormControl>
+                            Sin Novedades
+                          </Label>
+                        </FormItem>
+                      </RadioGroup>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="details"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Detalles Adicionales (Opcional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Ej: Me comentó que es en un piso alto..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                    {isSubmitting ? "Creando..." : "Crear Aviso"}
+                  </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function ManagerDashboard() {
   return (
@@ -88,47 +233,7 @@ export default function ManagerDashboard() {
               )}
             </CardContent>
             <CardFooter>
-               <Dialog>
-                <DialogTrigger asChild>
-                    <Button variant="outline" className="w-full">
-                        <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla
-                    </Button>
-                </DialogTrigger>
-                <DialogContent className="sm:max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>Anotar Charla / Novedad</DialogTitle>
-                        <DialogDescription>
-                            Creá un aviso interno para los asesores. Tu identidad y la de los vecinos es siempre anónima.
-                        </DialogDescription>
-                    </DialogHeader>
-                    <div className="grid gap-4 py-4">
-                      <div className="space-y-2">
-                        <Label>Tipo de Aviso</Label>
-                        <RadioGroup defaultValue="sell" className="grid grid-cols-2 gap-2">
-                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
-                              <RadioGroupItem value="sell" id="sell" /> Sé que alguien quiere vender
-                          </Label>
-                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
-                              <RadioGroupItem value="rent" id="rent" /> Sé que alguien quiere alquilar
-                          </Label>
-                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
-                              <RadioGroupItem value="buy" id="buy" /> Sé que alguien quiere comprar
-                          </Label>
-                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-amber-500 cursor-pointer has-[:checked]:bg-amber-500/10 has-[:checked]:border-amber-500 text-sm">
-                              <RadioGroupItem value="none" id="none" /> Sin Novedades
-                          </Label>
-                        </RadioGroup>
-                      </div>
-                      <div className="space-y-2">
-                         <Label htmlFor="details">Detalles Adicionales (Opcional)</Label>
-                         <Textarea id="details" placeholder="Ej: Me comentó que es en un piso alto..." />
-                      </div>
-                    </div>
-                    <DialogFooter>
-                        <Button type="submit" className="w-full">Crear Aviso</Button>
-                    </DialogFooter>
-                </DialogContent>
-               </Dialog>
+               <CreateNoticeDialog buildingName={building.name} />
             </CardFooter>
           </Card>
         ))}
