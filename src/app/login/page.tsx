@@ -7,6 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Home } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
+
+async function signInWithGoogle() {
+  // TODO: Implement Firebase Google Sign-In
+  console.log("Signing in with Google...");
+  // Simulate successful sign-in for now
+  return { success: true };
+}
+
 
 export default function LoginPage() {
   const router = useRouter();
@@ -16,6 +25,23 @@ export default function LoginPage() {
     // In a real app, you'd handle role-based redirection
     router.push("/dashboard");
   }
+
+  const handleGoogleSignIn = async () => {
+    const result = await signInWithGoogle();
+    if (result.success) {
+       toast({
+        title: "¡Ingreso exitoso!",
+        description: "Has ingresado con tu cuenta de Google.",
+      });
+      router.push("/dashboard");
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error de autenticación",
+        description: "No se pudo ingresar con Google. Por favor, intentá de nuevo.",
+      });
+    }
+  };
 
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
@@ -65,6 +91,20 @@ export default function LoginPage() {
               Ingresar
             </Button>
           </form>
+           <div className="relative my-4">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-slate-700" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-slate-900 px-2 text-muted-foreground">
+                  O CONTINUAR CON
+                </span>
+              </div>
+            </div>
+             <Button variant="outline" className="w-full hover:bg-slate-800" onClick={handleGoogleSignIn}>
+                <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+              Ingresar con Google
+            </Button>
           <div className="mt-4 text-center text-sm">
             ¿No tenés una cuenta?{" "}
             <Link href="/register" className="underline hover:text-accent">
