@@ -31,8 +31,10 @@ export default function FaqPage() {
             <header className="py-4 px-4 md:px-8">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
-                        <Home className="h-7 w-7 text-accent transition-transform duration-300 group-hover:scale-110" />
-                        <span className="text-xl font-bold text-white">EncaProp</span>
+                        <div className="p-2 rounded-full bg-accent/20">
+                           <Home className="h-8 w-8 text-accent transition-transform duration-300 group-hover:scale-110" />
+                        </div>
+                        <span className="text-2xl font-bold text-white">EncaProp</span>
                     </Link>
                 </div>
             </header>
