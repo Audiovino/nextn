@@ -33,11 +33,9 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname()
   const isActive = (path: string) => {
-    // Exact match for /dashboard
-    if (path === "/dashboard") {
-      return pathname === path;
+    if (path === "/dashboard" && pathname !== "/dashboard") {
+      return false;
     }
-    // Starts with for other paths
     return pathname.startsWith(path);
   }
 
@@ -107,7 +105,7 @@ export default function DashboardLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-               <SidebarMenuButton variant="outline" size="lg" asChild>
+               <SidebarMenuButton variant="outline" size="lg" isActive={isActive("/dashboard/settings")} asChild>
                  <Link href="/dashboard/settings">
                   <Avatar className="size-8">
                     <AvatarImage src="https://placehold.co/40x40" alt="User avatar" />
