@@ -4,7 +4,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle } from "lucide-react";
+import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Smartphone } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -18,6 +18,8 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
 
 const initialBuildings = [
   { id: 1, address: "Avellaneda 1200", neighborhood: "Caballito", notices: [
@@ -227,6 +229,14 @@ export default function ManagerDashboard() {
           <PlusCircle className="mr-2 h-4 w-4" /> Añadir Edificio
         </Button>
       </div>
+
+      <Alert className="mb-6 border-primary/50 bg-primary/10">
+        <Smartphone className="h-5 w-5 text-primary" />
+        <AlertTitle className="font-semibold text-primary">¡Llevá EncaProp en tu Celular!</AlertTitle>
+        <AlertDescription className="text-primary/90">
+          Instalá la aplicación en tu teléfono para un acceso más rápido. Es muy fácil: desde el navegador de tu celular, andá al menú (los tres puntitos) y buscá la opción <b>"Instalar aplicación"</b> o <b>"Agregar a la pantalla de inicio"</b>.
+        </AlertDescription>
+      </Alert>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {buildings.map(building => (
@@ -289,3 +299,6 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+
+    
