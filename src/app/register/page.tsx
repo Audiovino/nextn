@@ -26,12 +26,20 @@ export default function RegisterPage() {
 
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
+       <div className="absolute top-4 left-4">
+          <Link href="/" className="flex items-center gap-2 group text-white hover:text-accent transition-colors">
+              <Home className="h-7 w-7" />
+              <span className="sr-only">Volver al inicio</span>
+          </Link>
+      </div>
        <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
       <Card className="mx-auto max-w-md w-full z-10 bg-slate-900/80 backdrop-blur-sm border-slate-700/50">
         <CardHeader>
            <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
-                <Home className="h-8 w-8 text-accent transition-transform duration-300 group-hover:scale-110" />
+                 <div className="p-2 rounded-full bg-accent/20">
+                  <Home className="h-8 w-8 text-accent transition-transform duration-300 group-hover:scale-110" />
+                </div>
             </Link>
           </div>
           <CardTitle className="text-2xl text-center">Crear una cuenta</CardTitle>
