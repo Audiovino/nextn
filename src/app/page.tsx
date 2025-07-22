@@ -95,7 +95,7 @@ export default function Home() {
 
       <footer className="bg-slate-900 border-t border-slate-800 py-8">
         <div className="container mx-auto px-4 text-center text-slate-400">
-          <p>&copy; {new Date().getFullYear()} Conexión Directa. Todos los derechos reservados.</p>
+          <p>&copy; 2024 Conexión Directa. Todos los derechos reservados.</p>
           <div className="flex justify-center gap-4 mt-4">
             <Link href="/faq" className="hover:text-accent">Preguntas Frecuentes</Link>
             <span className="text-slate-600">|</span>

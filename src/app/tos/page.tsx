@@ -15,7 +15,7 @@ export default function TosPage() {
             <main className="container mx-auto px-4 py-12 md:py-20">
                 <div className="max-w-3xl mx-auto prose prose-invert prose-headings:text-white prose-a:text-accent hover:prose-a:text-accent/80">
                     <h1 className="text-4xl md:text-5xl font-bold text-white">Términos y Condiciones de Servicio</h1>
-                    <p className="lead">Última actualización: {new Date().toLocaleDateString()}</p>
+                    <p className="lead">Última actualización: 10/07/2024</p>
 
                     <h2>1. Aceptación de los Términos</h2>
                     <p>Al registrarse y utilizar la plataforma "Conexión Directa" (en adelante, "la Plataforma"), usted acepta y se compromete a cumplir con los presentes Términos y Condiciones. Si no está de acuerdo con alguno de los términos, no debe utilizar la Plataforma.</p>
