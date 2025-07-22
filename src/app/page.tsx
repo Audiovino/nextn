@@ -58,10 +58,10 @@ export default function HomePage() {
             className="absolute inset-0 z-0 opacity-10"
           />
           <div className="relative z-10 flex flex-col items-center">
-            <h1 className="text-4xl md:text-7xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
+            <h1 className="text-4xl md:text-6xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
               Conexión Directa
             </h1>
-            <p className="text-lg md:text-xl text-slate-300 max-w-2xl mx-auto mb-8">
+            <p className="text-md md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
               La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
             </p>
             <div className="flex gap-4">
