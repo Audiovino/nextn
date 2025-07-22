@@ -1,0 +1,140 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { MessageSquare, Search, MapPin, Building, PlusCircle } from "lucide-react";
+import Link from "next/link";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+
+const notices = [
+  { id: 1, building: "Edificio A.C.A.", location: "Villa del Parque", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
+  { id: 2, building: "Consorcio Av. San Martín", location: "Caballito", type: "Alquiler", details: "Unidad de 3 ambientes podría liberarse.", manager: "Luis" },
+  { id: 3, building: "Torres del Sol", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true },
+  { id: 4, building: "Complejo Residencial", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana" },
+  { id: 5, building: "Edificio Centenario", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto" },
+  { id: 6, building: "Altos de Rivadavia", location: "Flores", type: "Venta", details: "Encargado aún sin novedades.", manager: "Marta", noNews: true },
+];
+
+function NoticeCard({ notice }: { notice: typeof notices[0] }) {
+  return (
+    <div className="group perspective-1000">
+      <Card className="transform-style-3d relative w-full h-56 rounded-lg shadow-lg transition-transform duration-500 group-hover:[transform:rotateY(180deg)]">
+        {/* Front */}
+        <div className={`backface-hidden absolute w-full h-full flex flex-col justify-between p-4 bg-card border rounded-lg ${notice.noNews ? 'opacity-60' : ''}`}>
+          <div>
+            <div className="flex justify-between items-start">
+              <CardTitle className="text-lg font-bold">{notice.building}</CardTitle>
+              <span className={`px-2 py-1 text-xs rounded-full text-white ${notice.type === 'Venta' ? 'bg-primary' : 'bg-green-600'}`}>{notice.type}</span>
+            </div>
+            <CardDescription className="flex items-center gap-2 mt-1">
+              <MapPin className="w-4 h-4" />
+              {notice.location}
+            </CardDescription>
+          </div>
+          <p className="text-sm mt-2">{notice.details}</p>
+          <div className="flex items-center text-xs text-muted-foreground mt-2">
+            <Building className="w-4 h-4 mr-2" />
+            <span>Encargado: {notice.manager}</span>
+          </div>
+        </div>
+        {/* Back */}
+        <div className="backface-hidden absolute w-full h-full [transform:rotateY(180deg)] bg-primary text-primary-foreground rounded-lg flex flex-col items-center justify-center p-4">
+          <h3 className="text-lg font-semibold">{notice.building}</h3>
+          <p className="text-sm text-center my-4">Listo para contactar al encargado y conocer más detalles sobre esta oportunidad.</p>
+          <Button variant="secondary" className="bg-primary-foreground text-primary hover:bg-primary-foreground/90" asChild>
+            <Link href={`/dashboard/chat/${notice.id}`}>
+              <MessageSquare className="mr-2 h-4 w-4" /> Contactar
+            </Link>
+          </Button>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+
+export default function AsesorDashboard() {
+  return (
+    <div className="flex flex-col h-full">
+      <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
+        <div>
+            <h1 className="text-2xl font-bold">Dashboard de Asesor</h1>
+            <p className="text-muted-foreground">Encontrá tu próxima oportunidad.</p>
+        </div>
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Crear Pedido
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Crear nuevo pedido</DialogTitle>
+              <DialogDescription>
+                Describí qué estás buscando para que los encargados te puedan encontrar.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="type" className="text-right">Tipo</Label>
+                <Select>
+                    <SelectTrigger className="col-span-3">
+                        <SelectValue placeholder="Seleccionar tipo"/>
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="venta">Busco para venta</SelectItem>
+                        <SelectItem value="alquiler">Busco para alquiler</SelectItem>
+                    </SelectContent>
+                </Select>
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="zone" className="text-right">Zona</Label>
+                <Input id="zone" placeholder="Ej: Villa del Parque" className="col-span-3" />
+              </div>
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="details" className="text-right">Detalles</Label>
+                <Textarea id="details" placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="submit">Guardar Pedido</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </div>
+      
+      <Card className="mb-6">
+        <CardContent className="p-4">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="relative flex-grow">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input placeholder="Buscar por edificio o zona..." className="pl-10" />
+            </div>
+            <Select>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <SelectValue placeholder="Filtrar por tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="venta">Venta</SelectItem>
+                <SelectItem value="alquiler">Alquiler</SelectItem>
+                <SelectItem value="compra">Compra</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button className="w-full md:w-auto">Buscar</Button>
+          </div>
+        </CardContent>
+      </Card>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {notices.map((notice) => (
+          <NoticeCard key={notice.id} notice={notice} />
+        ))}
+      </div>
+    </div>
+  )
+}

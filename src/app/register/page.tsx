@@ -1,0 +1,118 @@
+"use client";
+
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Building } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+export default function RegisterPage() {
+  const router = useRouter();
+  const { toast } = useToast();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    toast({
+      title: "¡Registro exitoso!",
+      description: "Ahora podés ingresar con tu cuenta.",
+    });
+    router.push("/login");
+  }
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-slate-900 p-4">
+       <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
+      <Card className="mx-auto max-w-md w-full z-10 bg-slate-900/80 backdrop-blur-sm border-slate-700/50">
+        <CardHeader>
+           <div className="flex justify-center items-center mb-4">
+            <Link href="/" className="flex items-center gap-2 group">
+                <Building className="h-8 w-8 text-accent transition-transform duration-300 group-hover:scale-110" />
+            </Link>
+          </div>
+          <CardTitle className="text-2xl text-center">Crear una cuenta</CardTitle>
+          <CardDescription className="text-center">
+            Elegí tu rol para comenzar a conectar.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="asesor" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 bg-slate-800">
+              <TabsTrigger value="asesor">Soy Asesor</TabsTrigger>
+              <TabsTrigger value="encargado">Soy Encargado</TabsTrigger>
+            </TabsList>
+            <form onSubmit={handleSubmit}>
+              <TabsContent value="asesor">
+                <div className="grid gap-4 mt-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="email-asesor">Email</Label>
+                    <Input id="email-asesor" type="email" placeholder="tu@email.com" required className="bg-slate-800 border-slate-700 focus:ring-accent" />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="password-asesor">Contraseña</Label>
+                    <Input id="password-asesor" type="password" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                  </div>
+                   <div className="grid gap-2">
+                    <Label htmlFor="agency">Inmobiliaria / Red Asociada</Label>
+                    <Input id="agency" placeholder="Ej: MegaCasas S.A." required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                  </div>
+                  <div className="items-top flex space-x-2 mt-2">
+                    <Checkbox id="tos-asesor" required />
+                    <div className="grid gap-1.5 leading-none">
+                      <label
+                        htmlFor="tos-asesor"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        Acepto los términos y condiciones.
+                      </label>
+                      <p className="text-xs text-muted-foreground">
+                        Declaro que cualquier operación será concretada por un profesional matriculado.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+              <TabsContent value="encargado">
+                 <div className="grid gap-4 mt-4">
+                  <div className="grid gap-2">
+                    <Label htmlFor="email-encargado">Email</Label>
+                    <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="password-encargado">Contraseña</Label>
+                    <Input id="password-encargado" type="password" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                  </div>
+                   <div className="items-top flex space-x-2 mt-2">
+                    <Checkbox id="tos-encargado" required />
+                    <div className="grid gap-1.5 leading-none">
+                      <label
+                        htmlFor="tos-encargado"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                         Acepto los términos y condiciones.
+                      </label>
+                      <p className="text-xs text-muted-foreground">
+                        Entiendo que esta plataforma es solo un directorio de contactos.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+              <Button type="submit" className="w-full mt-6 bg-accent hover:bg-accent/90 text-accent-foreground">Crear cuenta</Button>
+            </form>
+          </Tabs>
+          <div className="mt-4 text-center text-sm">
+            ¿Ya tenés una cuenta?{" "}
+            <Link href="/login" className="underline hover:text-accent">
+              Ingresar
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
