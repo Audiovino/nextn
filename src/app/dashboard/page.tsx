@@ -221,7 +221,7 @@ export default function AsesorDashboard() {
     <div className="flex flex-col h-full">
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
-            <h1 className="text-2xl font-bold">Dashboard de Asesor</h1>
+            <h1 className="text-2xl font-bold">Oportunidades</h1>
             <p className="text-muted-foreground">Encontrá tu próxima oportunidad.</p>
         </div>
         <CreateRequestDialog />
