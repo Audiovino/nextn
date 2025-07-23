@@ -41,7 +41,7 @@ export default function HomePage() {
   return (
     <div className="bg-transparent text-white">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-black/20 backdrop-blur-sm">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/80">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
@@ -116,7 +116,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section className="relative h-[calc(100vh-80px)] flex items-center justify-center text-center py-20 px-4 bg-gradient-to-b from-black/60 to-transparent">
+          <section className="relative flex items-center justify-center text-center py-20 px-4">
              <div className="relative z-10 flex flex-col items-center">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
                 EncaProp
@@ -135,7 +135,7 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="como-funciona" className="py-24 scroll-mt-20 bg-transparent bg-fade">
+          <section id="como-funciona" className="py-24 scroll-mt-20 bg-slate-900 bg-fade">
             <div className="container mx-auto px-4">
               <div className="text-center mb-12">
                 <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
@@ -152,7 +152,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="encargados" className="py-24 scroll-mt-20 bg-transparent bg-fade">
+          <section id="encargados" className="py-24 scroll-mt-20 bg-slate-900 bg-fade">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div>
@@ -174,7 +174,7 @@ export default function HomePage() {
               </div>
           </section>
 
-          <section id="asesores" className="py-24 scroll-mt-20 bg-transparent bg-fade">
+          <section id="asesores" className="py-24 scroll-mt-20 bg-slate-900 bg-fade">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div className="order-last md:order-first">
