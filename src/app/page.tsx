@@ -117,8 +117,8 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 px-4">
-             <div className="relative z-10 flex flex-col items-center p-12 rounded-xl bg-slate-900/80 backdrop-blur-sm">
-              <h1 className="text-6xl md:text-7xl font-extrabold mb-4 text-metallic">
+             <div className="relative z-10 flex flex-col items-center p-12 rounded-xl bg-slate-900/60 backdrop-blur-sm">
+              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-metallic">
                 EncaProp
               </h1>
               <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8 text-shadow">
@@ -137,7 +137,7 @@ export default function HomePage() {
           
           <section id="como-funciona" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="text-center mb-12 bg-slate-900/80 backdrop-blur-sm p-8 rounded-xl">
+              <div className="text-center mb-12 bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
                 <p className="text-slate-400 mt-2">Un ecosistema diseñado para la confianza y la oportunidad.</p>
               </div>
@@ -154,7 +154,7 @@ export default function HomePage() {
 
           <section id="encargados" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/80 backdrop-blur-sm p-8 rounded-xl">
+              <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div>
                   <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Encargados</h2>
                   <p className="text-slate-400 mb-6">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
@@ -176,7 +176,7 @@ export default function HomePage() {
 
           <section id="asesores" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/80 backdrop-blur-sm p-8 rounded-xl">
+              <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div className="order-last md:order-first">
                   <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
                 </div>
