@@ -32,7 +32,7 @@ export default function RootLayout({
             backgroundImage: "url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww.jpg')",
           }}
         />
-        <div className="relative z-10 min-h-screen backdrop-brightness-60">
+        <div className="relative z-10 min-h-screen">
           {children}
         </div>
         <Toaster />

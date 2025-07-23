@@ -41,7 +41,7 @@ export default function HomePage() {
   return (
     <div className="text-white">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-transparent">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
@@ -117,7 +117,7 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 px-4">
-             <div className="relative z-10 flex flex-col items-center">
+             <div className="relative z-10 flex flex-col items-center bg-slate-900/80 backdrop-blur-sm p-12 rounded-xl">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 text-shadow">
                 EncaProp
               </h1>
@@ -137,7 +137,7 @@ export default function HomePage() {
           
           <section id="como-funciona" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="text-center mb-12">
+              <div className="text-center mb-12 bg-slate-900/80 backdrop-blur-sm p-8 rounded-xl">
                 <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
                 <p className="text-slate-400 mt-2">Un ecosistema diseñado para la confianza y la oportunidad.</p>
               </div>
@@ -153,51 +153,51 @@ export default function HomePage() {
           </section>
 
           <section id="encargados" className="py-24 scroll-mt-20">
-              <div className="container mx-auto px-4">
-                  <div className="grid md:grid-cols-2 gap-12 items-center">
-                      <div>
-                          <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Encargados</h2>
-                          <p className="text-slate-400 mb-6">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
-                          <ul className="space-y-4 text-slate-300">
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
-                          </ul>
-                          <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
-                              <Link href="/register">Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                          </Button>
-                      </div>
-                      <div>
-                          <Image src="https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f.../dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
-                      </div>
-                  </div>
+            <div className="container mx-auto px-4">
+              <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/80 backdrop-blur-sm p-8 rounded-xl">
+                <div>
+                  <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Encargados</h2>
+                  <p className="text-slate-400 mb-6">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
+                  <ul className="space-y-4 text-slate-300">
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
+                  </ul>
+                  <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                    <Link href="/register">Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  </Button>
+                </div>
+                <div>
+                  <Image src="https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f.../dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
+                </div>
               </div>
+            </div>
           </section>
 
           <section id="asesores" className="py-24 scroll-mt-20">
-              <div className="container mx-auto px-4">
-                  <div className="grid md:grid-cols-2 gap-12 items-center">
-                      <div className="order-last md:order-first">
-                          <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
-                      </div>
-                      <div>
-                          <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Asesores</h2>
-                          <p className="text-slate-400 mb-6">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
-                          <ul className="space-y-4 text-slate-300">
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
-                          </ul>
-                          <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
-                              <Link href="/register">Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                          </Button>
-                      </div>
-                  </div>
+            <div className="container mx-auto px-4">
+              <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/80 backdrop-blur-sm p-8 rounded-xl">
+                <div className="order-last md:order-first">
+                  <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
+                </div>
+                <div>
+                  <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Asesores</h2>
+                  <p className="text-slate-400 mb-6">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
+                  <ul className="space-y-4 text-slate-300">
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
+                  </ul>
+                  <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                    <Link href="/register">Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                  </Button>
+                </div>
               </div>
+            </div>
           </section>
         </main>
 
-        <footer className="border-t border-slate-800/50 py-8 bg-transparent">
+        <footer className="border-t border-slate-800/50 py-8 bg-slate-900/60 backdrop-blur-sm">
           <div className="container mx-auto px-4 text-center text-slate-400">
             <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">
