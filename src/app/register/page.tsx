@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link"
@@ -37,9 +38,9 @@ export default function RegisterPage() {
     if (result.success) {
        toast({
         title: "¡Registro exitoso!",
-        description: "Te has registrado con tu cuenta de Google. Ahora podés ingresar.",
+        description: "Bienvenido/a a EncaProp. Ya estás listo/a para conectar.",
       });
-      router.push("/login");
+      router.push("/dashboard");
     } else {
       toast({
         variant: "destructive",
