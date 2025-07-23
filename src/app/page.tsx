@@ -39,7 +39,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="text-white">
+    <div className="text-white backdrop-brightness-60">
       <div className="flex flex-col min-h-screen">
         <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
@@ -117,7 +117,7 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 px-4">
-             <div className="relative z-10 flex flex-col items-center bg-slate-900/80 backdrop-blur-sm p-12 rounded-xl">
+             <div className="relative z-10 flex flex-col items-center p-12 rounded-xl">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 text-shadow">
                 EncaProp
               </h1>
