@@ -29,7 +29,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <div className="relative min-h-screen bg-slate-900">
            <Image
-              src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww.jpeg"
+              src="https://archive.org/services/img/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww"
               alt="City background"
               layout="fill"
               objectFit="cover"
