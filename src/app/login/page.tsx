@@ -60,7 +60,7 @@ export default function LoginPage() {
           <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
                 <Image
-                  src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/logo.png"
+                  src="https://archive.org/download/captura-de-pantalla-2025-07-23-150113/Captura%20de%20pantalla%202025-07-23%20150113.png"
                   alt="EncaProp Logo"
                   width={128}
                   height={40}
@@ -123,3 +123,5 @@ export default function LoginPage() {
     </div>
   )
 }
+
+    
