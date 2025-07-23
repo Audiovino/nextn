@@ -94,4 +94,7 @@
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
     mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
   }
+  .text-shadow {
+    text-shadow: 0 2px 4px rgb(0 0 0 / 50%);
+  }
 }

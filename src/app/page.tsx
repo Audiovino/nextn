@@ -39,9 +39,9 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="bg-transparent text-white">
+    <div className="text-white">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-transparent">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
@@ -116,12 +116,12 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section className="relative flex items-center justify-center text-center py-20 px-4 bg-transparent">
+          <section className="relative flex items-center justify-center text-center py-20 px-4">
              <div className="relative z-10 flex flex-col items-center">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 text-shadow">
                 EncaProp
               </h1>
-              <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
+              <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8 text-shadow">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
               </p>
               <div className="flex gap-4">
@@ -135,7 +135,7 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="como-funciona" className="py-24 scroll-mt-20 bg-transparent">
+          <section id="como-funciona" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="text-center mb-12">
                 <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
@@ -152,7 +152,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="encargados" className="py-24 scroll-mt-20 bg-transparent">
+          <section id="encargados" className="py-24 scroll-mt-20">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div>
@@ -174,7 +174,7 @@ export default function HomePage() {
               </div>
           </section>
 
-          <section id="asesores" className="py-24 scroll-mt-20 bg-transparent">
+          <section id="asesores" className="py-24 scroll-mt-20">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div className="order-last md:order-first">
@@ -197,7 +197,7 @@ export default function HomePage() {
           </section>
         </main>
 
-        <footer className="border-t border-slate-800/50 py-8 bg-transparent">
+        <footer className="border-t border-slate-800/50 py-8 bg-slate-900/60 backdrop-blur-sm">
           <div className="container mx-auto px-4 text-center text-slate-400">
             <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">
