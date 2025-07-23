@@ -197,7 +197,7 @@ export default function HomePage() {
           </section>
         </main>
 
-        <footer className="border-t border-slate-800/50 py-8 bg-transparent">
+        <footer className="border-t border-slate-800/50 py-8 bg-slate-900">
           <div className="container mx-auto px-4 text-center text-slate-400">
             <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">

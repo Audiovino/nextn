@@ -30,7 +30,7 @@ const faqs = [
 export default function FaqPage() {
     return (
         <div className="min-h-screen bg-transparent text-white">
-            <header className="py-4 px-4 md:px-8 bg-slate-900/80">
+            <header className="py-4 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image
@@ -44,7 +44,7 @@ export default function FaqPage() {
                 </div>
             </header>
             <main className="container mx-auto px-4 py-12 md:py-20">
-                <div className="max-w-3xl mx-auto">
+                <div className="max-w-3xl mx-auto bg-slate-900/80 backdrop-blur-sm p-8 rounded-lg">
                     <div className="text-center mb-12">
                         <h1 className="text-4xl md:text-5xl font-bold text-white">Preguntas Frecuentes</h1>
                         <p className="text-slate-300 mt-4">Respuestas a las dudas más comunes sobre la plataforma.</p>

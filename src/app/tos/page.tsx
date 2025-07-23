@@ -6,7 +6,7 @@ import Image from "next/image";
 export default function TosPage() {
     return (
         <div className="min-h-screen bg-transparent text-slate-200">
-            <header className="py-4 px-4 md:px-8 bg-slate-900/80">
+            <header className="py-4 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image
@@ -20,7 +20,7 @@ export default function TosPage() {
                 </div>
             </header>
             <main className="container mx-auto px-4 py-12 md:py-20">
-                <div className="max-w-3xl mx-auto prose prose-invert prose-headings:text-white prose-a:text-accent hover:prose-a:text-accent/80 prose-p:text-slate-300 prose-li:text-slate-300">
+                <div className="max-w-3xl mx-auto prose prose-invert prose-headings:text-white prose-a:text-accent hover:prose-a:text-accent/80 prose-p:text-slate-300 prose-li:text-slate-300 bg-slate-900/80 backdrop-blur-sm p-8 rounded-lg">
                     <h1 className="text-4xl md:text-5xl font-bold text-white">Términos y Condiciones de Servicio</h1>
                     <p className="lead">Última actualización: 10/07/2024</p>
 
