@@ -131,7 +131,7 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="como-funciona" className="py-24 scroll-mt-20 bg-transparent">
+          <section id="como-funciona" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="text-center mb-12">
                 <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
@@ -147,7 +147,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="encargados" className="py-24 scroll-mt-20 bg-transparent">
+          <section id="encargados" className="py-24 scroll-mt-20">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div>
@@ -169,7 +169,7 @@ export default function HomePage() {
               </div>
           </section>
 
-          <section id="asesores" className="py-24 scroll-mt-20 bg-transparent">
+          <section id="asesores" className="py-24 scroll-mt-20">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div className="order-last md:order-first">
@@ -192,7 +192,7 @@ export default function HomePage() {
           </section>
         </main>
 
-        <footer className="border-t border-slate-800/50 py-8 bg-transparent">
+        <footer className="border-t border-slate-800/50 py-8">
           <div className="container mx-auto px-4 text-center text-slate-400">
             <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">
