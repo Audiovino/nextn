@@ -16,7 +16,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 const allNotices = [
   { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
@@ -197,7 +197,7 @@ export default function AsesorDashboard() {
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
 
-  const handleSearch = () => {
+  useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
     
     const filtered = allNotices.filter(notice => {
@@ -211,7 +211,7 @@ export default function AsesorDashboard() {
     });
     
     setDisplayedNotices(filtered);
-  };
+  }, [searchQuery, filterType]);
 
 
   return (
@@ -246,7 +246,6 @@ export default function AsesorDashboard() {
                 <SelectItem value="compra">Compra</SelectItem>
               </SelectContent>
             </Select>
-            <Button className="w-full md:w-auto" onClick={handleSearch}>Buscar</Button>
           </div>
         </CardContent>
       </Card>
