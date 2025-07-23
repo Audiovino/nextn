@@ -6,7 +6,7 @@ import Image from "next/image";
 export default function TosPage() {
     return (
         <div className="min-h-screen bg-transparent text-slate-200">
-            <header className="py-4 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
+            <header className="py-4 px-4 md:px-8 bg-transparent">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image

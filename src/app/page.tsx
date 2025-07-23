@@ -41,7 +41,7 @@ export default function HomePage() {
   return (
     <div className="text-white">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-transparent">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
@@ -197,7 +197,7 @@ export default function HomePage() {
           </section>
         </main>
 
-        <footer className="border-t border-slate-800/50 py-8 bg-slate-900/60 backdrop-blur-sm">
+        <footer className="border-t border-slate-800/50 py-8 bg-transparent">
           <div className="container mx-auto px-4 text-center text-slate-400">
             <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">

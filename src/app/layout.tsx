@@ -5,7 +5,6 @@ import { Toaster } from "@/components/ui/toaster"
 import Link from 'next/link';
 import { Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import Image from 'next/image';
 
 export const metadata: Metadata = {
   title: 'EncaProp',
@@ -27,17 +26,14 @@ export default function RootLayout({
         <meta name="theme-color" content="#212936" />
       </head>
       <body className="font-body antialiased">
-        <div className="relative min-h-screen bg-slate-900">
-           <div
-              className="absolute inset-0 z-0 bg-cover bg-center"
-              style={{
-                backgroundImage: "url('https://archive.org/services/img/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww')",
-              }}
-            />
-            <div className="absolute inset-0 z-0 bg-black/50" />
-          <div className="relative z-10">
-            {children}
-          </div>
+        <div
+          className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat bg-fixed"
+          style={{
+            backgroundImage: "url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww.jpg')",
+          }}
+        />
+        <div className="relative z-10 min-h-screen backdrop-brightness-60">
+          {children}
         </div>
         <Toaster />
         <Link href="/" passHref>
