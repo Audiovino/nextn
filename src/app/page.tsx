@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Home, Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
+import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
 import { useState } from 'react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
@@ -46,14 +46,14 @@ export default function HomePage() {
         data-ai-hint="cityscape aerial view"
         layout="fill"
         objectFit="cover"
-        className="fixed inset-0 z-0"
+        className="fixed inset-0 z-0 opacity-20"
       />
       <div className="fixed inset-0 bg-slate-900/60 z-0"/>
       <div className="relative z-10 flex flex-col min-h-screen">
         <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <Image src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg" alt="EncaProp Logo" width={160} height={40} className="w-40 h-auto" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))' }}/>
+               <span className="text-3xl font-bold text-white" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))' }}>Conexión Directa</span>
             </Link>
             <nav className="hidden md:flex items-center gap-6">
               {navLinks.map(link => (
@@ -81,8 +81,8 @@ export default function HomePage() {
               <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-slate-900 divide-y-2 divide-slate-800">
                 <div className="pt-5 pb-6 px-5">
                   <div className="flex items-center justify-between">
-                    <Link href="/" className="flex items-center gap-2 group">
-                      <Image src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg" alt="EncaProp Logo" width={160} height={40} className="w-40 h-auto" />
+                     <Link href="/" className="flex items-center gap-2 group">
+                       <span className="text-3xl font-bold text-white">Conexión Directa</span>
                     </Link>
                     <div className="-mr-2">
                       <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
