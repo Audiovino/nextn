@@ -76,8 +76,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-transparent text-foreground;
-    background-image: url('https://archive.org/download/pexels-photo-3771120/pexels-photo-3771120.jpeg');
+    @apply text-foreground;
+    background-image: url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

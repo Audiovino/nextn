@@ -117,7 +117,7 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 px-4">
-             <div className="relative z-10 flex flex-col items-center p-12 rounded-xl backdrop-brightness-60">
+             <div className="relative z-10 flex flex-col items-center p-12 rounded-xl bg-slate-900/80 backdrop-blur-sm">
               <h1 className="text-6xl md:text-7xl font-extrabold mb-4 text-metallic">
                 EncaProp
               </h1>
