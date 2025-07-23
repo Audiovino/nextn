@@ -118,10 +118,10 @@ export default function HomePage() {
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 px-4">
              <div className="relative z-10 flex flex-col items-center p-12 rounded-xl backdrop-brightness-60">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400 text-shadow">
+              <h1 className="text-6xl md:text-7xl font-extrabold mb-4 text-metallic">
                 EncaProp
               </h1>
-              <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8 text-shadow">
+              <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8 text-shadow">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
               </p>
               <div className="flex gap-4">

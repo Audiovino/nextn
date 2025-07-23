@@ -105,4 +105,12 @@
   .backdrop-brightness-60 {
     backdrop-filter: brightness(0.6);
   }
+  .text-metallic {
+    color: #d0d0d0;
+    text-shadow: 
+      0px 1px 1px rgba(255, 255, 255, 0.2), 
+      0px -1px 1px rgba(0, 0, 0, 0.7),
+      0 0 5px rgba(0, 0, 0, 0.6),
+      0 0 10px rgba(0, 0, 0, 0.5);
+  }
 }
