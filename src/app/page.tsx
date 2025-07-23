@@ -161,7 +161,7 @@ export default function HomePage() {
                         </Button>
                     </div>
                     <div>
-                        <Image src="https://placehold.co/600x400" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
+                        <Image src="https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f.../dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
                     </div>
                 </div>
             </div>
