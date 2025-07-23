@@ -139,12 +139,10 @@ export default function DashboardLayout({
             </Link>
           </Button>
         </header>
-        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background">
+        <main className="flex-1 p-4 md:p-6 lg:p-8 bg-transparent">
             {children}
         </main>
       </SidebarInset>
     </SidebarProvider>
   )
 }
-
-    

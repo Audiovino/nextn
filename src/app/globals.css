@@ -76,9 +76,6 @@
   body {
     @apply bg-background text-foreground;
   }
-  #home-page-wrapper body {
-    @apply bg-transparent;
-  }
 }
 
 @layer utilities {

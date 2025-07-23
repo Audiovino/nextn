@@ -1,14 +1,12 @@
 
-
 "use client";
 
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight } from 'lucide-react';
+import { Card } from '@/components/ui/card';
+import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
 import { useState } from 'react';
-import { Check } from 'lucide-react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -41,17 +39,8 @@ export default function HomePage() {
   ];
 
   return (
-    <div id="home-page-wrapper" className="bg-slate-900 text-white">
-       <Image
-          src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
-          alt="Cityscape background"
-          layout="fill"
-          objectFit="cover"
-          className="fixed inset-0 z-0"
-        />
-      <div className="fixed inset-0 bg-black/50 z-0"/>
-      
-      <div className="relative z-10 flex flex-col min-h-screen">
+    <div className="bg-transparent text-white">
+      <div className="flex flex-col min-h-screen">
         <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
@@ -125,8 +114,7 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section className="relative h-[100vh] flex items-center justify-center text-center py-20 px-4">
-            <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
-            <div className="relative z-10 flex flex-col items-center">
+             <div className="relative z-10 flex flex-col items-center">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
                 Conexión Directa
               </h1>
@@ -156,6 +144,7 @@ export default function HomePage() {
                 <FeatureCard icon={<MessageSquare size={32} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
                 <FeatureCard icon={<QrCode size={32} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
                 <FeatureCard icon={<ShieldCheck size={32} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
+                 <FeatureCard icon={<Check size={32} />} title="Gratis y simple" description="Un servicio gratuito que recompensa la gestión proactiva." />
               </div>
             </div>
           </section>
@@ -205,7 +194,7 @@ export default function HomePage() {
           </section>
         </main>
 
-        <footer className="border-t border-slate-800/50 py-8">
+        <footer className="border-t border-slate-800/50 py-8 bg-transparent">
           <div className="container mx-auto px-4 text-center text-slate-400">
             <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">
