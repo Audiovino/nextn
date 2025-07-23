@@ -171,7 +171,7 @@ export default function HomePage() {
             <div className="container mx-auto px-4">
                  <div className="grid md:grid-cols-2 gap-12 items-center">
                      <div className="order-last md:order-first">
-                        <Image src="https://placehold.co/600x400" data-ai-hint="real estate agent" alt="Asesor inmobiliario mostrando una propiedad" width={600} height={400} className="rounded-xl shadow-2xl" />
+                        <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
                     </div>
                     <div>
                         <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Asesores</h2>
