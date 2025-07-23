@@ -116,7 +116,7 @@ export default function HomePage() {
           <section className="relative h-[100vh] flex items-center justify-center text-center py-20 px-4">
              <div className="relative z-10 flex flex-col items-center">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-                Conexión Directa
+                EncaProp
               </h1>
               <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
