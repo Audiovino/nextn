@@ -4,7 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Home, Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X } from 'lucide-react';
+import { Home, Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
 import { useState } from 'react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
@@ -30,6 +30,13 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const navLinks = [
+    { href: "#como-funciona", text: "Cómo funciona" },
+    { href: "#encargados", text: "Encargados" },
+    { href: "#asesores", text: "Asesores" },
+    { href: "/faq", text: "Preguntas" },
+  ];
+
   return (
     <div className="text-white min-h-screen overflow-x-hidden">
       <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
@@ -38,6 +45,13 @@ export default function HomePage() {
             <Home className="h-7 w-7 text-accent transition-transform duration-300 group-hover:scale-110" />
             <span className="text-xl font-bold text-white">EncaProp</span>
           </Link>
+          <nav className="hidden md:flex items-center gap-6">
+            {navLinks.map(link => (
+              <Link key={link.href} href={link.href} className="text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                {link.text}
+              </Link>
+            ))}
+          </nav>
           <div className="hidden md:flex items-center gap-2">
             <Button variant="ghost" className="text-white hover:bg-white/10" asChild>
               <Link href="/login">Ingresar</Link>
@@ -68,11 +82,15 @@ export default function HomePage() {
                   </div>
                 </div>
                 <div className="mt-6">
-                  <nav className="grid gap-y-8">
+                  <nav className="grid gap-y-4">
+                     {navLinks.map(link => (
+                        <Link key={link.href} href={link.href} className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>
+                            {link.text}
+                        </Link>
+                     ))}
+                     <hr className="border-slate-800" />
                     <Link href="/login" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Ingresar</Link>
                     <Link href="/register" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Crear Cuenta</Link>
-                    <Link href="/faq" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Preguntas Frecuentes</Link>
-                    <Link href="/tos" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Términos de Servicio</Link>
                   </nav>
                 </div>
               </div>
@@ -94,7 +112,7 @@ export default function HomePage() {
           />
           <div className="relative z-10 flex flex-col items-center">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-              EncaProp
+              Conexión Directa
             </h1>
             <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
               La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
@@ -110,7 +128,7 @@ export default function HomePage() {
           </div>
         </section>
         
-        <section className="py-24">
+        <section id="como-funciona" className="py-24 scroll-mt-20">
           <div className="container mx-auto px-4">
             <div className="text-center mb-12">
               <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
@@ -125,6 +143,51 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <section id="encargados" className="py-24 bg-slate-900/50 scroll-mt-20">
+            <div className="container mx-auto px-4">
+                <div className="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Encargados</h2>
+                        <p className="text-slate-400 mb-6">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
+                        <ul className="space-y-4 text-slate-300">
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
+                        </ul>
+                         <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                            <Link href="/register">Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                        </Button>
+                    </div>
+                    <div>
+                        <Image src="https://placehold.co/600x400" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="asesores" className="py-24 scroll-mt-20">
+            <div className="container mx-auto px-4">
+                 <div className="grid md:grid-cols-2 gap-12 items-center">
+                     <div className="order-last md:order-first">
+                        <Image src="https://placehold.co/600x400" data-ai-hint="real estate agent" alt="Asesor inmobiliario mostrando una propiedad" width={600} height={400} className="rounded-xl shadow-2xl" />
+                    </div>
+                    <div>
+                        <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Asesores</h2>
+                        <p className="text-slate-400 mb-6">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
+                        <ul className="space-y-4 text-slate-300">
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
+                        </ul>
+                         <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                            <Link href="/register">Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
       </main>
 
       <footer className="border-t border-slate-800 py-8">
