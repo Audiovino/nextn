@@ -53,9 +53,13 @@ export default function HomePage() {
                   style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))' }}
                 />
             </Link>
-            <nav className="hidden md:flex items-center gap-6">
+            <nav className="hidden md:flex items-center gap-4">
               {navLinks.map(link => (
-                <Link key={link.href} href={link.href} className="text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                <Link 
+                  key={link.href} 
+                  href={link.href} 
+                  className="text-base font-medium text-white bg-black/20 px-4 py-2 rounded-lg border border-white/10 shadow-md hover:shadow-lg hover:bg-black/30 hover:scale-105 transition-all duration-300"
+                >
                   {link.text}
                 </Link>
               ))}
