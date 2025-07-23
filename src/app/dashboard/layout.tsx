@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import Link from "next/link"
@@ -47,8 +48,14 @@ export default function DashboardLayout({
     <SidebarProvider>
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
-          <Link href="/" className="flex items-center gap-2 p-2 group">
-             <span className="text-xl font-bold text-sidebar-foreground group-data-[collapsible=icon]:hidden">Conexión Directa</span>
+          <Link href="/" className="flex items-center justify-center p-2 group">
+             <Image
+                src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg"
+                alt="EncaProp Logo"
+                width={128}
+                height={40}
+                className="h-10 w-32 object-contain group-data-[collapsible=icon]:hidden"
+              />
              <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
                  <Home className="h-5 w-5 text-primary-foreground" />
              </div>

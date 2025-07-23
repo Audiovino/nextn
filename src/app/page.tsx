@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from 'next/link';
@@ -40,166 +41,181 @@ export default function HomePage() {
 
   return (
     <div id="home-page-wrapper" className="text-white min-h-screen">
-      <Image
-        src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
-        alt="Cityscape background"
-        data-ai-hint="cityscape aerial view"
-        layout="fill"
-        objectFit="cover"
-        className="fixed inset-0 z-0 opacity-20"
-      />
-      <div className="fixed inset-0 bg-slate-900/60 z-0"/>
       <div className="relative z-10 flex flex-col min-h-screen">
-        <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
-          <div className="container mx-auto flex justify-between items-center">
-            <Link href="/" className="flex items-center gap-2 group">
-               <span className="text-3xl font-bold text-white" style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))' }}>Conexión Directa</span>
-            </Link>
-            <nav className="hidden md:flex items-center gap-6">
-              {navLinks.map(link => (
-                <Link key={link.href} href={link.href} className="text-sm font-medium text-slate-300 hover:text-white transition-colors">
-                  {link.text}
-                </Link>
-              ))}
-            </nav>
-            <div className="hidden md:flex items-center gap-2">
-              <Button variant="ghost" className="text-white hover:bg-white/10" asChild>
-                <Link href="/login">Ingresar</Link>
-              </Button>
-              <Button className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
-                <Link href="/register">Crear Cuenta</Link>
-              </Button>
+        <Image
+          src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
+          alt="Cityscape background"
+          layout="fill"
+          objectFit="cover"
+          className="fixed inset-0 z-0"
+        />
+        <div className="fixed inset-0 bg-slate-900/60 z-0"/>
+        
+        <div className="relative z-10 flex flex-col min-h-screen">
+          <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
+            <div className="container mx-auto flex justify-between items-center">
+              <Link href="/" className="flex items-center gap-2 group">
+                 <Image
+                    src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg"
+                    alt="EncaProp Logo"
+                    width={128}
+                    height={40}
+                    className="h-10 w-32 object-contain"
+                    style={{ filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.5))' }}
+                  />
+              </Link>
+              <nav className="hidden md:flex items-center gap-6">
+                {navLinks.map(link => (
+                  <Link key={link.href} href={link.href} className="text-sm font-medium text-slate-300 hover:text-white transition-colors">
+                    {link.text}
+                  </Link>
+                ))}
+              </nav>
+              <div className="hidden md:flex items-center gap-2">
+                <Button variant="ghost" className="text-white hover:bg-white/10" asChild>
+                  <Link href="/login">Ingresar</Link>
+                </Button>
+                <Button className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
+                  <Link href="/register">Crear Cuenta</Link>
+                </Button>
+              </div>
+              <div className="md:hidden">
+                <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
+                  <Menu className="h-6 w-6 text-white" />
+                </Button>
+              </div>
             </div>
-            <div className="md:hidden">
-              <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
-                <Menu className="h-6 w-6 text-white" />
-              </Button>
-            </div>
-          </div>
-          {mobileMenuOpen && (
-            <div className="absolute top-0 inset-x-0 p-2 transition transform origin-top-right md:hidden z-30">
-              <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-slate-900 divide-y-2 divide-slate-800">
-                <div className="pt-5 pb-6 px-5">
-                  <div className="flex items-center justify-between">
-                     <Link href="/" className="flex items-center gap-2 group">
-                       <span className="text-3xl font-bold text-white">Conexión Directa</span>
-                    </Link>
-                    <div className="-mr-2">
-                      <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
-                        <X className="h-6 w-6 text-white" />
-                      </Button>
+            {mobileMenuOpen && (
+              <div className="absolute top-0 inset-x-0 p-2 transition transform origin-top-right md:hidden z-30">
+                <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-slate-900 divide-y-2 divide-slate-800">
+                  <div className="pt-5 pb-6 px-5">
+                    <div className="flex items-center justify-between">
+                       <Link href="/" className="flex items-center gap-2 group">
+                         <Image
+                            src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg"
+                            alt="EncaProp Logo"
+                            width={128}
+                            height={40}
+                            className="h-10 w-32 object-contain"
+                          />
+                      </Link>
+                      <div className="-mr-2">
+                        <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
+                          <X className="h-6 w-6 text-white" />
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-6">
-                    <nav className="grid gap-y-4">
-                      {navLinks.map(link => (
-                          <Link key={link.href} href={link.href} className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>
-                              {link.text}
-                          </Link>
-                      ))}
-                      <hr className="border-slate-800" />
-                      <Link href="/login" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Ingresar</Link>
-                      <Link href="/register" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Crear Cuenta</Link>
-                    </nav>
+                    <div className="mt-6">
+                      <nav className="grid gap-y-4">
+                        {navLinks.map(link => (
+                            <Link key={link.href} href={link.href} className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>
+                                {link.text}
+                            </Link>
+                        ))}
+                        <hr className="border-slate-800" />
+                        <Link href="/login" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Ingresar</Link>
+                        <Link href="/register" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Crear Cuenta</Link>
+                      </nav>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-        </header>
+            )}
+          </header>
 
-        <main className="flex-grow">
-          <section className="relative h-[100vh] flex items-center justify-center text-center py-20 px-4">
-            <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
-            <div className="relative z-10 flex flex-col items-center">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-                Conexión Directa
-              </h1>
-              <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
-                La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
-              </p>
-              <div className="flex gap-4">
-                <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
-                  <Link href="/register">Soy Asesor</Link>
-                </Button>
-                <Button size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground transition-all duration-300 hover:scale-105" asChild>
-                  <Link href="/register">Soy Encargado</Link>
-                </Button>
+          <main className="flex-grow">
+            <section className="relative h-[100vh] flex items-center justify-center text-center py-20 px-4">
+              <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
+              <div className="relative z-10 flex flex-col items-center">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
+                  EncaProp
+                </h1>
+                <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
+                  La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
+                </p>
+                <div className="flex gap-4">
+                  <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
+                    <Link href="/register">Soy Asesor</Link>
+                  </Button>
+                  <Button size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground transition-all duration-300 hover:scale-105" asChild>
+                    <Link href="/register">Soy Encargado</Link>
+                  </Button>
+                </div>
               </div>
-            </div>
-          </section>
-          
-          <section id="como-funciona" className="py-24 scroll-mt-20">
-            <div className="container mx-auto px-4">
-              <div className="text-center mb-12">
-                <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
-                <p className="text-slate-400 mt-2">Un ecosistema diseñado para la confianza y la oportunidad.</p>
-              </div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <FeatureCard icon={<Users size={32} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
-                <FeatureCard icon={<Search size={32} />} title="Búsqueda Inteligente" description="Los asesores encuentran oportunidades reales en sus zonas de interés. Cero humo." />
-                <FeatureCard icon={<MessageSquare size={32} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
-                <FeatureCard icon={<QrCode size={32} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
-                <FeatureCard icon={<ShieldCheck size={32} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
-              </div>
-            </div>
-          </section>
-
-          <section id="encargados" className="py-24 scroll-mt-20">
+            </section>
+            
+            <section id="como-funciona" className="py-24 scroll-mt-20">
               <div className="container mx-auto px-4">
-                  <div className="grid md:grid-cols-2 gap-12 items-center">
-                      <div>
-                          <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Encargados</h2>
-                          <p className="text-slate-400 mb-6">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
-                          <ul className="space-y-4 text-slate-300">
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
-                          </ul>
-                          <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
-                              <Link href="/register">Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                          </Button>
-                      </div>
-                      <div>
-                          <Image src="https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f.../dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
-                      </div>
-                  </div>
+                <div className="text-center mb-12">
+                  <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
+                  <p className="text-slate-400 mt-2">Un ecosistema diseñado para la confianza y la oportunidad.</p>
+                </div>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  <FeatureCard icon={<Users size={32} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
+                  <FeatureCard icon={<Search size={32} />} title="Búsqueda Inteligente" description="Los asesores encuentran oportunidades reales en sus zonas de interés. Cero humo." />
+                  <FeatureCard icon={<MessageSquare size={32} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
+                  <FeatureCard icon={<QrCode size={32} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
+                  <FeatureCard icon={<ShieldCheck size={32} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
+                </div>
               </div>
-          </section>
+            </section>
 
-          <section id="asesores" className="py-24 scroll-mt-20">
-              <div className="container mx-auto px-4">
-                  <div className="grid md:grid-cols-2 gap-12 items-center">
-                      <div className="order-last md:order-first">
-                          <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
-                      </div>
-                      <div>
-                          <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Asesores</h2>
-                          <p className="text-slate-400 mb-6">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
-                          <ul className="space-y-4 text-slate-300">
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
-                              <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
-                          </ul>
-                          <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
-                              <Link href="/register">Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" /></Link>
-                          </Button>
-                      </div>
-                  </div>
+            <section id="encargados" className="py-24 scroll-mt-20">
+                <div className="container mx-auto px-4">
+                    <div className="grid md:grid-cols-2 gap-12 items-center">
+                        <div>
+                            <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Encargados</h2>
+                            <p className="text-slate-400 mb-6">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
+                            <ul className="space-y-4 text-slate-300">
+                                <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
+                                <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
+                                <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
+                            </ul>
+                            <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                                <Link href="/register">Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                            </Button>
+                        </div>
+                        <div>
+                            <Image src="https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f.../dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="asesores" className="py-24 scroll-mt-20">
+                <div className="container mx-auto px-4">
+                    <div className="grid md:grid-cols-2 gap-12 items-center">
+                        <div className="order-last md:order-first">
+                            <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
+                        </div>
+                        <div>
+                            <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Asesores</h2>
+                            <p className="text-slate-400 mb-6">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
+                            <ul className="space-y-4 text-slate-300">
+                                <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
+                                <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
+                                <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
+                            </ul>
+                            <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                                <Link href="/register">Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" /></Link>
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+          </main>
+
+          <footer className="border-t border-slate-800/50 py-8">
+            <div className="container mx-auto px-4 text-center text-slate-400">
+              <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
+              <div className="flex justify-center gap-4 mt-4">
+                <Link href="/faq" className="hover:text-accent">Preguntas Frecuentes</Link>
+                <span className="text-slate-600">|</span>
+                <Link href="/tos" className="hover:text-accent">Términos de Servicio</Link>
               </div>
-          </section>
-        </main>
-
-        <footer className="border-t border-slate-800/50 py-8">
-          <div className="container mx-auto px-4 text-center text-slate-400">
-            <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
-            <div className="flex justify-center gap-4 mt-4">
-              <Link href="/faq" className="hover:text-accent">Preguntas Frecuentes</Link>
-              <span className="text-slate-600">|</span>
-              <Link href="/tos" className="hover:text-accent">Términos de Servicio</Link>
             </div>
-          </div>
-        </footer>
+          </footer>
+        </div>
       </div>
     </div>
   );

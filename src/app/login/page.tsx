@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link"
@@ -58,7 +59,13 @@ export default function LoginPage() {
         <CardHeader>
           <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
-                <span className="text-3xl font-bold text-white">Conexión Directa</span>
+                <Image
+                  src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg"
+                  alt="EncaProp Logo"
+                  width={128}
+                  height={40}
+                  className="h-10 w-32 object-contain"
+                />
             </Link>
           </div>
           <CardTitle className="text-2xl text-center">Ingresar</CardTitle>
