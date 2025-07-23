@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,6 +41,12 @@ const noticeSchema = z.object({
   details: z.string().optional(),
 });
 
+const requestSchema = z.object({
+  type: z.string({ required_error: "Por favor, seleccioná un tipo." }),
+  zone: z.string().min(3, "La zona debe tener al menos 3 caracteres."),
+  details: z.string().optional(),
+});
+
 
 async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     // TODO: Implement database logic and notifications
@@ -62,6 +69,123 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
         text: values.details || noticeText[values.type],
     }
     return { success: true, message: "Aviso creado exitosamente.", notice: newNotice };
+}
+
+async function createRequestAction(values: z.infer<typeof requestSchema>) {
+    // TODO: Implement database logic and notifications
+    console.log("Creating request with values:", values);
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    // For now, we'll just return a success message.
+    return { success: true, message: "Pedido creado exitosamente." };
+}
+
+function CreateRequestDialog() {
+  const { toast } = useToast();
+  const [open, setOpen] = React.useState(false);
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const form = useForm<z.infer<typeof requestSchema>>({
+    resolver: zodResolver(requestSchema),
+    defaultValues: {
+      zone: "",
+      details: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof requestSchema>) {
+    setIsSubmitting(true);
+    const result = await createRequestAction(values);
+    setIsSubmitting(false);
+
+    if (result.success) {
+      toast({
+        title: "¡Éxito!",
+        description: result.message,
+      });
+      setOpen(false);
+      form.reset();
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No se pudo crear el pedido. Por favor, intentá de nuevo.",
+      });
+    }
+  }
+
+  return (
+     <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> Crear Pedido
+            </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+            <DialogTitle>Crear nuevo pedido</DialogTitle>
+            <DialogDescription>
+                Describí qué estás buscando para que los asesores te puedan encontrar.
+            </DialogDescription>
+            </DialogHeader>
+            <Form {...form}>
+                 <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
+                    <FormField
+                      control={form.control}
+                      name="type"
+                      render={({ field }) => (
+                        <FormItem className="grid grid-cols-4 items-center gap-4">
+                          <FormLabel className="text-right">Tipo</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger className="col-span-3">
+                                  <SelectValue placeholder="Seleccionar tipo"/>
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="venta">Busco para venta</SelectItem>
+                                <SelectItem value="compra">Busco para compra</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage className="col-span-4 text-right" />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="zone"
+                      render={({ field }) => (
+                         <FormItem className="grid grid-cols-4 items-center gap-4">
+                            <FormLabel className="text-right">Zona</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3" />
+                            </FormControl>
+                             <FormMessage className="col-span-4 text-right" />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="details"
+                      render={({ field }) => (
+                         <FormItem className="grid grid-cols-4 items-center gap-4">
+                            <FormLabel className="text-right">Detalles</FormLabel>
+                             <FormControl>
+                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
+                             </FormControl>
+                              <FormMessage className="col-span-4 text-right" />
+                        </FormItem>
+                      )}
+                    />
+                    <DialogFooter>
+                        <Button type="submit" disabled={isSubmitting}>
+                            {isSubmitting ? "Guardando..." : "Guardar Pedido"}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </Form>
+        </DialogContent>
+    </Dialog>
+  );
 }
 
 function CreateNoticeDialog({ 
@@ -212,12 +336,15 @@ export default function ManagerDashboard() {
     <div className="flex flex-col h-full">
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Mis Edificios</h1>
-          <p className="text-muted-foreground">Gestioná tus edificios y comunicá oportunidades.</p>
+          <h1 className="text-2xl font-bold">Panel de Encargado</h1>
+          <p className="text-muted-foreground">Gestioná tus edificios, comunicá oportunidades y creá pedidos.</p>
         </div>
-        <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Añadir Edificio
-        </Button>
+        <div className="flex gap-2">
+          <Button>
+            <PlusCircle className="mr-2 h-4 w-4" /> Añadir Edificio
+          </Button>
+          <CreateRequestDialog />
+        </div>
       </div>
 
       <Alert className="mb-6 border-primary/50 bg-primary/10">

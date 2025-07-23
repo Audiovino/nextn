@@ -34,8 +34,9 @@ export default function DashboardLayout({
 }) {
   const pathname = usePathname()
   const isActive = (path: string) => {
-    if (path === "/dashboard" && pathname !== "/dashboard") {
-      return false;
+    // Exact match for dashboard, prefix for others
+    if (path === "/dashboard") {
+      return pathname === "/dashboard";
     }
     return pathname.startsWith(path);
   }
