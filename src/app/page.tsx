@@ -116,7 +116,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section className="relative h-[calc(100vh-80px)] flex items-center justify-center text-center py-20 px-4">
+          <section className="relative h-[calc(100vh-80px)] flex items-center justify-center text-center py-20 px-4 bg-gradient-to-b from-black/60 to-transparent">
              <div className="relative z-10 flex flex-col items-center">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
                 EncaProp
