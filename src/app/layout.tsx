@@ -31,7 +31,7 @@ export default function RootLayout({
            <div
               className="absolute inset-0 z-0 bg-cover bg-center"
               style={{
-                backgroundImage: "url('https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f.../dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg')",
+                backgroundImage: "url('https://archive.org/services/img/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww')",
               }}
             />
             <div className="absolute inset-0 z-0 bg-black/50" />
