@@ -31,9 +31,10 @@ export default function RootLayout({
            <div
               className="absolute inset-0 z-0 bg-cover bg-center"
               style={{
-                backgroundImage: "url('https://archive.org/services/img/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww')",
+                backgroundImage: "url('https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f.../dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg')",
               }}
             />
+            <div className="absolute inset-0 z-0 bg-black/50" />
           <div className="relative z-10">
             {children}
           </div>
