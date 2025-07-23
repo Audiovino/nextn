@@ -39,17 +39,17 @@ export default function HomePage() {
   ];
 
   return (
-    <div id="home-page-wrapper" className="text-white min-h-screen overflow-x-hidden">
+    <div id="home-page-wrapper" className="text-white min-h-screen">
       <Image
         src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
         alt="Cityscape background"
         data-ai-hint="cityscape aerial view"
         layout="fill"
         objectFit="cover"
-        className="absolute inset-0 z-0"
+        className="fixed inset-0 z-0"
       />
-      <div className="absolute inset-0 bg-slate-900/60 z-0"/>
-      <div className="relative z-10">
+      <div className="fixed inset-0 bg-slate-900/60 z-0"/>
+      <div className="relative z-10 flex flex-col min-h-screen">
         <header className="absolute top-0 left-0 right-0 z-20 py-4 px-4 md:px-8 bg-transparent">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
@@ -110,7 +110,7 @@ export default function HomePage() {
           )}
         </header>
 
-        <main>
+        <main className="flex-grow">
           <section className="relative h-[100vh] flex items-center justify-center text-center py-20 px-4">
             <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
             <div className="relative z-10 flex flex-col items-center">
@@ -206,3 +206,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
