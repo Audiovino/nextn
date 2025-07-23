@@ -1,6 +1,8 @@
+
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import {
   Home,
   Users,
@@ -46,10 +48,10 @@ export default function DashboardLayout({
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
           <Link href="/" className="flex items-center gap-2 p-2 group">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors">
-              <Home className="h-5 w-5 text-primary-foreground" />
-            </div>
-            <span className="font-semibold text-lg">EncaProp</span>
+             <Image src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg" alt="EncaProp Logo" width={140} height={35} className="w-32 h-auto group-data-[collapsible=icon]:hidden" />
+             <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
+                 <Home className="h-5 w-5 text-primary-foreground" />
+             </div>
           </Link>
         </SidebarHeader>
         <SidebarContent>

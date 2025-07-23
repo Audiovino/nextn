@@ -1,6 +1,8 @@
+
 "use client";
 
 import Link from "next/link"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -56,9 +58,7 @@ export default function LoginPage() {
         <CardHeader>
           <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
-                <div className="p-2 rounded-full bg-accent/20">
-                  <Home className="h-8 w-8 text-accent transition-transform duration-300 group-hover:scale-110" />
-                </div>
+                <Image src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg" alt="EncaProp Logo" width={160} height={40} className="w-40 h-auto" />
             </Link>
           </div>
           <CardTitle className="text-2xl text-center">Ingresar</CardTitle>
