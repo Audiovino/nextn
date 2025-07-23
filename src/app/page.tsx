@@ -6,8 +6,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
+import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight } from 'lucide-react';
 import { useState } from 'react';
+import { Check } from 'lucide-react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -40,14 +41,14 @@ export default function HomePage() {
   ];
 
   return (
-    <div id="home-page-wrapper" className="text-white min-h-screen">
-      <Image
-        src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
-        alt="Cityscape background"
-        layout="fill"
-        objectFit="cover"
-        className="fixed inset-0 z-0"
-      />
+    <div id="home-page-wrapper" className="bg-slate-900 text-white">
+       <Image
+          src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
+          alt="Cityscape background"
+          layout="fill"
+          objectFit="cover"
+          className="fixed inset-0 z-0"
+        />
       <div className="fixed inset-0 bg-black/50 z-0"/>
       
       <div className="relative z-10 flex flex-col min-h-screen">
@@ -143,7 +144,7 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="como-funciona" className="py-24 scroll-mt-20">
+          <section id="como-funciona" className="py-24 scroll-mt-20 bg-fade">
             <div className="container mx-auto px-4">
               <div className="text-center mb-12">
                 <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
@@ -159,7 +160,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="encargados" className="py-24 scroll-mt-20">
+          <section id="encargados" className="py-24 scroll-mt-20 bg-fade">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div>
@@ -181,7 +182,7 @@ export default function HomePage() {
               </div>
           </section>
 
-          <section id="asesores" className="py-24 scroll-mt-20">
+          <section id="asesores" className="py-24 scroll-mt-20 bg-fade">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div className="order-last md:order-first">
@@ -218,5 +219,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
