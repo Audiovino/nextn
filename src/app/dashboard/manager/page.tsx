@@ -31,12 +31,12 @@ const initialBuildings = [
   ]},
   { id: 4, address: "Av. Cabildo 800", neighborhood: "Belgrano", notices: [
       { type: "Venta", text: "Alguien quiere vender." },
-      { type: "Alquiler", text: "Alguien quiere alquilar." }
+      { type: "Compra", text: "Alguien quiere comprar." }
   ]},
 ];
 
 const noticeSchema = z.object({
-  type: z.enum(["sell", "rent", "buy", "none"], { required_error: "Por favor, seleccioná un tipo de aviso." }),
+  type: z.enum(["sell", "buy", "none"], { required_error: "Por favor, seleccioná un tipo de aviso." }),
   details: z.string().optional(),
 });
 
@@ -49,13 +49,11 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     // For now, we'll just return a success message.
     const typeMapping = {
       sell: "Venta",
-      rent: "Alquiler",
       buy: "Compra",
       none: "Sin Novedades",
     }
     const noticeText = {
       sell: "Sé que alguien quiere VENDER",
-      rent: "Sé que alguien quiere ALQUILAR",
       buy: "Sé que alguien quiere COMPRAR",
       none: "Sin Novedades",
     }
@@ -147,20 +145,12 @@ function CreateNoticeDialog({
                          <FormItem>
                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
                             <FormControl>
-                              <RadioGroupItem value="rent" />
-                            </FormControl>
-                            Sé que alguien quiere ALQUILAR
-                          </Label>
-                        </FormItem>
-                         <FormItem>
-                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
-                            <FormControl>
                               <RadioGroupItem value="buy" />
                             </FormControl>
                             Sé que alguien quiere COMPRAR
                           </Label>
                         </FormItem>
-                        <FormItem>
+                        <FormItem className="col-span-2">
                            <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-amber-500 cursor-pointer has-[:checked]:bg-amber-500/10 has-[:checked]:border-amber-500 text-sm">
                             <FormControl>
                               <RadioGroupItem value="none" />
@@ -299,6 +289,3 @@ export default function ManagerDashboard() {
     </div>
   )
 }
-
-
-    

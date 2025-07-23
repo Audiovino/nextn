@@ -15,7 +15,6 @@ import React from "react";
 // Mock data - in a real app, this would be fetched based on the [id]
 const allNotices = [
   { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
-  { id: 2, building: "Av. San Martín 2550", location: "Villa Crespo", type: "Alquiler", details: "Unidad de 3 ambientes podría liberarse.", manager: "Luis" },
   { id: 3, building: "Uriarte 2100", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true },
   { id: 4, building: "Av. Cabildo 800", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana" },
   { id: 5, building: "Av. Corrientes 5200", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto" },
@@ -105,4 +104,3 @@ export default function ChatPage() {
     </Card>
   )
 }
-
