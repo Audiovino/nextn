@@ -22,17 +22,15 @@ import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 
-const initialBuildings = [
+// Datos de ejemplo para UN SOLO encargado. En una app real, estos datos vendrían de la base de datos
+// filtrados por el ID del usuario logueado.
+const buildingsForThisManager = [
   { id: 1, address: "Avellaneda 1200", neighborhood: "Caballito", notices: [
     { type: "Venta", text: "Alguien quiere vender" }
   ]},
   { id: 2, address: "Av. San Martín 2550", neighborhood: "Villa Crespo", notices: []},
   { id: 3, address: "Uriarte 2100", neighborhood: "Palermo", notices: [
     { type: "Sin Novedades", text: "Encargado aún no consultó." }
-  ]},
-  { id: 4, address: "Av. Cabildo 800", neighborhood: "Belgrano", notices: [
-      { type: "Venta", text: "Alguien quiere vender." },
-      { type: "Compra", text: "Alguien quiere comprar." }
   ]},
 ];
 
@@ -315,7 +313,7 @@ function CreateNoticeDialog({
 
 
 export default function ManagerDashboard() {
-  const [buildings, setBuildings] = React.useState(initialBuildings);
+  const [buildings, setBuildings] = React.useState(buildingsForThisManager);
 
   const handleNoticeCreated = (buildingId: number, notice: any) => {
     setBuildings(currentBuildings => 
