@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -160,7 +161,7 @@ export default function HomePage() {
                         </Button>
                     </div>
                     <div>
-                        <Image src="https://placehold.co/600x400" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
+                        <Image src="/images/doorman.png" data-ai-hint="friendly doorman" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
                     </div>
                 </div>
             </div>
@@ -203,3 +204,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
