@@ -23,7 +23,6 @@
     --border: 0 0% 89.8%;
     --input: 0 0% 89.8%;
     --ring: 262 52% 47%;
-    --radius: 0.5rem;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -76,6 +75,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  #home-page-wrapper body {
+    @apply bg-transparent;
   }
 }
 

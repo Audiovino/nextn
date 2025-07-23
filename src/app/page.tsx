@@ -39,7 +39,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="text-white min-h-screen overflow-x-hidden">
+    <div id="home-page-wrapper" className="text-white min-h-screen overflow-x-hidden">
       <Image
         src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
         alt="Cityscape background"
