@@ -26,10 +26,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#212936" />
       </head>
       <body 
-        className="font-body antialiased bg-cover bg-center bg-no-repeat bg-fixed"
-        style={{
-          backgroundImage: "url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww.jpg')",
-        }}
+        className="font-body antialiased"
       >
         <div className="relative z-10 min-h-screen">
           {children}
