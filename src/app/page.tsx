@@ -41,7 +41,7 @@ export default function HomePage() {
   return (
     <div className="bg-transparent text-white">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/80">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
@@ -116,7 +116,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section className="relative flex items-center justify-center text-center py-20 px-4">
+          <section className="relative flex items-center justify-center text-center py-20 px-4 bg-transparent">
              <div className="relative z-10 flex flex-col items-center">
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
                 EncaProp

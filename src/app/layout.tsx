@@ -28,6 +28,13 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <div className="relative min-h-screen bg-slate-900">
+           <Image
+              src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww.jpeg"
+              alt="City background"
+              layout="fill"
+              objectFit="cover"
+              className="absolute inset-0 z-0"
+            />
           <div className="relative z-20">
             {children}
           </div>
