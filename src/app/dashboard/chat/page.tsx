@@ -4,12 +4,19 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import Link from "next/link";
 
-const chats = [
+const allChats = [
   { id: 1, name: "Don José", building: "Avellaneda 1200", lastMessage: "Hola Lucía, tengo un 2 amb...", time: "10:42 AM", unread: 2, online: true },
   { id: 2, name: "Carlos", building: "Uriarte 2100", lastMessage: "Perfecto, te aviso cualquier cosa.", time: "Ayer", unread: 0, online: false },
   { id: 3, name: "Ana", building: "Av. Cabildo 800", lastMessage: "Gracias por la información, muy amable.", time: "2d atrás", unread: 0, online: true },
   { id: 4, name: "Roberto", building: "Av. Corrientes 5200", lastMessage: "Ok, quedamos así entonces.", time: "1w atrás", unread: 0, online: false },
 ]
+
+// En una app real, este filtro se basaría en el ID del usuario logueado.
+// Para simular, asumimos que el usuario es el "Encargado" o "Asesor" de ciertos chats.
+// Si el rol es "Encargado", solo debería ver los chats donde él es el contacto.
+// Aquí simularemos que el encargado es "Don José".
+const chats = allChats.filter(chat => chat.name === "Don José");
+
 
 export default function ChatListPage() {
   return (
