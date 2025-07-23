@@ -1,3 +1,4 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
@@ -34,7 +35,6 @@ export default function RootLayout({
               objectFit="cover"
               className="absolute inset-0 z-0"
             />
-            <div className="absolute inset-0 z-10 bg-black/50" />
           <div className="relative z-20">
             {children}
           </div>
