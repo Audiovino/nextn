@@ -47,7 +47,7 @@ export default function HomePage() {
           alt="Cityscape background"
           layout="fill"
           objectFit="cover"
-          className="fixed inset-0 z-0"
+          className="fixed inset-0 z-0 opacity-100"
         />
         <div className="fixed inset-0 bg-slate-900/60 z-0"/>
         
@@ -128,7 +128,7 @@ export default function HomePage() {
               <div className="absolute inset-0 bg-grid-slate-700/[0.05] bg-[bottom_1px_center] [mask-image:linear-gradient(to_bottom,transparent,black_30%,black_70%,transparent)]"></div>
               <div className="relative z-10 flex flex-col items-center">
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-                  EncaProp
+                  Conexión Directa
                 </h1>
                 <p className="text-sm sm:text-base md:text-lg text-slate-300 max-w-2xl mx-auto mb-8">
                   La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
