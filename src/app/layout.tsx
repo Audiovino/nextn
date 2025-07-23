@@ -27,14 +27,6 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <div className="relative min-h-screen">
-          <Image
-            src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
-            alt="Cityscape background"
-            layout="fill"
-            objectFit="cover"
-            className="fixed inset-0 z-0"
-          />
-          <div className="fixed inset-0 bg-black/50 z-0"/>
           <div className="relative z-10">
             {children}
           </div>
