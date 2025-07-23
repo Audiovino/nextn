@@ -28,10 +28,6 @@ const buildingsForThisManager = [
   { id: 1, address: "Avellaneda 1200", neighborhood: "Caballito", notices: [
     { type: "Venta", text: "Alguien quiere vender" }
   ]},
-  { id: 2, address: "Av. San Martín 2550", neighborhood: "Villa Crespo", notices: []},
-  { id: 3, address: "Uriarte 2100", neighborhood: "Palermo", notices: [
-    { type: "Sin Novedades", text: "Encargado aún no consultó." }
-  ]},
 ];
 
 const noticeSchema = z.object({
@@ -63,8 +59,8 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
       none: "Sin Novedades",
     }
     const newNotice = {
-        type: typeMapping[values.type],
-        text: values.details || noticeText[values.type],
+        type: typeMapping[values.type as keyof typeof typeMapping],
+        text: values.details || noticeText[values.type as keyof typeof noticeText],
     }
     return { success: true, message: "Aviso creado exitosamente.", notice: newNotice };
 }
@@ -338,9 +334,6 @@ export default function ManagerDashboard() {
           <p className="text-muted-foreground">Gestioná tus edificios, comunicá oportunidades y creá pedidos.</p>
         </div>
         <div className="flex gap-2">
-          <Button>
-            <PlusCircle className="mr-2 h-4 w-4" /> Añadir Edificio
-          </Button>
           <CreateRequestDialog />
         </div>
       </div>

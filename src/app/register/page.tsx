@@ -120,6 +120,10 @@ export default function RegisterPage() {
                     <Label htmlFor="password-encargado">Contraseña</Label>
                     <Input id="password-encargado" type="password" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
                   </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="building-address">Dirección del Edificio</Label>
+                    <Input id="building-address" placeholder="Ej: Av. Corrientes 1234" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                  </div>
                    <div className="items-top flex space-x-2 mt-2">
                     <Checkbox id="tos-encargado" required />
                     <div className="grid gap-1.5 leading-none">
