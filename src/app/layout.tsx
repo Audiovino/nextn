@@ -34,7 +34,7 @@ export default function RootLayout({
             objectFit="cover"
             className="fixed inset-0 z-0"
           />
-          <div className="fixed inset-0 bg-black/60 z-0"/>
+          <div className="fixed inset-0 bg-black/50 z-0"/>
           <div className="relative z-10">
             {children}
           </div>
