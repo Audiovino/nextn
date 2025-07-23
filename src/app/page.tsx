@@ -41,7 +41,7 @@ export default function HomePage() {
   return (
     <div className="bg-transparent text-white">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-transparent">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-black/20 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
@@ -64,7 +64,7 @@ export default function HomePage() {
               ))}
             </nav>
             <div className="hidden md:flex items-center gap-2">
-              <Button variant="ghost" className="text-white hover:bg-white/10" asChild>
+              <Button variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20" asChild>
                 <Link href="/login">Ingresar</Link>
               </Button>
               <Button className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
