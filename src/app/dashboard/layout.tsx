@@ -25,6 +25,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { usePathname } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
+import { Button } from "@/components/ui/button"
 
 export default function DashboardLayout({
   children,
@@ -76,14 +77,6 @@ export default function DashboardLayout({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
-             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Invitar" isActive={isActive("/dashboard/invite")} asChild>
-                <Link href="/dashboard/invite">
-                  <Gift />
-                  <span>Invitar Colegas</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Ajustes" isActive={isActive("/dashboard/settings")} asChild>
                 <Link href="/dashboard/settings">
@@ -125,8 +118,16 @@ export default function DashboardLayout({
       </Sidebar>
       <SidebarInset>
         <header className="flex h-12 items-center justify-between border-b bg-transparent px-4">
+          <div className="flex items-center gap-2">
             <SidebarTrigger />
             <HeaderTitle />
+          </div>
+          <Button asChild>
+            <Link href="/dashboard/invite">
+              <Gift className="mr-2 h-4 w-4" />
+              Invitar
+            </Link>
+          </Button>
         </header>
         <main className="flex-1 p-4 md:p-6 lg:p-8 bg-background">
             {children}
