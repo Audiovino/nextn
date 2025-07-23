@@ -36,6 +36,7 @@ export default function RootLayout({
               quality={100}
               className="absolute inset-0 z-0"
             />
+            <div className="absolute inset-0 bg-black/50 z-10" />
           <div className="relative z-20">
             {children}
           </div>
