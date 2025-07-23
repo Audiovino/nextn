@@ -30,38 +30,48 @@ const faqs = [
 
 export default function FaqPage() {
     return (
-        <div className="min-h-screen">
-            <header className="py-4 px-4 md:px-8">
-                <div className="container mx-auto flex">
-                    <Link href="/" className="flex items-center gap-2 group">
-                         <Image
-                            src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA.jpeg"
-                            alt="EncaProp Logo"
-                            width={128}
-                            height={40}
-                            className="h-10 w-32 object-contain"
-                          />
-                    </Link>
-                </div>
-            </header>
-            <main className="container mx-auto px-4 py-12 md:py-20">
-                <div className="max-w-3xl mx-auto">
-                    <div className="text-center mb-12">
-                        <h1 className="text-4xl md:text-5xl font-bold text-white">Preguntas Frecuentes</h1>
-                        <p className="text-slate-400 mt-4">Respuestas a las dudas más comunes sobre la plataforma.</p>
+        <div className="min-h-screen relative text-white">
+             <Image
+              src="https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg"
+              alt="Cityscape background"
+              layout="fill"
+              objectFit="cover"
+              className="fixed inset-0 z-0"
+            />
+            <div className="fixed inset-0 bg-black/70 z-0"/>
+            <div className="relative z-10">
+                <header className="py-4 px-4 md:px-8">
+                    <div className="container mx-auto flex">
+                        <Link href="/" className="flex items-center gap-2 group">
+                             <Image
+                                src="https://archive.org/download/a-3d-vector-logo-design-for-the-tech-pla_I_8GqjHNQa-rxh2mGP5x_A_70zqsX-gTqK2DUXuZ2Y9cA/logo.png"
+                                alt="EncaProp Logo"
+                                width={128}
+                                height={40}
+                                className="h-10 w-32 object-contain"
+                              />
+                        </Link>
                     </div>
-                    <Accordion type="single" collapsible className="w-full">
-                        {faqs.map((faq, index) => (
-                            <AccordionItem key={index} value={`item-${index}`} className="bg-slate-800/50 border-slate-700/50 rounded-lg mb-4 px-4">
-                                <AccordionTrigger className="text-left text-lg hover:no-underline text-white">{faq.question}</AccordionTrigger>
-                                <AccordionContent className="text-slate-300">
-                                    {faq.answer}
-                                </AccordionContent>
-                            </AccordionItem>
-                        ))}
-                    </Accordion>
-                </div>
-            </main>
+                </header>
+                <main className="container mx-auto px-4 py-12 md:py-20">
+                    <div className="max-w-3xl mx-auto">
+                        <div className="text-center mb-12">
+                            <h1 className="text-4xl md:text-5xl font-bold text-white">Preguntas Frecuentes</h1>
+                            <p className="text-slate-300 mt-4">Respuestas a las dudas más comunes sobre la plataforma.</p>
+                        </div>
+                        <Accordion type="single" collapsible className="w-full">
+                            {faqs.map((faq, index) => (
+                                <AccordionItem key={index} value={`item-${index}`} className="bg-slate-800/50 border-slate-700/50 rounded-lg mb-4 px-4">
+                                    <AccordionTrigger className="text-left text-lg hover:no-underline text-white">{faq.question}</AccordionTrigger>
+                                    <AccordionContent className="text-slate-300">
+                                        {faq.answer}
+                                    </AccordionContent>
+                                </AccordionItem>
+                            ))}
+                        </Accordion>
+                    </div>
+                </main>
+            </div>
         </div>
     )
 }
