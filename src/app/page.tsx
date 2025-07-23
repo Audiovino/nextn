@@ -39,9 +39,9 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="bg-background text-white">
+    <div className="bg-transparent text-white">
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-background/80 backdrop-blur-sm">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-transparent">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
@@ -135,7 +135,7 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="como-funciona" className="py-24 scroll-mt-20 bg-slate-900">
+          <section id="como-funciona" className="py-24 scroll-mt-20 bg-transparent bg-fade">
             <div className="container mx-auto px-4">
               <div className="text-center mb-12">
                 <h2 className="text-3xl md:text-4xl font-bold">¿Cómo funciona?</h2>
@@ -152,7 +152,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="encargados" className="py-24 scroll-mt-20 bg-slate-900">
+          <section id="encargados" className="py-24 scroll-mt-20 bg-transparent bg-fade">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div>
@@ -174,7 +174,7 @@ export default function HomePage() {
               </div>
           </section>
 
-          <section id="asesores" className="py-24 scroll-mt-20 bg-slate-900">
+          <section id="asesores" className="py-24 scroll-mt-20 bg-transparent bg-fade">
               <div className="container mx-auto px-4">
                   <div className="grid md:grid-cols-2 gap-12 items-center">
                       <div className="order-last md:order-first">
@@ -197,7 +197,7 @@ export default function HomePage() {
           </section>
         </main>
 
-        <footer className="border-t border-slate-800/50 py-8 bg-background">
+        <footer className="border-t border-slate-800/50 py-8 bg-transparent">
           <div className="container mx-auto px-4 text-center text-slate-400">
             <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">
