@@ -33,6 +33,7 @@ export default function RootLayout({
               alt="City background"
               layout="fill"
               objectFit="cover"
+              quality={100}
               className="absolute inset-0 z-0"
             />
           <div className="relative z-20">
