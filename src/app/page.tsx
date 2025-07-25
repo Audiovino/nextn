@@ -139,7 +139,7 @@ export default function HomePage() {
                     className="w-auto h-auto max-w-full drop-shadow-lg"
                     priority
                 />
-                <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow mt-4 mb-8">
+                <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow mb-8">
                     La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
                 </p>
               <div className="flex gap-4">
