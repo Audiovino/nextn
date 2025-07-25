@@ -10,7 +10,7 @@ export default function TosPage() {
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image
-                            src="https://i.imgur.com/7d7yC0x.png"
+                            src="https://i.imgur.com/zY33S6C.png"
                             alt="EncaProp Logo"
                             width={128}
                             height={40}
