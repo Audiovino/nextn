@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import Link from 'next/link';
@@ -131,14 +130,15 @@ export default function HomePage() {
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 md:py-32 px-4">
              <div className="relative z-10 flex flex-col items-center">
-               <Image
-                src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                alt="EncaProp Logo"
-                width={640}
-                height={200}
-                className="w-auto h-auto max-w-full mb-4 drop-shadow-lg"
-                priority
-              />
+                <h1 className="sr-only">EncaProp</h1>
+                <Image
+                    src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
+                    alt="EncaProp Logo"
+                    width={640}
+                    height={200}
+                    className="w-auto h-auto max-w-full drop-shadow-lg"
+                    priority
+                />
               <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8 text-shadow">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
               </p>
@@ -268,14 +268,4 @@ export default function HomePage() {
       </div>
     </div>
   );
-
-    
-
-
-
-
-
-
-    
-
-    
+}
