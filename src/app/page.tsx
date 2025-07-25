@@ -131,7 +131,7 @@ export default function HomePage() {
           <section className="relative flex items-center justify-center text-center py-20 md:py-32 px-4">
              <div className="relative z-10 flex flex-col items-center">
               <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-white tracking-tighter text-shadow" style={{lineHeight: 1.1}}>
-                Conexión Directa
+                EncaProp
               </h1>
               <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8 text-shadow">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
@@ -251,7 +251,7 @@ export default function HomePage() {
 
         <footer className="border-t border-slate-800/50 py-8 bg-slate-900/60 backdrop-blur-sm">
           <div className="container mx-auto px-4 text-center text-slate-400 text-shadow">
-            <p>&copy; 2024 Conexión Directa. Todos los derechos reservados.</p>
+            <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">
               <Link href="/faq" className="hover:text-primary">Preguntas Frecuentes</Link>
               <span className="text-slate-600">|</span>
