@@ -129,11 +129,11 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 px-4">
-             <div className="relative z-10 flex flex-col items-center p-6 rounded-xl bg-black/40 backdrop-blur-sm shadow-md">
-              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-metallic text-shadow">
+             <div className="relative z-10 flex flex-col items-center p-6 rounded-xl bg-black/40 backdrop-blur-sm shadow-md text-shadow">
+              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-metallic">
                 EncaProp
               </h1>
-              <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8 text-shadow">
+              <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
               </p>
               <div className="flex gap-4">
@@ -164,17 +164,16 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="ahorro" className="scroll-mt-20">
+          <section id="ahorro" className="bg-cover bg-center scroll-mt-20 bg-[#0052CC] text-white">
              <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
                     {/* BLOQUE ASESOR */}
-                    <div className="bg-white/5 backdrop-blur-md p-6 md:p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
+                    <div className="p-6 md:p-8 rounded-2xl space-y-4 flex flex-col">
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🧳 Para el asesor/agente/corredor
                         </h2>
-                        <p className="text-lg font-semibold">⏱️ Tiempo y dinero que vos te ahorrás</p>
-                        <ul className="space-y-2 text-lg flex-grow">
+                        <p className="text-lg font-semibold leading-relaxed">⏱️ Tiempo y dinero que vos te ahorrás</p>
+                        <ul className="space-y-4 text-lg flex-grow leading-relaxed">
                             <li className="flex items-start gap-2">
                                 <span className="text-green-400 mt-1">✔</span> Sin salir a tocar puertas: ahorrás meses de trabajo.
                             </li>
@@ -182,27 +181,26 @@ export default function HomePage() {
                                 <span className="text-green-400 mt-1">✔</span> Sin gastar lo que cuesta un mes de publicidad.
                             </li>
                         </ul>
-                         <p className="text-sm text-white/80 italic">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Link href="/register" className="block bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
-                        👉 Empezar gratis
+                         <p className="text-sm text-white/80 italic leading-relaxed">Acceso gratuito por tiempo limitado durante la beta.</p>
+                        <Link href="/register" className="block bg-[#2ECC71] hover:bg-green-600 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2 mr-2">
+                            Empezar gratis
                         </Link>
                     </div>
 
                     {/* BLOQUE ENCARGADO / CONSERJE */}
-                    <div className="bg-white/5 backdrop-blur-md p-6 md:p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
+                    <div className="p-6 md:p-8 rounded-2xl space-y-4 flex flex-col">
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🏢 Para el {rolEdificio}: 100% gratis
                         </h2>
-                        <ul className="space-y-2 text-lg flex-grow">
+                        <ul className="space-y-4 text-lg flex-grow leading-relaxed">
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> No pagás nada.</li>
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
-                        <p className="text-sm text-white/80 italic">En segundos, ayudás a alguien a encontrar lo que busca.</p>
-                        <Link href="/register" className="block bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
-                        👉 Sumarme sin costo
+                        <p className="text-sm text-white/80 italic leading-relaxed">En segundos, ayudás a alguien a encontrar lo que busca.</p>
+                        <Link href="/register" className="block bg-transparent border-2 border-white hover:bg-white/10 text-white font-semibold py-2.5 px-6 rounded-xl text-center mt-2">
+                            Sumarme sin costo
                         </Link>
                     </div>
-
                 </div>
             </div>
           </section>
@@ -266,4 +264,3 @@ export default function HomePage() {
     </div>
   );
 }
-
