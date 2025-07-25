@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from 'next/link';
@@ -164,11 +163,11 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="ahorro" className="bg-cover bg-center scroll-mt-20 bg-[#0052CC] text-white">
+          <section id="ahorro" className="scroll-mt-20">
              <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* BLOQUE ASESOR */}
-                    <div className="p-6 md:p-8 rounded-2xl space-y-4 flex flex-col">
+                    <div className="bg-slate-900/60 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🧳 Para el asesor/agente/corredor
                         </h2>
@@ -182,13 +181,13 @@ export default function HomePage() {
                             </li>
                         </ul>
                          <p className="text-sm text-white/80 italic leading-relaxed">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Link href="/register" className="block bg-[#2ECC71] hover:bg-green-600 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2 mr-2">
+                        <Link href="/register" className="block bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-3 px-7 rounded-xl text-center mt-2">
                             Empezar gratis
                         </Link>
                     </div>
 
                     {/* BLOQUE ENCARGADO / CONSERJE */}
-                    <div className="p-6 md:p-8 rounded-2xl space-y-4 flex flex-col">
+                    <div className="bg-slate-900/60 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🏢 Para el {rolEdificio}: 100% gratis
                         </h2>
