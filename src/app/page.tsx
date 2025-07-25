@@ -165,7 +165,7 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="como-funciona" className="py-24 scroll-mt-20">
+          <section id="como-funciona" className="py-24 pt-12 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="text-center mb-12 bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <h2 className="text-3xl md:text-4xl font-bold text-shadow">¿Cómo funciona?</h2>
@@ -182,7 +182,7 @@ export default function HomePage() {
             </div>
           </section>
           
-           <section id="ahorro" className="py-24 scroll-mt-20">
+           <section id="ahorro" className="py-24 pt-12 scroll-mt-20">
              <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* BLOQUE ASESOR */}
@@ -222,7 +222,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="encargados" className="py-24 scroll-mt-20">
+          <section id="encargados" className="py-24 pt-12 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div>
@@ -244,7 +244,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="asesores" className="py-24 scroll-mt-20">
+          <section id="asesores" className="py-24 pt-12 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div className="order-last md:order-first flex items-center justify-center">
