@@ -30,7 +30,7 @@ export default function FaqPage() {
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image
-                            src="https://archive.org/services/img/LOGOENCA"
+                            src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
                             alt="EncaProp Logo"
                             width={128}
                             height={40}

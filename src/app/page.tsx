@@ -58,7 +58,7 @@ export default function HomePage() {
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
               <Image
-                src="https://archive.org/services/img/LOGOENCA"
+                src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
                 alt="EncaProp Logo"
                 width={128}
                 height={40}
@@ -97,7 +97,7 @@ export default function HomePage() {
                   <div className="flex items-center justify-between">
                      <Link href="/" className="flex items-center gap-2 group">
                        <Image
-                          src="https://archive.org/services/img/LOGOENCA"
+                          src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
                           alt="EncaProp Logo"
                           width={128}
                           height={40}
@@ -274,6 +274,7 @@ export default function HomePage() {
     
 
     
+
 
 
 
