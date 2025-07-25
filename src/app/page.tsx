@@ -220,8 +220,8 @@ export default function HomePage() {
                     <Link href="/register">Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" /></Link>
                   </Button>
                 </div>
-                <div>
-                  <Image src="https://archive.org/download/LOGOENCA/LOGOENCA.png" data-ai-hint="logo brand" alt="Logo de EncaProp" width={600} height={400} className="rounded-xl object-contain" />
+                <div className="flex items-center justify-center">
+                  <Image src="https://archive.org/download/LOGOENCA/LOGOENCA.png" data-ai-hint="logo brand" alt="Logo de EncaProp" width={120} height={120} className="w-[90px] md:w-[120px] object-contain" />
                 </div>
               </div>
             </div>
