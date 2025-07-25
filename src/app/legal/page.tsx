@@ -1,7 +1,6 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Checkbox } from "@/components/ui/checkbox";
 
 export default function LegalPage() {
     return (
@@ -63,17 +62,7 @@ export default function LegalPage() {
                     <p>Actualización: cuando se constituya la sociedad, se publicará nuevo e-mail corporativo y se notificará a los usuarios.</p>
                     
                     <h2 className="font-bold mt-8">Consentimiento para Comunicaciones</h2>
-                     <div className="flex items-start space-x-3 mt-4 p-4 border border-slate-700 rounded-lg">
-                        <Checkbox id="consent" className="mt-1" />
-                        <div className="grid gap-1.5 leading-none">
-                        <label
-                            htmlFor="consent"
-                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                            Acepto recibir mensajes comerciales de EncaProp vía WhatsApp o e-mail a opusauri@gmail.com. Puedo revocar mi consentimiento escribiendo la palabra BAJA a la misma dirección.
-                        </label>
-                        </div>
-                    </div>
+                    <p>Al registrarse, se le solicitará el consentimiento para recibir mensajes comerciales. Puede revocar su consentimiento en cualquier momento escribiendo la palabra "BAJA" al medio por el cual recibió la comunicación.</p>
                 </div>
             </main>
         </div>

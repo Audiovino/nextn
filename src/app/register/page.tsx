@@ -107,7 +107,7 @@ export default function RegisterPage() {
                         htmlFor="tos-asesor"
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
-                        Acepto los términos y condiciones.
+                        Acepto los <Link href="/legal" className="underline hover:text-accent">términos y condiciones</Link>.
                       </label>
                     </div>
                   </div>
@@ -119,6 +119,17 @@ export default function RegisterPage() {
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
                         Confirmo que cada operación será cerrada por un profesional matriculado.
+                      </label>
+                    </div>
+                  </div>
+                   <div className="items-top flex space-x-2 mt-2">
+                    <Checkbox id="tos-asesor-communications" required />
+                    <div className="grid gap-1.5 leading-none">
+                      <label
+                        htmlFor="tos-asesor-communications"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                         Acepto recibir mensajes comerciales de EncaProp.
                       </label>
                     </div>
                   </div>
@@ -156,7 +167,7 @@ export default function RegisterPage() {
                         htmlFor="tos-encargado"
                         className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                       >
-                         Acepto los términos y condiciones.
+                         Acepto los <Link href="/legal" className="underline hover:text-accent">términos y condiciones</Link>.
                       </label>
                     </div>
                   </div>
@@ -168,6 +179,17 @@ export default function RegisterPage() {
                             className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                             >
                                 Entiendo que esta plataforma es solo un directorio de contactos.
+                            </label>
+                        </div>
+                    </div>
+                     <div className="items-top flex space-x-2 mt-2">
+                        <Checkbox id="tos-encargado-communications" required />
+                        <div className="grid gap-1.5 leading-none">
+                            <label
+                            htmlFor="tos-encargado-communications"
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                            >
+                                Acepto recibir mensajes comerciales de EncaProp.
                             </label>
                         </div>
                     </div>
@@ -204,5 +226,3 @@ export default function RegisterPage() {
     </div>
   )
 }
-
-    
