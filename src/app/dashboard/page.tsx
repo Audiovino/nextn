@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, PlusCircle } from "lucide-react";
+import { Search, PlusCircle, Star, Copy } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -16,6 +16,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import React, { useState, useEffect } from "react";
 import { NoticeCard } from "@/components/notice-card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const allNotices = [
   { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
@@ -148,6 +149,43 @@ function CreateRequestDialog() {
   );
 }
 
+function PriorityBanner() {
+    const { toast } = useToast();
+    const [referralLink, setReferralLink] = useState('');
+
+    useEffect(() => {
+        // In a real app, the asesor_ID would come from the user's session
+        const asesorId = 'user123'; 
+        const link = `${window.location.origin}/register?role=encargado&ref=${asesorId}`;
+        setReferralLink(link);
+    }, []);
+
+    const copyToClipboard = () => {
+        navigator.clipboard.writeText(referralLink).then(() => {
+            toast({
+                title: "¡Enlace copiado!",
+                description: "Compartilo con el encargado de tu edificio.",
+            });
+        });
+    };
+
+    return (
+        <Alert className="mb-6 bg-yellow-100/20 border-yellow-400/50">
+            <Star className="h-5 w-5 text-yellow-400" />
+            <AlertTitle className="font-semibold text-yellow-200">Ganá prioridad</AlertTitle>
+            <AlertDescription className="text-yellow-300/90">
+                Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.
+                <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <Input value={referralLink} readOnly className="bg-slate-700/50 border-slate-600 truncate text-sm" />
+                    <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-yellow-300 border-yellow-300/50 hover:bg-yellow-400/20 hover:text-yellow-200">
+                        <Copy className="mr-2 h-4 w-4" />
+                        Copiar link
+                    </Button>
+                </div>
+            </AlertDescription>
+        </Alert>
+    );
+}
 
 export default function AsesorDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -180,6 +218,8 @@ export default function AsesorDashboard() {
         </div>
         <CreateRequestDialog />
       </div>
+
+      <PriorityBanner />
       
       <Card className="mb-6">
         <CardContent className="p-4">
@@ -215,3 +255,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    
