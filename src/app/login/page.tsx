@@ -46,14 +46,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-4 bg-transparent text-white">
+    <div className="flex items-center justify-center min-h-screen p-4 bg-background">
       <div className="absolute top-4 left-4">
-          <Link href="/" className="flex items-center gap-2 group text-white hover:text-accent transition-colors">
+          <Link href="/" className="flex items-center gap-2 group text-foreground hover:text-primary transition-colors">
               <Home className="h-7 w-7" />
               <span className="sr-only">Volver al inicio</span>
           </Link>
       </div>
-      <Card className="mx-auto max-w-sm w-full z-10 bg-slate-900/80 backdrop-blur-sm border-slate-700/50">
+      <Card className="mx-auto max-w-sm w-full z-10">
         <CardHeader>
           <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
@@ -80,39 +80,38 @@ export default function LoginPage() {
                 type="email"
                 placeholder="tu@email.com"
                 required
-                className="bg-slate-800 border-slate-700 focus:ring-accent"
               />
             </div>
             <div className="grid gap-2">
               <div className="flex items-center">
                 <Label htmlFor="password">Contraseña</Label>
-                <Link href="#" className="ml-auto inline-block text-sm underline hover:text-accent">
+                <Link href="#" className="ml-auto inline-block text-sm underline hover:text-primary">
                   ¿Olvidaste tu contraseña?
                 </Link>
               </div>
-              <Input id="password" type="password" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+              <Input id="password" type="password" required />
             </div>
-            <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground mt-2">
+            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground mt-2">
               Ingresar
             </Button>
           </form>
            <div className="relative my-4">
               <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-700" />
+                <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-slate-900 px-2 text-muted-foreground">
+                <span className="bg-background px-2 text-muted-foreground">
                   O CONTINUAR CON
                 </span>
               </div>
             </div>
-             <Button variant="outline" className="w-full hover:bg-slate-800" onClick={handleGoogleSignIn}>
+             <Button variant="outline" className="w-full" onClick={handleGoogleSignIn}>
                 <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
               Ingresar con Google
             </Button>
           <div className="mt-4 text-center text-sm">
             ¿No tenés una cuenta?{" "}
-            <Link href="/register" className="underline hover:text-accent">
+            <Link href="/register" className="underline hover:text-primary">
               Registrate
             </Link>
           </div>

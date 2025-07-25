@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 0 0% 96.1%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
+    --background: 240 6% 96%; /* #F5F5F5 */
+    --foreground: 210 17% 15%; /* #212529 */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 210 17% 15%; /* #212529 */
     --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
-    --primary: 262 52% 47%;
-    --primary-foreground: 300 0% 100%;
-    --secondary: 0 0% 92.2%;
-    --secondary-foreground: 224 71.4% 4.1%;
-    --muted: 0 0% 92.2%;
-    --muted-foreground: 225.5 8.9% 43.1%;
-    --accent: 187 100% 42%;
+    --popover-foreground: 210 17% 15%;
+    --primary: 211 100% 50%; /* #007BFF */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 90%;
+    --secondary-foreground: 210 17% 15%;
+    --muted: 240 5% 90%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 211 100% 50%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 262 52% 47%;
-    --radius: 1rem;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 211 100% 50%;
+    --radius: 0.5rem;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
@@ -31,12 +31,12 @@
     --chart-5: 27 87% 67%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 262 52% 47%;
+    --sidebar-primary: 211 100% 50%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 240 3.7% 15.9%;
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 262 52% 47%;
+    --sidebar-ring: 211 100% 50%;
   }
 
   .dark {
@@ -59,7 +59,7 @@
     --border: 217 33% 17%;
     --input: 217 33% 17%;
     --ring: 211 92% 58%;
-    --radius: 1rem;
+    --radius: 0.5rem;
     --sidebar-background: 222 47% 11%;
     --sidebar-foreground: 210 40% 98%;
     --sidebar-primary: 211 92% 58%;
@@ -76,12 +76,7 @@
     @apply border-border;
   }
   body {
-    @apply text-foreground;
-    background-image: url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    @apply bg-background text-foreground;
   }
 }
 

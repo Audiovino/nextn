@@ -17,14 +17,14 @@ type Notice = {
 };
 
 export function NoticeCard({ notice }: { notice: Notice }) {
-  const typeMapping: { [key: string]: string } = {
-    Venta: "bg-primary",
-    Compra: "bg-blue-600",
+  const typeMapping: { [key: string]: { bg: string, text: string } } = {
+    Venta: { bg: "bg-primary", text: "text-primary-foreground" },
+    Compra: { bg: "bg-blue-500", text: "text-white" },
   };
 
   return (
     <div className="group perspective-1000">
-      <Card className="transform-style-3d relative w-full h-56 rounded-lg shadow-lg transition-transform duration-500 group-hover:[transform:rotateY(180deg)]">
+      <Card className="transform-style-3d relative w-full h-56 rounded-lg shadow-sm transition-transform duration-500 group-hover:[transform:rotateY(180deg)]">
         {/* Front */}
         <div
           className={`backface-hidden absolute w-full h-full flex flex-col justify-between p-4 bg-card border rounded-lg ${
@@ -37,9 +37,9 @@ export function NoticeCard({ notice }: { notice: Notice }) {
                 {notice.building}
               </CardTitle>
               <span
-                className={`px-2 py-1 text-xs rounded-full text-white ${
-                  typeMapping[notice.type] || "bg-gray-500"
-                }`}
+                className={`px-2 py-1 text-xs font-semibold rounded-full ${
+                  typeMapping[notice.type]?.bg || "bg-gray-500"
+                } ${typeMapping[notice.type]?.text || "text-white"}`}
               >
                 {notice.type}
               </span>

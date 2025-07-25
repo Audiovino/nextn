@@ -170,14 +170,14 @@ function PriorityBanner() {
     };
 
     return (
-        <Alert className="mb-6 bg-yellow-100/20 border-yellow-400/50">
-            <Star className="h-5 w-5 text-yellow-400" />
-            <AlertTitle className="font-semibold text-yellow-200">Ganá prioridad</AlertTitle>
-            <AlertDescription className="text-yellow-300/90">
+        <Alert className="mb-6 bg-yellow-100 border-yellow-400 text-yellow-800">
+            <Star className="h-5 w-5 text-yellow-600" />
+            <AlertTitle className="font-semibold text-yellow-900">Ganá prioridad</AlertTitle>
+            <AlertDescription className="text-yellow-800/90">
                 Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.
                 <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
-                    <Input value={referralLink} readOnly className="bg-slate-700/50 border-slate-600 truncate text-sm" />
-                    <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-yellow-300 border-yellow-300/50 hover:bg-yellow-400/20 hover:text-yellow-200">
+                    <Input value={referralLink} readOnly className="bg-yellow-50 border-yellow-300 truncate text-sm" />
+                    <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-yellow-800 border-yellow-500 hover:bg-yellow-200 hover:text-yellow-900">
                         <Copy className="mr-2 h-4 w-4" />
                         Copiar link
                     </Button>
@@ -210,18 +210,18 @@ export default function AsesorDashboard() {
 
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
+    <div className="flex flex-col h-full gap-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-            <h1 className="text-2xl font-bold">Oportunidades</h1>
-            <p className="text-muted-foreground">Encontrá tu próxima oportunidad.</p>
+            <h1 className="text-3xl font-bold tracking-tight">Oportunidades</h1>
+            <p className="text-muted-foreground mt-1">Encontrá tu próxima oportunidad.</p>
         </div>
         <CreateRequestDialog />
       </div>
 
       <PriorityBanner />
       
-      <Card className="mb-6">
+      <Card>
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
@@ -255,5 +255,3 @@ export default function AsesorDashboard() {
     </div>
   )
 }
-
-    

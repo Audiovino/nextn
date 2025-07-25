@@ -25,8 +25,8 @@ const faqs = [
 
 export default function FaqPage() {
     return (
-        <div className="min-h-screen bg-transparent text-white">
-            <header className="py-4 px-4 md:px-8 bg-transparent">
+        <div className="min-h-screen bg-background text-foreground">
+            <header className="py-4 px-4 md:px-8">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image
@@ -40,27 +40,26 @@ export default function FaqPage() {
                 </div>
             </header>
             <main className="container mx-auto px-4 py-12 md:py-20">
-                <div className="max-w-3xl mx-auto bg-slate-900/80 backdrop-blur-sm p-8 rounded-lg">
+                <div className="max-w-3xl mx-auto p-8 rounded-lg">
                     <div className="text-center mb-12">
-                        <h1 className="text-4xl md:text-5xl font-bold text-white">Preguntas Frecuentes</h1>
-                        <p className="text-slate-300 mt-4">Respuestas a las dudas más comunes sobre la plataforma.</p>
+                        <h1 className="text-4xl md:text-5xl font-bold">Preguntas Frecuentes</h1>
+                        <p className="text-muted-foreground mt-4">Respuestas a las dudas más comunes sobre la plataforma.</p>
                     </div>
                     <Accordion type="single" collapsible className="w-full">
                         {faqs.map((faq, index) => (
-                            <AccordionItem key={index} value={`item-${index}`} className="bg-slate-800/50 border-slate-700/50 rounded-lg mb-4 px-4">
-                                <AccordionTrigger className="text-left text-lg hover:no-underline text-white">{faq.question}</AccordionTrigger>
-                                <AccordionContent className="text-slate-300">
+                            <AccordionItem key={index} value={`item-${index}`} className="border-b rounded-lg mb-4 px-4">
+                                <AccordionTrigger className="text-left text-lg hover:no-underline">{faq.question}</AccordionTrigger>
+                                <AccordionContent className="text-muted-foreground">
                                     {faq.answer}
                                 </AccordionContent>
                             </AccordionItem>
                         ))}
                     </Accordion>
-                     <div className="text-center mt-8 text-slate-400">
-                        <Link href="/legal" className="hover:text-accent">Términos y Privacidad</Link>
+                     <div className="text-center mt-8 text-muted-foreground">
+                        <Link href="/legal" className="hover:text-primary">Términos y Privacidad</Link>
                     </div>
                 </div>
             </main>
         </div>
     )
 }
-
