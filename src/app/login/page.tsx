@@ -58,13 +58,7 @@ export default function LoginPage() {
         <CardHeader>
           <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
-                <Image
-                  src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                  alt="EncaProp Logo"
-                  width={256}
-                  height={80}
-                  className="h-20 w-auto drop-shadow-md"
-                />
+                 <div className="text-foreground font-bold text-3xl">encaprop</div>
             </Link>
           </div>
           <CardTitle className="text-2xl text-center">Ingresar</CardTitle>

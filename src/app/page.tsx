@@ -55,13 +55,7 @@ export default function HomePage() {
         <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <Image
-                src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                alt="EncaProp Logo"
-                width={256}
-                height={80}
-                className="h-20 w-auto"
-              />
+              <div className="text-white font-bold text-xl text-shadow">encaprop</div>
             </Link>
             <nav className="hidden md:flex items-center gap-4">
               {navLinks.map(link => (
@@ -94,13 +88,7 @@ export default function HomePage() {
                 <div className="pt-5 pb-6 px-5">
                   <div className="flex items-center justify-between">
                      <Link href="/" className="flex items-center gap-2 group">
-                       <Image
-                          src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                          alt="EncaProp Logo"
-                          width={256}
-                          height={80}
-                          className="h-20 w-auto"
-                        />
+                        <div className="text-white font-bold text-xl text-shadow">encaprop</div>
                     </Link>
                     <div className="-mr-2">
                       <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>

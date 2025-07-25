@@ -29,13 +29,7 @@ export default function FaqPage() {
             <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
-                         <Image
-                            src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                            alt="EncaProp Logo"
-                            width={256}
-                            height={80}
-                            className="h-20 w-auto drop-shadow-md"
-                          />
+                        <div className="text-white font-bold text-xl text-shadow">encaprop</div>
                     </Link>
                 </div>
             </header>

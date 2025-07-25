@@ -9,13 +9,7 @@ export default function LegalPage() {
             <header className="py-2 px-4 md:px-8">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
-                         <Image
-                            src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                            alt="EncaProp Logo"
-                            width={256}
-                            height={80}
-                            className="h-20 w-auto drop-shadow-md"
-                          />
+                         <div className="text-foreground font-bold text-xl">encaprop</div>
                     </Link>
                 </div>
             </header>

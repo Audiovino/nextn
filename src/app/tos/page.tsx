@@ -9,13 +9,7 @@ export default function TosPage() {
             <header className="py-2 px-4 md:px-8 bg-transparent">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
-                         <Image
-                            src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                            alt="EncaProp Logo"
-                            width={256}
-                            height={80}
-                            className="h-20 w-auto drop-shadow-md"
-                          />
+                         <div className="text-white font-bold text-xl text-shadow">encaprop</div>
                     </Link>
                 </div>
             </header>

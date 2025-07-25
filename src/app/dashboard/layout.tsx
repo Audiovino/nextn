@@ -49,13 +49,7 @@ export default function DashboardLayout({
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
           <Link href="/" className="flex items-center justify-center p-2 group">
-             <Image
-                src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                alt="EncaProp Logo"
-                width={256}
-                height={80}
-                className="h-20 w-auto drop-shadow-md group-data-[collapsible=icon]:hidden"
-              />
+             <div className="text-sidebar-foreground font-bold text-xl text-shadow group-data-[collapsible=icon]:hidden">encaprop</div>
              <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
                  <Home className="h-5 w-5 text-primary-foreground" />
              </div>
