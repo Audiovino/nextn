@@ -128,26 +128,19 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section className="relative flex items-center justify-center text-center py-20 px-4 bg-gradient-to-br from-white to-gray-100">
+          <section className="relative flex items-center justify-center text-center py-20 md:py-32 px-4">
              <div className="relative z-10 flex flex-col items-center">
-               <Image
-                  src="https://archive.org/download/captura-de-pantalla-2025-07-23-150113/Captura%20de%20pantalla%202025-07-23%20150113.png"
-                  alt="EncaProp – conectamos encargados y asesores"
-                  width={120}
-                  height={40}
-                  className="h-10 w-auto md:w-30 mb-4"
-                />
-              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-[#1E1E1E] tracking-tighter" style={{lineHeight: 1.1}}>
-                EncaProp
+              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-white tracking-tighter text-shadow" style={{lineHeight: 1.1}}>
+                Conexión Directa
               </h1>
-              <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-8">
+              <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8 text-shadow">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
               </p>
               <div className="flex gap-4">
                 <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105" asChild>
                   <Link href="/register">Soy Asesor</Link>
                 </Button>
-                <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 hover:scale-105" asChild>
+                <Button size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-105" asChild>
                   <Link href="/register">Soy Encargado</Link>
                 </Button>
               </div>
@@ -276,5 +269,7 @@ export default function HomePage() {
 
 
 
+
+    
 
     
