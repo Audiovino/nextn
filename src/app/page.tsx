@@ -134,8 +134,8 @@ export default function HomePage() {
                <Image
                 src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
                 alt="EncaProp Logo"
-                width={512}
-                height={160}
+                width={640}
+                height={200}
                 className="w-auto h-auto max-w-full mb-4 drop-shadow-lg"
                 priority
               />
