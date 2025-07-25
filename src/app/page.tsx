@@ -128,12 +128,19 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section className="relative flex items-center justify-center text-center py-20 px-4">
-             <div className="relative z-10 flex flex-col items-center p-6 rounded-xl bg-black/40 backdrop-blur-sm shadow-md text-shadow">
-              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-metallic">
-                Conexión Directa
+          <section className="relative flex items-center justify-center text-center py-20 px-4 bg-gradient-to-br from-white to-gray-100">
+             <div className="relative z-10 flex flex-col items-center">
+               <Image
+                  src="https://archive.org/download/captura-de-pantalla-2025-07-23-150113/Captura%20de%20pantalla%202025-07-23%20150113.png"
+                  alt="EncaProp – conectamos encargados y asesores"
+                  width={120}
+                  height={40}
+                  className="h-10 w-auto md:w-30 mb-4"
+                />
+              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-[#1E1E1E] tracking-tighter" style={{lineHeight: 1.1}}>
+                EncaProp
               </h1>
-              <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8">
+              <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-8">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
               </p>
               <div className="flex gap-4">
@@ -151,7 +158,7 @@ export default function HomePage() {
             <div className="container mx-auto px-4">
               <div className="text-center mb-12 bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <h2 className="text-3xl md:text-4xl font-bold text-shadow">¿Cómo funciona?</h2>
-                <p className="text-slate-400 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
+                <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
               </div>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <FeatureCard icon={<Users size={32} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
@@ -209,7 +216,7 @@ export default function HomePage() {
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div>
                   <h2 className="text-3xl md:text-4xl font-bold mb-4 text-shadow">Para Encargados</h2>
-                  <p className="text-slate-400 mb-6 text-shadow">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
+                  <p className="text-slate-300 mb-6 text-shadow">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
                   <ul className="space-y-4 text-slate-300 text-shadow">
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
@@ -234,7 +241,7 @@ export default function HomePage() {
                 </div>
                 <div>
                   <h2 className="text-3xl md:text-4xl font-bold mb-4 text-shadow">Para Asesores</h2>
-                  <p className="text-slate-400 mb-6 text-shadow">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
+                  <p className="text-slate-300 mb-6 text-shadow">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
                   <ul className="space-y-4 text-slate-300 text-shadow">
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
@@ -268,3 +275,6 @@ export default function HomePage() {
 
 
 
+
+
+    
