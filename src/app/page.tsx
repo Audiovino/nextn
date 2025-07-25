@@ -130,20 +130,18 @@ export default function HomePage() {
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 md:py-32 px-4">
              <div className="relative z-10 flex flex-col items-center">
-                <div className="mb-8">
-                    <h1 className="sr-only">EncaProp</h1>
-                    <Image
-                        src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                        alt="EncaProp Logo"
-                        width={1280}
-                        height={400}
-                        className="w-auto h-auto max-w-full drop-shadow-lg"
-                        priority
-                    />
-                    <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow">
-                        La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
-                    </p>
-                </div>
+                 <h1 className="sr-only">EncaProp</h1>
+                <Image
+                    src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
+                    alt="EncaProp Logo"
+                    width={1280}
+                    height={400}
+                    className="w-auto h-auto max-w-full drop-shadow-lg"
+                    priority
+                />
+                <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow mt-4 mb-8">
+                    La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
+                </p>
               <div className="flex gap-4">
                 <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105" asChild>
                   <Link href="/register">Soy Asesor</Link>
