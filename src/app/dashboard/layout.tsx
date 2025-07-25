@@ -50,7 +50,7 @@ export default function DashboardLayout({
         <SidebarHeader>
           <Link href="/" className="flex items-center justify-center p-2 group">
              <Image
-                src="https://i.imgur.com/zY33S6C.png"
+                src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
                 alt="EncaProp Logo"
                 width={128}
                 height={40}

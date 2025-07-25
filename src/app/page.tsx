@@ -58,7 +58,7 @@ export default function HomePage() {
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
-                  src="https://i.imgur.com/zY33S6C.png"
+                  src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
                   alt="EncaProp Logo"
                   width={128}
                   height={40}
@@ -97,7 +97,7 @@ export default function HomePage() {
                   <div className="flex items-center justify-between">
                      <Link href="/" className="flex items-center gap-2 group">
                        <Image
-                          src="https://i.imgur.com/zY33S6C.png"
+                          src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
                           alt="EncaProp Logo"
                           width={128}
                           height={40}
@@ -182,7 +182,7 @@ export default function HomePage() {
                             </li>
                         </ul>
                          <p className="text-base text-white/80 italic leading-relaxed text-shadow">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Button asChild className="block bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 px-7 rounded-xl text-center mt-2">
+                        <Button asChild className="block bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2">
                             <Link href="/register">Empezar gratis</Link>
                         </Button>
                     </div>

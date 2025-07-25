@@ -66,7 +66,7 @@ export default function RegisterPage() {
            <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
                  <Image
-                    src="https://i.imgur.com/zY33S6C.png"
+                    src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
                     alt="EncaProp Logo"
                     width={128}
                     height={40}
