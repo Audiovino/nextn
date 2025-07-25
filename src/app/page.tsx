@@ -128,7 +128,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section className="relative flex items-center justify-center text-center py-10 md:py-16 px-4">
+          <section id="inicio" className="relative flex items-center justify-center text-center py-10 md:py-16 px-4">
              <div className="relative z-10 flex flex-col items-center max-w-[90%]">
                 <h1 className="sr-only">EncaProp</h1>
                 <Image
