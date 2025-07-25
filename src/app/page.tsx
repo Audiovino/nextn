@@ -139,7 +139,7 @@ export default function HomePage() {
                     alt="EncaProp Logo"
                     width={2560}
                     height={800}
-                    className="w-auto h-auto max-w-full drop-shadow-lg"
+                    className="w-auto h-auto max-w-full"
                     priority
                 />
                 <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow mb-8">
@@ -272,4 +272,3 @@ export default function HomePage() {
     </div>
   );
 }
-
