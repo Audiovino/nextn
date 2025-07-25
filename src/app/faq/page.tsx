@@ -49,7 +49,7 @@ export default function FaqPage() {
                         {faqs.map((faq, index) => (
                             <AccordionItem key={index} value={`item-${index}`} className="border-slate-700 bg-white/5 rounded-lg mb-4 px-4">
                                 <AccordionTrigger className="text-left text-lg hover:no-underline text-white">{faq.question}</AccordionTrigger>
-                                <AccordionContent className="text-slate-400 text-base">
+                                <AccordionContent className="text-slate-300 text-base">
                                     {faq.answer}
                                 </AccordionContent>
                             </AccordionItem>
