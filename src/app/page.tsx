@@ -125,12 +125,12 @@ export default function HomePage() {
                 <Image
                     src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
                     alt="EncaProp Logo"
-                    width={2560}
-                    height={800}
+                    width={1792}
+                    height={560}
                     className="w-auto h-auto max-w-full"
                     priority
                 />
-                <div className="flex items-center justify-center mb-8">
+                <div className="flex items-center justify-center mb-8 mt-4">
                      <Image
                         src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
                         alt="EncaProp Logo"
