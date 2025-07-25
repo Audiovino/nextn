@@ -59,6 +59,9 @@ export default function FaqPage() {
                             </AccordionItem>
                         ))}
                     </Accordion>
+                     <div className="text-center mt-8 text-slate-400">
+                        <Link href="/legal" className="hover:text-accent">Términos y Privacidad</Link>
+                    </div>
                 </div>
             </main>
         </div>

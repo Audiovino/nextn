@@ -248,7 +248,7 @@ export default function HomePage() {
             <div className="flex justify-center gap-4 mt-4">
               <Link href="/faq" className="hover:text-accent">Preguntas Frecuentes</Link>
               <span className="text-slate-600">|</span>
-              <Link href="/tos" className="hover:text-accent">Términos de Servicio</Link>
+              <Link href="/legal" className="hover:text-accent">Términos y Privacidad</Link>
             </div>
           </div>
         </footer>
