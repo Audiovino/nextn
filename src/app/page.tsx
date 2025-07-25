@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from 'next/link';
@@ -78,7 +79,7 @@ export default function HomePage() {
               <Button variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20" asChild>
                 <Link href="/login">Ingresar</Link>
               </Button>
-              <Button className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
+              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105" asChild>
                 <Link href="/register">Crear Cuenta</Link>
               </Button>
             </div>
@@ -130,16 +131,16 @@ export default function HomePage() {
           <section className="relative flex items-center justify-center text-center py-20 px-4">
              <div className="relative z-10 flex flex-col items-center p-6 rounded-xl bg-black/40 backdrop-blur-sm shadow-md text-shadow">
               <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-metallic">
-                EncaProp
+                Conexión Directa
               </h1>
               <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8">
                 La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
               </p>
               <div className="flex gap-4">
-                <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
+                <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105" asChild>
                   <Link href="/register">Soy Asesor</Link>
                 </Button>
-                <Button size="lg" variant="outline" className="border-accent text-accent hover:bg-accent hover:text-accent-foreground transition-all duration-300 hover:scale-105" asChild>
+                <Button size="lg" variant="outline" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 hover:scale-105" asChild>
                   <Link href="/register">Soy Encargado</Link>
                 </Button>
               </div>
@@ -167,7 +168,7 @@ export default function HomePage() {
              <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* BLOQUE ASESOR */}
-                    <div className="bg-slate-900/60 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
+                    <div className="bg-slate-900/60 backdrop-blur-sm p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🧳 Para el asesor/agente/corredor
                         </h2>
@@ -180,14 +181,14 @@ export default function HomePage() {
                                 <span className="text-green-400 mt-1">✔</span> Sin gastar lo que cuesta un mes de publicidad.
                             </li>
                         </ul>
-                         <p className="text-sm text-white/80 italic leading-relaxed">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Link href="/register" className="block bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-3 px-7 rounded-xl text-center mt-2">
+                         <p className="text-base text-white/80 italic leading-relaxed">Acceso gratuito por tiempo limitado durante la beta.</p>
+                        <Link href="/register" className="block bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 px-7 rounded-xl text-center mt-2">
                             Empezar gratis
                         </Link>
                     </div>
 
                     {/* BLOQUE ENCARGADO / CONSERJE */}
-                    <div className="bg-slate-900/60 backdrop-blur-sm p-6 md:p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
+                    <div className="bg-slate-900/60 backdrop-blur-sm p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🏢 Para el {rolEdificio}: 100% gratis
                         </h2>
@@ -195,8 +196,8 @@ export default function HomePage() {
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> No pagás nada.</li>
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
-                        <p className="text-sm text-white/80 italic leading-relaxed">En segundos, ayudás a alguien a encontrar lo que busca.</p>
-                        <Link href="/register" className="block bg-transparent border-2 border-white hover:bg-white/10 text-white font-semibold py-2.5 px-6 rounded-xl text-center mt-2">
+                        <p className="text-base text-white/80 italic leading-relaxed">En segundos, ayudás a alguien a encontrar lo que busca.</p>
+                        <Link href="/register" className="block bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
                             Sumarme sin costo
                         </Link>
                     </div>
@@ -211,11 +212,11 @@ export default function HomePage() {
                   <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Encargados</h2>
                   <p className="text-slate-400 mb-6">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
                   <ul className="space-y-4 text-slate-300">
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
                   </ul>
-                  <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                  <Button asChild className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
                     <Link href="/register">Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" /></Link>
                   </Button>
                 </div>
@@ -236,11 +237,11 @@ export default function HomePage() {
                   <h2 className="text-3xl md:text-4xl font-bold mb-4">Para Asesores</h2>
                   <p className="text-slate-400 mb-6">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
                   <ul className="space-y-4 text-slate-300">
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
                   </ul>
-                  <Button asChild className="mt-8 bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105">
+                  <Button asChild className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
                     <Link href="/register">Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" /></Link>
                   </Button>
                 </div>
@@ -251,15 +252,16 @@ export default function HomePage() {
 
         <footer className="border-t border-slate-800/50 py-8 bg-slate-900/60 backdrop-blur-sm">
           <div className="container mx-auto px-4 text-center text-slate-400">
-            <p>&copy; 2024 EncaProp. Todos los derechos reservados.</p>
+            <p>&copy; 2024 Conexión Directa. Todos los derechos reservados.</p>
             <div className="flex justify-center gap-4 mt-4">
-              <Link href="/faq" className="hover:text-accent">Preguntas Frecuentes</Link>
+              <Link href="/faq" className="hover:text-primary">Preguntas Frecuentes</Link>
               <span className="text-slate-600">|</span>
-              <Link href="/legal" className="hover:text-accent">Términos y Privacidad</Link>
+              <Link href="/legal" className="hover:text-primary">Términos y Privacidad</Link>
             </div>
           </div>
         </footer>
       </div>
     </div>
   );
-}
+
+    
