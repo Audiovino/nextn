@@ -129,8 +129,8 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section className="relative flex items-center justify-center text-center py-20 px-4">
-             <div className="relative z-10 flex flex-col items-center p-12 rounded-xl bg-slate-900/60 backdrop-blur-sm">
-              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-metallic">
+             <div className="relative z-10 flex flex-col items-center p-6 rounded-xl bg-black/40 backdrop-blur-sm shadow-md">
+              <h1 className="text-5xl md:text-6xl font-extrabold mb-4 text-metallic text-shadow">
                 EncaProp
               </h1>
               <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto mb-8 text-shadow">
@@ -165,7 +165,7 @@ export default function HomePage() {
           </section>
           
           <section id="ahorro" className="scroll-mt-20">
-            <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
+             <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
                     {/* BLOQUE ASESOR */}
@@ -182,7 +182,7 @@ export default function HomePage() {
                                 <span className="text-green-400 mt-1">✔</span> Sin gastar lo que cuesta un mes de publicidad.
                             </li>
                         </ul>
-                        <p className="text-sm text-white/80 italic">Acceso gratuito por tiempo limitado durante la beta.</p>
+                         <p className="text-sm text-white/80 italic">Acceso gratuito por tiempo limitado durante la beta.</p>
                         <Link href="/register" className="block bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
                         👉 Empezar gratis
                         </Link>
@@ -266,3 +266,4 @@ export default function HomePage() {
     </div>
   );
 }
+

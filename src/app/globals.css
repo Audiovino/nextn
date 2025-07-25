@@ -16,7 +16,7 @@
     --secondary-foreground: 210 17% 15%;
     --muted: 240 5% 90%;
     --muted-foreground: 240 4% 46%;
-    --accent: 211 100% 50%;
+    --accent: 184 100% 41%; /* #00BCD4 */
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
@@ -52,7 +52,7 @@
     --secondary-foreground: 210 40% 98%;
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-    --accent: 211 92% 58%;
+    --accent: 184 100% 41%;
     --accent-foreground: 222 47% 11%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
@@ -95,7 +95,7 @@
     mask-image: linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%);
   }
   .text-shadow {
-    text-shadow: 1px 1px 4px black;
+    text-shadow: 1px 1px 4px rgb(0 0 0 / 70%);
   }
   .backdrop-brightness-60 {
     backdrop-filter: brightness(0.6);
