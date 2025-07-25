@@ -150,25 +150,25 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="como-funciona" className="py-24 min-h-screen scroll-mt-20">
+          <section id="como-funciona" className="py-16 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="text-center mb-12 bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
-                <h2 className="text-3xl md:text-4xl font-bold text-shadow">¿Cómo funciona?</h2>
+              <div className="text-center mb-8 bg-slate-900/60 backdrop-blur-sm p-6 rounded-xl">
+                <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
                 <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
               </div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <FeatureCard icon={<Users size={32} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
-                <FeatureCard icon={<Search size={32} />} title="Búsqueda Inteligente" description="Los asesores encuentran oportunidades reales en sus zonas de interés. Cero humo." />
-                <FeatureCard icon={<MessageSquare size={32} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
-                <FeatureCard icon={<QrCode size={32} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
-                <FeatureCard icon={<ShieldCheck size={32} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
-                 <FeatureCard icon={<Check size={32} />} title="Gratis y simple" description="Un servicio gratuito que recompensa la gestión proactiva." />
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <FeatureCard icon={<Users size={28} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
+                <FeatureCard icon={<Search size={28} />} title="Búsqueda Inteligente" description="Los asesores encuentran oportunidades reales en sus zonas de interés. Cero humo." />
+                <FeatureCard icon={<MessageSquare size={28} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
+                <FeatureCard icon={<QrCode size={28} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
+                <FeatureCard icon={<ShieldCheck size={28} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
+                 <FeatureCard icon={<Check size={28} />} title="Gratis y simple" description="Un servicio gratuito que recompensa la gestión proactiva." />
               </div>
             </div>
           </section>
           
-           <section id="ahorro" className="py-24 min-h-screen scroll-mt-20">
-             <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
+           <section id="ahorro" className="py-16 scroll-mt-20">
+             <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* BLOQUE ASESOR */}
                     <div className="bg-slate-900/60 backdrop-blur-sm p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
@@ -207,11 +207,11 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="encargados" className="py-24 min-h-screen scroll-mt-20">
+          <section id="encargados" className="py-16 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-4 text-shadow">Para Encargados</h2>
+                  <h2 className="text-3xl font-bold mb-4 text-shadow">Para Encargados</h2>
                   <p className="text-slate-300 mb-6 text-shadow">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
                   <ul className="space-y-4 text-slate-300 text-shadow">
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
@@ -229,14 +229,14 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="asesores" className="py-24 min-h-screen scroll-mt-20">
+          <section id="asesores" className="py-16 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div className="order-last md:order-first flex items-center justify-center">
                   <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
                 </div>
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-4 text-shadow">Para Asesores</h2>
+                  <h2 className="text-3xl font-bold mb-4 text-shadow">Para Asesores</h2>
                   <p className="text-slate-300 mb-6 text-shadow">Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.</p>
                   <ul className="space-y-4 text-slate-300 text-shadow">
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.</span></li>
