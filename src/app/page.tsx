@@ -172,7 +172,7 @@ export default function HomePage() {
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🧳 Para el asesor/agente/corredor
                         </h2>
-                        <ul className="space-y-4 text-lg flex-grow leading-relaxed">
+                        <ul className="space-y-4 text-base flex-grow leading-relaxed">
                             <li className="flex items-start gap-2">
                                 <span className="text-green-400 mt-1">✔</span> Sin salir a tocar puertas: ahorrás meses de trabajo.
                             </li>
@@ -191,7 +191,7 @@ export default function HomePage() {
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🏢 Para el {rolEdificio}: 100% gratis
                         </h2>
-                        <ul className="space-y-4 text-lg flex-grow leading-relaxed">
+                        <ul className="space-y-4 text-base flex-grow leading-relaxed">
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> No pagás nada.</li>
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
@@ -264,5 +264,6 @@ export default function HomePage() {
   );
 
     
+
 
 
