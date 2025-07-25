@@ -28,6 +28,9 @@ const buildingsForThisManager = [
   { id: 1, address: "Avellaneda 1200", neighborhood: "Caballito", notices: [
     { type: "Venta", text: "Alguien quiere vender" }
   ]},
+  { id: 2, address: "Rivadavia 4900", neighborhood: "Caballito", notices: [
+    { type: "Sin Novedades", text: "Aún no hay avisos para este edificio. ¡Creá el primero!" }
+  ]},
 ];
 
 const noticeSchema = z.object({
@@ -56,7 +59,7 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     const noticeText = {
       sell: "Sé que alguien quiere VENDER",
       buy: "Sé que alguien quiere COMPRAR",
-      none: "Sin Novedades",
+      none: "Aún no hay avisos para este edificio. ¡Creá el primero!",
     }
     const newNotice = {
         type: typeMapping[values.type as keyof typeof typeMapping],
@@ -111,14 +114,14 @@ function CreateRequestDialog() {
      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
             <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Crear Pedido
+              <PlusCircle className="mr-2 h-4 w-4" /> Publicar aviso
             </Button>
         </DialogTrigger>
         <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-            <DialogTitle>Crear nuevo pedido</DialogTitle>
+            <DialogTitle>Publicar un nuevo aviso</DialogTitle>
             <DialogDescription>
-                Describí qué estás buscando para que los asesores te puedan encontrar.
+                Describí qué oportunidad detectaste para que los asesores la vean.
             </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -136,8 +139,8 @@ function CreateRequestDialog() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                                <SelectItem value="venta">Busco para venta</SelectItem>
-                                <SelectItem value="compra">Busco para compra</SelectItem>
+                                <SelectItem value="venta">Oportunidad de Venta</SelectItem>
+                                <SelectItem value="compra">Oportunidad de Compra</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage className="col-span-4 text-right" />
@@ -172,7 +175,7 @@ function CreateRequestDialog() {
                     />
                     <DialogFooter>
                         <Button type="submit" disabled={isSubmitting}>
-                            {isSubmitting ? "Guardando..." : "Guardar Pedido"}
+                            {isSubmitting ? "Guardando..." : "Guardar Aviso"}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -331,10 +334,10 @@ export default function ManagerDashboard() {
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold">Panel de Encargado</h1>
-          <p className="text-muted-foreground">Gestioná tus edificios, comunicá oportunidades y creá pedidos.</p>
+          <p className="text-muted-foreground">Gestioná tus edificios y comunicá oportunidades.</p>
         </div>
         <div className="flex gap-2">
-          <CreateRequestDialog />
+          {/* El botón de publicar aviso está ahora en el footer de cada card */}
         </div>
       </div>
 
@@ -389,8 +392,7 @@ export default function ManagerDashboard() {
                 </ul>
               ) : (
                 <div className="text-center text-sm text-muted-foreground py-4">
-                  <p>No hay avisos para este edificio.</p>
-                  <p>Creá uno para notificar a los asesores.</p>
+                  <p>Aún no hay avisos para este edificio. ¡Creá el primero!</p>
                 </div>
               )}
             </CardContent>
@@ -404,6 +406,15 @@ export default function ManagerDashboard() {
           </Card>
         ))}
       </div>
+       <Alert className="mt-6">
+        <AlertTriangle className="h-5 w-5" />
+        <AlertTitle className="font-semibold">¿Cómo usar este panel?</AlertTitle>
+        <AlertDescription>
+          ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
+        </AlertDescription>
+      </Alert>
     </div>
   )
 }
+
+    
