@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
+import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check, DollarSign } from 'lucide-react';
 import { useState } from 'react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
@@ -33,6 +33,7 @@ export default function HomePage() {
 
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
+    { href: "#ahorro", text: "Ahorro" },
     { href: "#encargados", text: "Encargados" },
     { href: "#asesores", text: "Asesores" },
     { href: "/faq", text: "Preguntas" },
@@ -148,6 +149,24 @@ export default function HomePage() {
                 <FeatureCard icon={<QrCode size={32} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
                 <FeatureCard icon={<ShieldCheck size={32} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
                  <FeatureCard icon={<Check size={32} />} title="Gratis y simple" description="Un servicio gratuito que recompensa la gestión proactiva." />
+              </div>
+            </div>
+          </section>
+
+          <section id="ahorro" className="py-24 scroll-mt-20">
+            <div className="container mx-auto px-4">
+              <div className="max-w-3xl mx-auto text-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
+                <h2 className="text-3xl md:text-4xl font-bold mb-6">Tiempo y dinero que ahorrás</h2>
+                <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto">
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin salir a tocar puertas: meses menos de trabajo.</span></li>
+                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin gastar lo mismo que un mes de publicidad.</span></li>
+                </ul>
+                <p className="text-xl font-semibold text-white bg-accent/20 border border-accent/50 rounded-lg p-6 mb-8">
+                    Con 15 dólares al mes conseguís contactos que ya están pensando en vender y te ahorrás anuncios y vueltas.
+                </p>
+                <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
+                  <Link href="/register">Quiero probar 7 días gratis</Link>
+                </Button>
               </div>
             </div>
           </section>
