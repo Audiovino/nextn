@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 async function signInWithGoogle() {
   // TODO: Implement Firebase Google Sign-In
@@ -135,8 +136,18 @@ export default function RegisterPage() {
                      <p className="text-xs text-muted-foreground">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="building-address">Dirección del Edificio</Label>
-                    <Input id="building-address" placeholder="Ej: Av. Corrientes 1234" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                    <Label htmlFor="unit-encargado">Unidad (opcional)</Label>
+                    <Select>
+                        <SelectTrigger id="unit-encargado" className="bg-slate-800 border-slate-700 focus:ring-accent">
+                            <SelectValue placeholder="Seleccionar planta" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="piso-bajo">Piso bajo</SelectItem>
+                            <SelectItem value="piso-medio">Piso medio</SelectItem>
+                            <SelectItem value="piso-alto">Piso alto</SelectItem>
+                        </SelectContent>
+                    </Select>
+                     <p className="text-xs text-muted-foreground">No necesitás el número exacto; con el edificio y la planta es suficiente. Nadie verá el dato completo.</p>
                   </div>
                    <div className="items-top flex space-x-2 mt-2">
                     <Checkbox id="tos-encargado" required />
@@ -193,3 +204,5 @@ export default function RegisterPage() {
     </div>
   )
 }
+
+    
