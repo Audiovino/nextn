@@ -221,7 +221,7 @@ export default function HomePage() {
                   </Button>
                 </div>
                 <div className="flex items-center justify-center">
-                  <Image src="https://archive.org/download/LOGOENCA/LOGOENCA.png" data-ai-hint="logo brand" alt="Logo de EncaProp" width={120} height={120} className="w-[90px] md:w-[120px] object-contain" />
+                  <Image src="https://archive.org/services/img/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-f..." data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
                 </div>
               </div>
             </div>
