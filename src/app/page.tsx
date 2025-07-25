@@ -182,7 +182,7 @@ export default function HomePage() {
             </div>
           </section>
           
-           <section id="ahorro" className="scroll-mt-20">
+           <section id="ahorro" className="py-24 scroll-mt-20">
              <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* BLOQUE ASESOR */}
