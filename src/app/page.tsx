@@ -155,19 +155,34 @@ export default function HomePage() {
 
           <section id="ahorro" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="max-w-3xl mx-auto text-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">Tiempo y dinero que ahorrás</h2>
-                <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto">
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin salir a tocar puertas: meses menos de trabajo.</span></li>
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin gastar lo mismo que un mes de publicidad.</span></li>
-                </ul>
-                <p className="text-xl font-semibold text-white bg-accent/20 border border-accent/50 rounded-lg p-6 mb-8">
-                    Con 15 dólares al mes conseguís contactos que ya están pensando en vender y te ahorrás anuncios y vueltas.
-                </p>
-                <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
-                  <Link href="/register">Quiero probar 7 días gratis</Link>
-                </Button>
-              </div>
+                 <div className="grid md:grid-cols-2 gap-8">
+                    {/* Asesor Card */}
+                    <div className="bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl text-center flex flex-col h-full">
+                        <h2 className="text-2xl md:text-3xl font-bold mb-6">Tiempo y dinero que vos, asesor, te ahorrás</h2>
+                        <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto">
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin salir a tocar puertas: meses menos de trabajo.</span></li>
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin gastar lo que cuesta un mes de publicidad.</span></li>
+                        </ul>
+                        <p className="text-xl font-semibold text-white bg-accent/20 border border-accent/50 rounded-lg p-6 mb-8 flex-grow">
+                            Con 15 USD al mes conseguís contactos que ya están pensando en vender y te ahorrás anuncios y vueltas.
+                        </p>
+                        <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
+                          <Link href="/register">Quiero probar 7 días gratis</Link>
+                        </Button>
+                    </div>
+
+                    {/* Encargado Card */}
+                    <div className="bg-slate-800/60 backdrop-blur-sm p-8 rounded-xl text-center flex flex-col h-full">
+                        <h2 className="text-2xl md:text-3xl font-bold mb-6">Encargados: todo es 100% gratis</h2>
+                        <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto flex-grow">
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-green-500 mt-1 shrink-0" /><span>No pagás nada.</span></li>
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-green-500 mt-1 shrink-0" /><span>Solo compartís el número de unidad y listo.</span></li>
+                        </ul>
+                        <Button size="lg" variant="outline" className="border-green-500 text-green-500 hover:bg-green-500 hover:text-white transition-all duration-300 hover:scale-105" asChild>
+                          <Link href="/register">Sumarme sin costo</Link>
+                        </Button>
+                    </div>
+                </div>
             </div>
           </section>
 
