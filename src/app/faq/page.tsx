@@ -6,24 +6,20 @@ import Image from 'next/image';
 
 const faqs = [
     {
-        question: "¿Necesito tener matrícula de corredor para usar la app como asesor?",
-        answer: "No, no es obligatorio. La app está pensada para asesores que colaboran con inmobiliarias matriculadas. Solo te pedimos el nombre de la inmobiliaria que te respalda y que aceptes los términos donde declaras que toda operación final será gestionada por un profesional habilitado."
+        question: "¿Cómo se entera un asesor de que hay un interés en mi edificio?",
+        answer: "Solo ve la zona y la planta (p. ej. “Palermo – piso alto”). Tu nombre, número de unidad o teléfono no se muestran."
     },
     {
-        question: "¿La app interviene en las comisiones o en la operación?",
-        answer: "No, en absoluto. EncaProp es un simple directorio de contactos para facilitar el primer encuentro. No manejamos dinero, no cobramos comisiones ni participamos en la redacción de boletos o contratos. La negociación es 100% entre las partes."
+        question: "¿Cómo hablan por primera vez?",
+        answer: "Se abre un chat interno ultra-liviano dentro de la plataforma. Ningún dato personal se comparte automáticamente."
     },
     {
-        question: "¿Cómo protege la app la privacidad de los vecinos?",
-        answer: "La privacidad es nuestra máxima prioridad. Los encargados nunca ingresan datos personales de los vecinos (nombres, departamentos, etc.). Solo registran avisos anónimos como 'posible venta en el edificio'. El encargado es siempre el único puente de comunicación."
+        question: "¿Pueden ver mi WhatsApp, mail o teléfono?",
+        answer: "No, a menos que tú mismo lo escribas dentro del chat. EncaProp nunca muestra esos datos."
     },
     {
-        question: "¿Qué pasa si un asesor no cumple con las normas?",
-        answer: "Tenemos un sistema de reportes. Si un usuario incumple los términos, su cuenta puede ser suspendida. Además, incluimos un disclaimer legal constante y promovemos que todas las operaciones se realicen bajo la normativa vigente del Colegio de Martilleros y Corredores (CUCAI)."
-    },
-    {
-        question: "¿Cómo funciona el chat si uno de los dos está desconectado?",
-        answer: "Nuestro chat 'ultra-liviano' guarda los mensajes en tu propio dispositivo (celular o PC). Cuando la otra persona se conecte, la app enviará los mensajes pendientes. Esto reduce costos y asegura que la comunicación llegue."
+        question: "¿Y si quiero pasar a WhatsApp o reunirme?",
+        answer: "Puedes proponerlo dentro del chat. La decisión es tuya y la del asesor. También puedes cerrar o silenciar el chat cuando quieras."
     }
 ]
 
@@ -67,3 +63,4 @@ export default function FaqPage() {
         </div>
     )
 }
+
