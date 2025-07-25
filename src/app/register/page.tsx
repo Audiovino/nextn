@@ -93,6 +93,7 @@ export default function RegisterPage() {
                   <div className="grid gap-2">
                     <Label htmlFor="password-asesor">Contraseña</Label>
                     <Input id="password-asesor" type="password" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                     <p className="text-xs text-muted-foreground">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
                   </div>
                    <div className="grid gap-2">
                     <Label htmlFor="agency">Inmobiliaria / Red Asociada</Label>
@@ -107,9 +108,17 @@ export default function RegisterPage() {
                       >
                         Acepto los términos y condiciones.
                       </label>
-                      <p className="text-xs text-muted-foreground">
-                        Declaro que cualquier operación será concretada por un profesional matriculado.
-                      </p>
+                    </div>
+                  </div>
+                   <div className="items-top flex space-x-2 mt-2">
+                    <Checkbox id="tos-asesor-profesional" required />
+                    <div className="grid gap-1.5 leading-none">
+                      <label
+                        htmlFor="tos-asesor-profesional"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        Confirmo que cada operación será cerrada por un profesional matriculado.
+                      </label>
                     </div>
                   </div>
                 </div>
@@ -123,6 +132,7 @@ export default function RegisterPage() {
                   <div className="grid gap-2">
                     <Label htmlFor="password-encargado">Contraseña</Label>
                     <Input id="password-encargado" type="password" required className="bg-slate-800 border-slate-700 focus:ring-accent"/>
+                     <p className="text-xs text-muted-foreground">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="building-address">Dirección del Edificio</Label>
@@ -137,14 +147,25 @@ export default function RegisterPage() {
                       >
                          Acepto los términos y condiciones.
                       </label>
-                      <p className="text-xs text-muted-foreground">
-                        Entiendo que esta plataforma es solo un directorio de contactos.
-                      </p>
                     </div>
                   </div>
+                     <div className="items-top flex space-x-2 mt-2">
+                        <Checkbox id="tos-encargado-directorio" required />
+                        <div className="grid gap-1.5 leading-none">
+                            <label
+                            htmlFor="tos-encargado-directorio"
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                            >
+                                Entiendo que esta plataforma es solo un directorio de contactos.
+                            </label>
+                        </div>
+                    </div>
                 </div>
               </TabsContent>
-              <Button type="submit" className="w-full mt-6 bg-accent hover:bg-accent/90 text-accent-foreground">Crear cuenta</Button>
+               <div className="mt-6 text-center">
+                  <Button type="submit" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">Crear cuenta</Button>
+                  <p className="text-xs text-muted-foreground mt-2">Empieza tu prueba gratuita de 7 días – sin tarjeta.</p>
+               </div>
             </form>
           </Tabs>
            <div className="relative my-4">
