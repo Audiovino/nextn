@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check, DollarSign } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -30,6 +30,17 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 
 export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [rolEdificio, setRolEdificio] = useState('encargado');
+
+  useEffect(() => {
+    // Detect user language on client side to avoid hydration mismatch
+    if (typeof window !== 'undefined' && navigator.language) {
+      const lang = navigator.language.toLowerCase();
+      if (lang === 'es-mx' || lang === 'es-es') {
+        setRolEdificio('conserje');
+      }
+    }
+  }, []);
 
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
@@ -158,7 +169,7 @@ export default function HomePage() {
                  <div className="grid md:grid-cols-2 gap-8">
                     {/* Asesor Card */}
                     <div className="bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl text-center flex flex-col h-full">
-                        <h2 className="text-2xl md:text-3xl font-bold mb-6">Tiempo y dinero que vos, asesor, te ahorrás</h2>
+                        <h2 className="text-2xl md:text-3xl font-bold mb-6">💼 Para el asesor/agente/corredor <br/> Tiempo y dinero que vos te ahorrás</h2>
                         <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto">
                             <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin salir a tocar puertas: meses menos de trabajo.</span></li>
                             <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin gastar lo que cuesta un mes de publicidad.</span></li>
@@ -167,19 +178,19 @@ export default function HomePage() {
                             Con 15 USD al mes conseguís contactos que ya están pensando en vender y te ahorrás anuncios y vueltas.
                         </p>
                         <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
-                          <Link href="/register">Quiero probar 7 días gratis</Link>
+                          <Link href="/register">👉 Quiero probar 7 días gratis</Link>
                         </Button>
                     </div>
 
                     {/* Encargado Card */}
                     <div className="bg-slate-800/60 backdrop-blur-sm p-8 rounded-xl text-center flex flex-col h-full">
-                        <h2 className="text-2xl md:text-3xl font-bold mb-6">Encargados: todo es 100% gratis</h2>
+                        <h2 className="text-2xl md:text-3xl font-bold mb-6">🏢 Para el {rolEdificio}: 100 % gratis</h2>
                         <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto flex-grow">
                             <li className="flex items-start gap-3"><Check className="h-6 w-6 text-green-500 mt-1 shrink-0" /><span>No pagás nada.</span></li>
-                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-green-500 mt-1 shrink-0" /><span>Solo compartís el número de unidad y listo.</span></li>
+                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-green-500 mt-1 shrink-0" /><span>Solo compartís la unidad (o la dejás “sin especificar”) y listo.</span></li>
                         </ul>
                         <Button size="lg" variant="outline" className="border-green-500 text-green-500 hover:bg-green-500 hover:text-white transition-all duration-300 hover:scale-105" asChild>
-                          <Link href="/register">Sumarme sin costo</Link>
+                          <Link href="/register">👉 Sumarme sin costo</Link>
                         </Button>
                     </div>
                 </div>
