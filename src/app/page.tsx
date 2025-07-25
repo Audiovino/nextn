@@ -230,7 +230,7 @@ export default function HomePage() {
           <section id="asesores" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
-                <div className="order-last md:order-first">
+                <div className="order-last md:order-first flex items-center justify-center">
                   <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
                 </div>
                 <div>
