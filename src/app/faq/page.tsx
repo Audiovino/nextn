@@ -26,7 +26,7 @@ const faqs = [
 export default function FaqPage() {
     return (
         <div className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed text-white" style={{backgroundImage: "url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg')"}}>
-            <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
+            <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image
@@ -34,7 +34,7 @@ export default function FaqPage() {
                             alt="EncaProp Logo"
                             width={128}
                             height={40}
-                            className="h-10 w-auto drop-shadow-md"
+                            className="h-20 w-auto drop-shadow-md"
                           />
                     </Link>
                 </div>

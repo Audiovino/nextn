@@ -54,7 +54,7 @@ export default function DashboardLayout({
                 alt="EncaProp Logo"
                 width={128}
                 height={40}
-                className="h-10 w-auto drop-shadow-md group-data-[collapsible=icon]:hidden"
+                className="h-20 w-auto drop-shadow-md group-data-[collapsible=icon]:hidden"
               />
              <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
                  <Home className="h-5 w-5 text-primary-foreground" />

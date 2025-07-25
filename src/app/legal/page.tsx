@@ -6,7 +6,7 @@ import Image from "next/image";
 export default function LegalPage() {
     return (
         <div className="min-h-screen bg-background text-foreground">
-            <header className="py-4 px-4 md:px-8">
+            <header className="py-2 px-4 md:px-8">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                          <Image
@@ -14,7 +14,7 @@ export default function LegalPage() {
                             alt="EncaProp Logo"
                             width={128}
                             height={40}
-                            className="h-10 w-auto drop-shadow-md"
+                            className="h-20 w-auto drop-shadow-md"
                           />
                     </Link>
                 </div>

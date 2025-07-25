@@ -63,7 +63,7 @@ export default function LoginPage() {
                   alt="EncaProp Logo"
                   width={128}
                   height={40}
-                  className="h-10 w-auto drop-shadow-md"
+                  className="h-20 w-auto drop-shadow-md"
                 />
             </Link>
           </div>
