@@ -116,8 +116,8 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section id="inicio" className="relative flex items-center justify-center text-center px-4 pt-4 pb-10 md:pt-6 md:pb-16 min-h-screen">
-             <div className="relative z-10 flex flex-col items-center max-w-[90%]">
+          <section id="inicio" className="relative flex items-center justify-center text-center px-4 pt-4 pb-10 md:pt-6 md:pb-16 h-screen">
+             <div className="relative z-10 flex flex-col items-center max-w-full">
                 <h1 className="sr-only">EncaProp</h1>
                 <Image
                     src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
