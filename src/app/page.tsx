@@ -57,11 +57,13 @@ export default function HomePage() {
         <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <div
-                className="w-80 h-14 bg-contain bg-no-repeat bg-center drop-shadow-md"
-                style={{ backgroundImage: "url('https://archive.org/download/LOGOENCA/LOGOENCA.png')" }}
-                aria-label="EncaProp Logo"
-              ></div>
+              <Image
+                src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
+                alt="EncaProp Logo"
+                width={128}
+                height={40}
+                className="h-14 w-auto drop-shadow-md"
+              />
             </Link>
             <nav className="hidden md:flex items-center gap-4">
               {navLinks.map(link => (
@@ -272,5 +274,6 @@ export default function HomePage() {
     
 
     
+
 
 
