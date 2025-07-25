@@ -61,7 +61,7 @@ export default function HomePage() {
                 alt="EncaProp Logo"
                 width={256}
                 height={80}
-                className="h-20 w-auto drop-shadow-md"
+                className="h-20 w-auto"
               />
             </Link>
             <nav className="hidden md:flex items-center gap-4">
@@ -100,7 +100,7 @@ export default function HomePage() {
                           alt="EncaProp Logo"
                           width={256}
                           height={80}
-                          className="h-20 w-auto drop-shadow-md"
+                          className="h-20 w-auto"
                         />
                     </Link>
                     <div className="-mr-2">
@@ -142,9 +142,18 @@ export default function HomePage() {
                     className="w-auto h-auto max-w-full"
                     priority
                 />
-                <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow mb-8">
-                    La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
-                </p>
+                <div className="flex items-center justify-center mb-8">
+                     <Image
+                        src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
+                        alt="EncaProp Logo"
+                        width={256}
+                        height={80}
+                        className="h-20 w-auto mr-4"
+                      />
+                    <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow">
+                        La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
+                    </p>
+                </div>
               <div className="flex gap-4">
                 <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105" asChild>
                   <Link href="/register">Soy Asesor</Link>
