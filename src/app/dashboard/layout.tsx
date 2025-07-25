@@ -50,11 +50,11 @@ export default function DashboardLayout({
         <SidebarHeader>
           <Link href="/" className="flex items-center justify-center p-2 group">
              <Image
-                src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
+                src="https://i.imgur.com/7d7yC0x.png"
                 alt="EncaProp Logo"
                 width={128}
                 height={40}
-                className="h-14 w-auto drop-shadow-md group-data-[collapsible=icon]:hidden"
+                className="h-10 w-auto drop-shadow-md group-data-[collapsible=icon]:hidden"
               />
              <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
                  <Home className="h-5 w-5 text-primary-foreground" />

@@ -58,11 +58,11 @@ export default function HomePage() {
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
               <Image
-                src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
+                src="https://i.imgur.com/7d7yC0x.png"
                 alt="EncaProp Logo"
                 width={128}
                 height={40}
-                className="h-14 w-auto drop-shadow-md"
+                className="h-10 w-auto drop-shadow-md"
               />
             </Link>
             <nav className="hidden md:flex items-center gap-4">
@@ -97,11 +97,11 @@ export default function HomePage() {
                   <div className="flex items-center justify-between">
                      <Link href="/" className="flex items-center gap-2 group">
                        <Image
-                          src="https://archive.org/download/LOGOENCA/LOGOENCA.png"
+                          src="https://i.imgur.com/7d7yC0x.png"
                           alt="EncaProp Logo"
                           width={128}
                           height={40}
-                          className="h-14 w-auto drop-shadow-md"
+                          className="h-10 w-auto drop-shadow-md"
                         />
                     </Link>
                     <div className="-mr-2">
@@ -274,6 +274,7 @@ export default function HomePage() {
     
 
     
+
 
 
 
