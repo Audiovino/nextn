@@ -58,7 +58,7 @@ export default function HomePage() {
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
               <div
-                className="w-40 h-14 bg-contain bg-no-repeat bg-center drop-shadow-md"
+                className="w-80 h-14 bg-contain bg-no-repeat bg-center drop-shadow-md"
                 style={{ backgroundImage: "url('https://archive.org/download/LOGOENCA/LOGOENCA.png')" }}
                 aria-label="EncaProp Logo"
               ></div>
@@ -272,4 +272,5 @@ export default function HomePage() {
     
 
     
+
 
