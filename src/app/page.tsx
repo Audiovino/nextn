@@ -11,13 +11,13 @@ import { useState, useEffect } from 'react';
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
     <div className="group perspective-1000">
-      <Card className="transform-style-3d bg-slate-800/50 border-slate-700/50 shadow-lg rounded-xl h-full transition-transform duration-700 group-hover:[transform:rotateY(180deg)]">
+      <Card className="transform-style-3d bg-slate-900/60 border-slate-700/50 shadow-lg rounded-xl h-full transition-transform duration-700 group-hover:[transform:rotateY(180deg)]">
         <div className="backface-hidden w-full h-full p-6 flex flex-col items-center justify-center text-center">
           <div className="p-3 mb-4 bg-accent/10 rounded-full text-accent">
             {icon}
           </div>
-          <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-          <p className="text-slate-400 text-base">{description}</p>
+          <h3 className="text-xl font-bold text-white mb-2 text-shadow">{title}</h3>
+          <p className="text-slate-300 text-base text-shadow">{description}</p>
         </div>
         <div className="absolute top-0 left-0 w-full h-full backface-hidden [transform:rotateY(180deg)] p-6 flex flex-col items-center justify-center text-center bg-accent rounded-xl">
           <h3 className="text-xl font-bold text-accent-foreground mb-2">{title}</h3>
@@ -164,7 +164,7 @@ export default function HomePage() {
             </div>
           </section>
           
-          <section id="ahorro" className="scroll-mt-20">
+           <section id="ahorro" className="scroll-mt-20">
              <div className="relative z-10 max-w-7xl mx-auto px-6 py-16">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* BLOQUE ASESOR */}
@@ -172,7 +172,6 @@ export default function HomePage() {
                         <h2 className="text-2xl font-bold flex items-center gap-2">
                         🧳 Para el asesor/agente/corredor
                         </h2>
-                        <p className="text-lg font-semibold leading-relaxed">⏱️ Tiempo y dinero que vos te ahorrás</p>
                         <ul className="space-y-4 text-lg flex-grow leading-relaxed">
                             <li className="flex items-start gap-2">
                                 <span className="text-green-400 mt-1">✔</span> Sin salir a tocar puertas: ahorrás meses de trabajo.
@@ -182,9 +181,9 @@ export default function HomePage() {
                             </li>
                         </ul>
                          <p className="text-base text-white/80 italic leading-relaxed">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Link href="/register" className="block bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 px-7 rounded-xl text-center mt-2">
-                            Empezar gratis
-                        </Link>
+                        <Button asChild className="block bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-3 px-7 rounded-xl text-center mt-2">
+                            <Link href="/register">Empezar gratis</Link>
+                        </Button>
                     </div>
 
                     {/* BLOQUE ENCARGADO / CONSERJE */}
@@ -197,9 +196,9 @@ export default function HomePage() {
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
                         <p className="text-base text-white/80 italic leading-relaxed">En segundos, ayudás a alguien a encontrar lo que busca.</p>
-                        <Link href="/register" className="block bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
-                            Sumarme sin costo
-                        </Link>
+                        <Button asChild variant="outline" className="block bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
+                            <Link href="/register">Sumarme sin costo</Link>
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -265,3 +264,4 @@ export default function HomePage() {
   );
 
     
+
