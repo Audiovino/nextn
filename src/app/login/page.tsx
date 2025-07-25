@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link"
@@ -58,7 +59,7 @@ export default function LoginPage() {
           <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
                 <Image
-                  src="https://archive.org/download/captura-de-pantalla-2025-07-23-150113/Captura%20de%20pantalla%202025-07-23%20150113.png"
+                  src="https://i.imgur.com/7d7yC0x.png"
                   alt="EncaProp Logo"
                   width={128}
                   height={40}

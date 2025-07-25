@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from 'next/link';
@@ -53,11 +54,11 @@ export default function HomePage() {
   return (
     <div className="text-white bg-cover bg-center bg-no-repeat bg-fixed" style={{backgroundImage: "url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg')"}}>
       <div className="flex flex-col min-h-screen">
-        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
+        <header className="sticky top-0 z-20 py-4 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
                <Image
-                  src="https://archive.org/download/captura-de-pantalla-2025-07-23-150113/Captura%20de%20pantalla%202025-07-23%20150113.png"
+                  src="https://i.imgur.com/7d7yC0x.png"
                   alt="EncaProp Logo"
                   width={128}
                   height={40}
@@ -96,7 +97,7 @@ export default function HomePage() {
                   <div className="flex items-center justify-between">
                      <Link href="/" className="flex items-center gap-2 group">
                        <Image
-                          src="https://archive.org/download/captura-de-pantalla-2025-07-23-150113/Captura%20de%20pantalla%202025-07-23%20150113.png"
+                          src="https://i.imgur.com/7d7yC0x.png"
                           alt="EncaProp Logo"
                           width={128}
                           height={40}

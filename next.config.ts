@@ -22,6 +22,12 @@ const nextConfig: NextConfig = {
         hostname: 'archive.org',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.imgur.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
