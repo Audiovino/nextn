@@ -175,10 +175,10 @@ export default function HomePage() {
                             <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin gastar lo que cuesta un mes de publicidad.</span></li>
                         </ul>
                         <p className="text-xl font-semibold text-white bg-accent/20 border border-accent/50 rounded-lg p-6 mb-8 flex-grow">
-                            Con 15 USD al mes conseguís contactos que ya están pensando en vender y te ahorrás anuncios y vueltas.
+                            Acceso gratuito por tiempo limitado. Aprovecha la beta para conseguir contactos sin costo.
                         </p>
                         <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
-                          <Link href="/register">👉 Quiero probar 7 días gratis</Link>
+                          <Link href="/register">👉 Empezar gratis</Link>
                         </Button>
                     </div>
 
