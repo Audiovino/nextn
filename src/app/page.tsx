@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check, DollarSign } from 'lucide-react';
+import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
@@ -163,35 +163,40 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-
+          
           <section id="ahorro" className="py-24 scroll-mt-20">
-            <div className="container mx-auto px-4">
-                 <div className="grid md:grid-cols-2 gap-8">
-                    {/* Asesor Card */}
-                    <div className="bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl text-center flex flex-col h-full">
-                        <h2 className="text-2xl md:text-3xl font-bold mb-6">💼 Para el asesor/agente/corredor <br/> Tiempo y dinero que vos te ahorrás</h2>
-                        <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto">
-                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin salir a tocar puertas: meses menos de trabajo.</span></li>
-                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-accent mt-1 shrink-0" /><span>Sin gastar lo que cuesta un mes de publicidad.</span></li>
+             <div className="relative z-10 max-w-7xl mx-auto px-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* Bloque Asesor / Corredor */}
+                    <div className="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl shadow-lg text-white space-y-6 flex flex-col">
+                        <h2 className="text-2xl font-bold flex items-center gap-2">
+                            <span>🧳</span> Para el asesor/agente/corredor
+                        </h2>
+                        <p className="text-lg font-semibold">⏱️ Tiempo y dinero que vos te ahorrás</p>
+                        <ul className="space-y-3 flex-grow">
+                            <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Sin salir a tocar puertas: ahorrás meses de trabajo.</li>
+                            <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Sin gastar lo que cuesta un mes de publicidad.</li>
                         </ul>
-                        <p className="text-xl font-semibold text-white bg-accent/20 border border-accent/50 rounded-lg p-6 mb-8 flex-grow">
-                           Acceso gratuito por tiempo limitado. Aprovecha la beta para conseguir contactos sin costo.
-                        </p>
-                        <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground shadow-lg shadow-accent/20 transition-transform duration-300 hover:scale-105" asChild>
-                          <Link href="/register">👉 Empezar gratis</Link>
-                        </Button>
+                        <div className="bg-blue-700/80 text-white font-medium py-4 px-6 rounded-xl text-center">
+                          Acceso gratuito por tiempo limitado. Aprovechá la beta para conseguir contactos sin costo.
+                        </div>
+                         <Link href="/register" className="block mt-4 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-xl text-center transition-all duration-300 hover:scale-105">
+                            👉 Empezar gratis
+                         </Link>
                     </div>
 
-                    {/* Encargado Card */}
-                    <div className="bg-slate-800/60 backdrop-blur-sm p-8 rounded-xl text-center flex flex-col h-full">
-                        <h2 className="text-2xl md:text-3xl font-bold mb-6">🏢 Para el {rolEdificio}: 100 % gratis</h2>
-                        <ul className="space-y-4 text-slate-300 text-lg mb-8 text-left max-w-lg mx-auto flex-grow">
-                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-green-500 mt-1 shrink-0" /><span>No pagás nada.</span></li>
-                            <li className="flex items-start gap-3"><Check className="h-6 w-6 text-green-500 mt-1 shrink-0" /><span>Solo compartís la unidad (o la dejás “sin especificar”) y listo.</span></li>
+                    {/* Bloque Encargado / Conserje */}
+                    <div className="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl shadow-lg text-white space-y-6 flex flex-col">
+                        <h2 className="text-2xl font-bold flex items-center gap-2">
+                            <span>🏢</span> Para el {rolEdificio}: 100% gratis
+                        </h2>
+                        <ul className="space-y-3 flex-grow">
+                           <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> No pagás nada.</li>
+                           <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
-                        <Button size="lg" variant="outline" className="border-green-500 text-green-500 hover:bg-green-500 hover:text-white transition-all duration-300 hover:scale-105" asChild>
-                          <Link href="/register">👉 Sumarme sin costo</Link>
-                        </Button>
+                         <Link href="/register" className="block mt-4 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-3 px-6 rounded-xl text-center transition-all duration-300 hover:scale-105">
+                            👉 Sumarme sin costo
+                         </Link>
                     </div>
                 </div>
             </div>
