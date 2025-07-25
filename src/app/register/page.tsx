@@ -68,8 +68,8 @@ export default function RegisterPage() {
                  <Image
                     src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
                     alt="EncaProp Logo"
-                    width={128}
-                    height={40}
+                    width={256}
+                    height={80}
                     className="h-20 w-auto drop-shadow-md"
                   />
             </Link>
