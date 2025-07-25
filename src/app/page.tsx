@@ -62,7 +62,7 @@ export default function HomePage() {
                   alt="EncaProp Logo"
                   width={128}
                   height={40}
-                  className="h-10 w-32 object-contain"
+                  className="h-14 w-auto drop-shadow-md"
                 />
             </Link>
             <nav className="hidden md:flex items-center gap-4">
@@ -101,7 +101,7 @@ export default function HomePage() {
                           alt="EncaProp Logo"
                           width={128}
                           height={40}
-                          className="h-10 w-32 object-contain"
+                          className="h-14 w-auto drop-shadow-md"
                         />
                     </Link>
                     <div className="-mr-2">
