@@ -17,11 +17,11 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
             {icon}
           </div>
           <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-          <p className="text-slate-400 text-sm">{description}</p>
+          <p className="text-slate-400 text-base">{description}</p>
         </div>
         <div className="absolute top-0 left-0 w-full h-full backface-hidden [transform:rotateY(180deg)] p-6 flex flex-col items-center justify-center text-center bg-accent rounded-xl">
           <h3 className="text-xl font-bold text-accent-foreground mb-2">{title}</h3>
-          <p className="text-accent-foreground/90 text-sm">{description}</p>
+          <p className="text-accent-foreground/90 text-base">{description}</p>
         </div>
       </Card>
     </div>
