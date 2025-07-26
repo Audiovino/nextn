@@ -71,7 +71,7 @@ export default function HomePage() {
         <main className="flex-grow">
           <section id="inicio" className="h-screen flex items-center justify-center text-center px-4">
              <div className="relative z-10 flex flex-col items-center max-w-full">
-                <div className="text-5xl font-bold text-metallic text-shadow mb-4">encaprop</div>
+                <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura%20de%20pantalla%202025-07-26%20195854.png?alt=media&token=1f186994-673f-4cd9-9e28-1229e125e2fc" alt="Encaprop Logo" width={400} height={100} className="mb-4" />
                 <div className="flex items-center justify-center mb-8">
                     <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow">
                         La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
@@ -175,7 +175,13 @@ export default function HomePage() {
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div className="order-last md:order-first flex items-center justify-center">
-                   <Image src="https://placehold.co/525x350.png" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={525} height={350} className="rounded-xl shadow-2xl" />
+                   <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg?alt=media&token=c6340647-3d57-4cd9-8992-a12f6b804b6f"
+                   data-ai-hint="real estate agent" // <-- Si quieres mantener esta prop
+                   alt="Asesora inmobiliaria profesional" // <-- ¡Agrega esta prop!
+                   width={525} // <-- ¡Agrega esta prop con el ancho correcto!
+                   height={350} // <-- ¡Agrega esta prop con el alto correcto!
+                   className="rounded-xl shadow-2xl" // <-- Si quieres mantener esta prop 
+                   />                  
                 </div>
                 <div>
                   <h2 className="text-3xl font-bold mb-4 text-shadow">Para Asesores</h2>
@@ -210,5 +216,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
