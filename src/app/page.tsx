@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,7 @@ export default function HomePage() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  passHref
                   className="text-base font-medium text-white bg-black/20 px-4 py-2 rounded-lg border border-white/10 shadow-md hover:shadow-lg hover:bg-black/30 hover:scale-105 transition-all duration-300"
                 >
                   {link.text}
@@ -55,12 +57,12 @@ export default function HomePage() {
               ))}
             </nav>
             <div className="hidden md:flex items-center gap-2">
-              <Link href="/login" passHref>
-                <Button variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20">Ingresar</Button>
-              </Link>
-              <Link href="/register" passHref>
-                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">Crear Cuenta</Button>
-              </Link>
+              <Button asChild variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20">
+                <Link href="/login" passHref>Ingresar</Link>
+              </Button>
+              <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+                <Link href="/register" passHref>Crear Cuenta</Link>
+              </Button>
             </div>
             <MobileMenu navLinks={navLinks} />
           </div>
@@ -76,12 +78,12 @@ export default function HomePage() {
                     </p>
                 </div>
               <div className="flex gap-4">
-                <Link href="/register" passHref>
-                  <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">Soy Asesor</Button>
-                </Link>
-                <Link href="/register" passHref>
-                  <Button size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-105">Soy Encargado</Button>
-                </Link>
+                <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+                  <Link href="/register" passHref>Soy Asesor</Link>
+                </Button>
+                <Button asChild size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-105">
+                  <Link href="/register" passHref>Soy Encargado</Link>
+                </Button>
               </div>
             </div>
           </section>
@@ -120,9 +122,9 @@ export default function HomePage() {
                             </li>
                         </ul>
                          <p className="text-base text-white/80 italic leading-relaxed text-shadow">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Link href="/register" passHref>
-                            <Button className="w-full bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2">Empezar gratis</Button>
-                        </Link>
+                        <Button asChild className="w-full bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2">
+                            <Link href="/register" passHref>Empezar gratis</Link>
+                        </Button>
                     </div>
 
                     {/* BLOQUE ENCARGADO / CONSERJE */}
@@ -135,9 +137,9 @@ export default function HomePage() {
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
                         <p className="text-base text-white/80 italic leading-relaxed text-shadow">En segundos, ayudás a alguien a encontrar lo que busca.</p>
-                        <Link href="/register" passHref>
-                            <Button variant="outline" className="w-full bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">Sumarme sin costo</Button>
-                        </Link>
+                        <Button asChild variant="outline" className="w-full bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
+                            <Link href="/register" passHref>Sumarme sin costo</Link>
+                        </Button>
                     </div>
                 </div>
             </div>
@@ -156,11 +158,11 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
                   </ul>
-                  <Link href="/register" passHref>
-                    <Button className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+                   <Button asChild className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+                     <Link href="/register" passHref>
                       Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
                 <div className="flex items-center justify-center">
                   <Image src="https://i.ibb.co/Ngp3NhQ/dreamina-2025-07-23-4103-A-smiling-male-building-superintendent-f.jpg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={1024} className="rounded-xl shadow-2xl" />
@@ -183,11 +185,11 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
                   </ul>
-                  <Link href="/register" passHref>
-                    <Button className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+                  <Button asChild className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+                    <Link href="/register" passHref>
                       Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" />
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </div>
