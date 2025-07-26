@@ -60,10 +60,10 @@ export default function HomePage() {
               ))}
             </nav>
             <div className="hidden md:flex items-center gap-2">
-              <Link href="/login" asChild>
+              <Link href="/login">
                   <Button variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20">Ingresar</Button>
               </Link>
-              <Link href="/register" asChild>
+              <Link href="/register">
                   <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">Crear Cuenta</Button>
               </Link>
             </div>
@@ -115,10 +115,10 @@ export default function HomePage() {
                     </p>
                 </div>
               <div className="flex gap-4">
-                <Link href="/register" asChild>
+                <Link href="/register">
                   <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">Soy Asesor</Button>
                 </Link>
-                <Link href="/register" asChild>
+                <Link href="/register">
                   <Button size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-105">Soy Encargado</Button>
                 </Link>
               </div>
@@ -159,7 +159,7 @@ export default function HomePage() {
                             </li>
                         </ul>
                          <p className="text-base text-white/80 italic leading-relaxed text-shadow">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Link href="/register" asChild>
+                        <Link href="/register">
                             <Button className="w-full bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2">Empezar gratis</Button>
                         </Link>
                     </div>
@@ -174,7 +174,7 @@ export default function HomePage() {
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
                         <p className="text-base text-white/80 italic leading-relaxed text-shadow">En segundos, ayudás a alguien a encontrar lo que busca.</p>
-                        <Link href="/register" asChild>
+                        <Link href="/register">
                             <Button variant="outline" className="w-full bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">Sumarme sin costo</Button>
                         </Link>
                     </div>
@@ -195,7 +195,7 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
                   </ul>
-                  <Link href="/register" asChild>
+                  <Link href="/register">
                     <Button className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
                       Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -222,7 +222,7 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
                   </ul>
-                  <Link href="/register" asChild>
+                  <Link href="/register">
                     <Button className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
                       Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
