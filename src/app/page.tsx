@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { InfoBlocks } from '@/components/InfoBlocks';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
@@ -31,17 +31,6 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 
 export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [rolEdificio, setRolEdificio] = useState('encargado');
-
-  useEffect(() => {
-    // Detect user language on client side to avoid hydration mismatch
-    if (typeof window !== 'undefined' && navigator.language) {
-      const lang = navigator.language.toLowerCase();
-      if (lang === 'es-mx' || lang === 'es-es') {
-        setRolEdificio('conserje');
-      }
-    }
-  }, []);
 
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
@@ -186,7 +175,7 @@ export default function HomePage() {
                     {/* BLOQUE ENCARGADO / CONSERJE */}
                     <div className="bg-slate-900/60 backdrop-blur-sm p-8 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
                         <h2 className="text-2xl font-bold flex items-center gap-2 text-shadow">
-                        🏢 Para el {rolEdificio}: 100% gratis
+                        🏢 Para el Encargado/Conserje: 100% gratis
                         </h2>
                         <ul className="space-y-4 text-base flex-grow leading-relaxed text-shadow">
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> No pagás nada.</li>
@@ -262,3 +251,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
