@@ -219,7 +219,7 @@ export default function HomePage() {
                   </Button>
                 </div>
                 <div className="flex items-center justify-center">
-                  <Image src="https://i.ibb.co/6g2fW6s/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-from-buenos-aires-with-a-logo-on.jpg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={683} className="rounded-xl shadow-2xl" />
+                  <Image src="https://i.ibb.co/gA32Y5x/g-A32-Y5x.jpg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={1024} className="rounded-xl shadow-2xl" />
                 </div>
               </div>
             </div>
