@@ -219,7 +219,7 @@ export default function HomePage() {
                   </Button>
                 </div>
                 <div className="flex items-center justify-center">
-                  <Image src="https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-from-buenos-aires-with-a-logo-on-his-shirt/dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20from%20Buenos%20Aires%2C%20with%20a%20logo%20on%20his%20shirt.jpeg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={683} className="rounded-xl shadow-2xl" />
+                  <Image src="https://i.imgur.com/8p2t2kY.jpeg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={600} height={400} className="rounded-xl shadow-2xl" />
                 </div>
               </div>
             </div>
@@ -229,7 +229,7 @@ export default function HomePage() {
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div className="order-last md:order-first flex items-center justify-center">
-                   <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={525} height={350} className="rounded-xl shadow-2xl" />
+                   <Image src="https://i.imgur.com/R3424V7.jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={600} height={400} className="rounded-xl shadow-2xl" />
                 </div>
                 <div>
                   <h2 className="text-3xl font-bold mb-4 text-shadow">Para Asesores</h2>
@@ -262,5 +262,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
