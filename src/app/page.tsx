@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { InfoBlocks } from '@/components/InfoBlocks';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -199,6 +200,8 @@ export default function HomePage() {
                 </div>
             </div>
           </section>
+
+          <InfoBlocks />
 
           <section id="encargados" className="py-12 scroll-mt-20">
             <div className="container mx-auto px-4">
