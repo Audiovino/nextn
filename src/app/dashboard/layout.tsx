@@ -30,19 +30,24 @@ import { usePathname } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
 
+function IsActiveProvider({
+  children,
+  path,
+}: {
+  children: (isActive: boolean) => React.ReactNode
+  path: string
+}) {
+  const pathname = usePathname()
+  const isActive = path === "/dashboard" ? pathname === path : pathname.startsWith(path)
+
+  return <>{children(isActive)}</>
+}
+
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const pathname = usePathname()
-  const isActive = (path: string) => {
-    // Exact match for dashboard, prefix for others
-    if (path === "/dashboard") {
-      return pathname === "/dashboard";
-    }
-    return pathname.startsWith(path);
-  }
 
   return (
     <SidebarProvider>
@@ -58,36 +63,52 @@ export default function DashboardLayout({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Dashboard" isActive={isActive("/dashboard")} asChild>
-                <Link href="/dashboard">
-                  <Home />
-                  <span>Dashboard</span>
-                </Link>
-              </SidebarMenuButton>
+                <IsActiveProvider path="/dashboard">
+                    {(isActive) => (
+                        <SidebarMenuButton tooltip="Dashboard" isActive={isActive} asChild>
+                            <Link href="/dashboard">
+                            <Home />
+                            <span>Dashboard</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    )}
+              </IsActiveProvider>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Encargado" isActive={isActive("/dashboard/manager")} asChild>
-                <Link href="/dashboard/manager">
-                  <Users />
-                  <span>Panel Encargado</span>
-                </Link>
-              </SidebarMenuButton>
+                <IsActiveProvider path="/dashboard/manager">
+                    {(isActive) => (
+                        <SidebarMenuButton tooltip="Encargado" isActive={isActive} asChild>
+                            <Link href="/dashboard/manager">
+                            <Users />
+                            <span>Panel Encargado</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    )}
+                </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Chats" isActive={isActive("/dashboard/chat")} asChild>
-                <Link href="/dashboard/chat">
-                  <MessageSquare />
-                  <span>Mis Chats</span>
-                </Link>
-              </SidebarMenuButton>
+                <IsActiveProvider path="/dashboard/chat">
+                    {(isActive) => (
+                        <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
+                            <Link href="/dashboard/chat">
+                            <MessageSquare />
+                            <span>Mis Chats</span>
+                            </Link>
+                        </SidebarMenuButton>
+                    )}
+                </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Ajustes" isActive={isActive("/dashboard/settings")} asChild>
-                <Link href="/dashboard/settings">
-                  <Settings />
-                  <span>Ajustes</span>
-                </Link>
-              </SidebarMenuButton>
+              <IsActiveProvider path="/dashboard/settings">
+                {(isActive) => (
+                    <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild>
+                        <Link href="/dashboard/settings">
+                        <Settings />
+                        <span>Ajustes</span>
+                        </Link>
+                    </SidebarMenuButton>
+                )}
+              </IsActiveProvider>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
@@ -102,20 +123,24 @@ export default function DashboardLayout({
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-               <SidebarMenuButton variant="outline" size="lg" isActive={isActive("/dashboard/settings")} asChild>
-                 <Link href="/dashboard/settings">
-                  <Avatar className="size-8">
-                    <AvatarImage src="https://placehold.co/40x40" alt="User avatar" />
-                    <AvatarFallback>U</AvatarFallback>
-                  </Avatar>
-                  <div className="flex w-full flex-col items-start text-left">
-                    <span className="font-medium">Usuario</span>
-                    <span className="text-xs text-sidebar-foreground/70">
-                      asesor@demo.com
-                    </span>
-                  </div>
-                 </Link>
-              </SidebarMenuButton>
+                <IsActiveProvider path="/dashboard/settings">
+                    {(isActive) => (
+                       <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild>
+                         <Link href="/dashboard/settings">
+                          <Avatar className="size-8">
+                            <AvatarImage src="https://placehold.co/40x40" alt="User avatar" />
+                            <AvatarFallback>U</AvatarFallback>
+                          </Avatar>
+                          <div className="flex w-full flex-col items-start text-left">
+                            <span className="font-medium">Usuario</span>
+                            <span className="text-xs text-sidebar-foreground/70">
+                              asesor@demo.com
+                            </span>
+                          </div>
+                         </Link>
+                      </SidebarMenuButton>
+                    )}
+                </IsActiveProvider>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>

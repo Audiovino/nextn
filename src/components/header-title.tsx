@@ -3,11 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-export function HeaderTitle() {
-  const pathname = usePathname();
-  const [title, setTitle] = useState('');
-
-  useEffect(() => {
+function getTitleFromPathname(pathname: string) {
     const pathSegments = pathname.split('/').filter(Boolean);
     let currentTitle = 'Dashboard';
 
@@ -20,7 +16,15 @@ export function HeaderTitle() {
         }
     }
     
-    setTitle(currentTitle);
+    return currentTitle;
+}
+
+export function HeaderTitle() {
+  const pathname = usePathname();
+  const [title, setTitle] = useState(getTitleFromPathname(pathname));
+
+  useEffect(() => {
+    setTitle(getTitleFromPathname(pathname));
   }, [pathname]);
 
   return <h1 className="text-lg font-semibold">{title}</h1>;
