@@ -36,7 +36,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="text-white bg-cover bg-center bg-no-repeat bg-fixed">
+    <div className="text-white bg-hero bg-cover bg-center bg-no-repeat bg-fixed">
       <div className="flex flex-col min-h-screen">
         <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
