@@ -1,3 +1,4 @@
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -164,7 +165,7 @@ export default function HomePage() {
                   </Button>
                 </div>
                 <div className="flex items-center justify-center">
-                  <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/encargados%2Fdreamina-2025-07-23-4103-A-smiling-male-building-superintendent-f.jpeg?alt=media" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={1024} className="rounded-xl shadow-2xl" />
+                  <Image src="https://i.ibb.co/Xfp45BN/A-smiling-male-building-superintendent-f.jpg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={1024} className="rounded-xl shadow-2xl" />
                 </div>
               </div>
             </div>
@@ -209,3 +210,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
