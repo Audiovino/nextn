@@ -117,7 +117,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section id="inicio" className="relative flex items-center justify-center text-center px-4 h-screen scroll-mt-20">
+          <section id="inicio" className="h-screen flex items-center justify-center text-center px-4">
              <div className="relative z-10 flex flex-col items-center max-w-full">
                 <h1 className="sr-only">EncaProp</h1>
                 <Image
@@ -229,7 +229,7 @@ export default function HomePage() {
             <div className="container mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div className="order-last md:order-first flex items-center justify-center">
-                  <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={525} height={350} className="rounded-xl shadow-2xl" />
+                   <Image src="https://archive.org/download/dreamina-2025-07-23-5643-a-professional-real-estate-agent-from-bu.../dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg" data-ai-hint="real estate agent" alt="Asesora inmobiliaria profesional" width={525} height={350} className="rounded-xl shadow-2xl" />
                 </div>
                 <div>
                   <h2 className="text-3xl font-bold mb-4 text-shadow">Para Asesores</h2>
@@ -262,3 +262,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
