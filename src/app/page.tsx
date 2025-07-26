@@ -1,11 +1,10 @@
-
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Users, Search, MessageSquare, QrCode, ShieldCheck, Check, ArrowRight } from 'lucide-react';
 import { InfoBlocks } from '@/components/InfoBlocks';
-import { MobileMenu } from '@/components/MobileMenu'; // Import the new client component
+import { MobileMenu } from '@/components/MobileMenu'; 
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -37,7 +36,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="text-white bg-cover bg-center bg-no-repeat bg-fixed" style={{backgroundImage: "url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg')"}}>
+    <div className="text-white bg-cover bg-center bg-no-repeat bg-fixed">
       <div className="flex flex-col min-h-screen">
         <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
