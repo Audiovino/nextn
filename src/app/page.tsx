@@ -70,7 +70,7 @@ export default function HomePage() {
         <main className="flex-grow">
           <section id="inicio" className="h-screen flex items-center justify-center text-center px-4">
              <div className="relative z-10 flex flex-col items-center max-w-full">
-                <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura%20de%20pantalla%202025-07-26%20195854.png?alt=media&token=1f186994-673f-4cd9-9e28-1229e125e2fc" alt="Encaprop Logo" width={400} height={100} className="mb-4" />
+                <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura%20de%20pantalla%202025-07-26%20195854.png?alt=media&token=1f186994-673f-4cd9-9e28-1229e125e2fc" alt="Encaprop Logo" width={400} height={100} className="mb-4 mix-blend-multiply" />
                 <div className="flex items-center justify-center mb-8">
                     <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow">
                         La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
