@@ -1,13 +1,10 @@
-
-"use client";
-
-import Link from 'next/link';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Users, Search, MessageSquare, QrCode, ShieldCheck, Menu, X, ArrowRight, Check } from 'lucide-react';
-import { useState } from 'react';
+import { Users, Search, MessageSquare, QrCode, ShieldCheck, Check, ArrowRight } from 'lucide-react';
 import { InfoBlocks } from '@/components/InfoBlocks';
+import { MobileMenu } from '@/components/MobileMenu'; // Import the new client component
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -30,8 +27,6 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 }
 
 export default function HomePage() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
     { href: "#ahorro", text: "Ahorro" },
@@ -50,9 +45,9 @@ export default function HomePage() {
             </Link>
             <nav className="hidden md:flex items-center gap-4">
               {navLinks.map(link => (
-                <Link 
-                  key={link.href} 
-                  href={link.href} 
+                <Link
+                  key={link.href}
+                  href={link.href}
                   className="text-base font-medium text-white bg-black/20 px-4 py-2 rounded-lg border border-white/10 shadow-md hover:shadow-lg hover:bg-black/30 hover:scale-105 transition-all duration-300"
                 >
                   {link.text}
@@ -60,49 +55,15 @@ export default function HomePage() {
               ))}
             </nav>
             <div className="hidden md:flex items-center gap-2">
-              <Link href="/login">
-                  <Button variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20">Ingresar</Button>
+              <Link href="/login" passHref>
+                <Button variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20">Ingresar</Button>
               </Link>
-              <Link href="/register">
-                  <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">Crear Cuenta</Button>
+              <Link href="/register" passHref>
+                <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">Crear Cuenta</Button>
               </Link>
             </div>
-            <div className="md:hidden">
-              <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(true)}>
-                <Menu className="h-6 w-6 text-white" />
-              </Button>
-            </div>
+            <MobileMenu navLinks={navLinks} />
           </div>
-          {mobileMenuOpen && (
-            <div className="absolute top-0 inset-x-0 p-2 transition transform origin-top-right md:hidden z-30">
-              <div className="rounded-lg shadow-lg ring-1 ring-black ring-opacity-5 bg-slate-900 divide-y-2 divide-slate-800">
-                <div className="pt-5 pb-6 px-5">
-                  <div className="flex items-center justify-between">
-                     <Link href="/" className="flex items-center gap-2 group">
-                        <div className="text-white font-bold text-xl text-shadow">encaprop</div>
-                    </Link>
-                    <div className="-mr-2">
-                      <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(false)}>
-                        <X className="h-6 w-6 text-white" />
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="mt-6">
-                    <nav className="grid gap-y-4">
-                      {navLinks.map(link => (
-                          <Link key={link.href} href={link.href} className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>
-                              {link.text}
-                          </Link>
-                      ))}
-                      <hr className="border-slate-800" />
-                      <Link href="/login" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Ingresar</Link>
-                      <Link href="/register" className="flex items-center p-3 text-base font-medium text-white rounded-md hover:bg-slate-800" onClick={() => setMobileMenuOpen(false)}>Crear Cuenta</Link>
-                    </nav>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
         </header>
 
         <main className="flex-grow">
@@ -115,16 +76,16 @@ export default function HomePage() {
                     </p>
                 </div>
               <div className="flex gap-4">
-                <Link href="/register">
+                <Link href="/register" passHref>
                   <Button size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">Soy Asesor</Button>
                 </Link>
-                <Link href="/register">
+                <Link href="/register" passHref>
                   <Button size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-105">Soy Encargado</Button>
                 </Link>
               </div>
             </div>
           </section>
-          
+
           <section id="como-funciona" className="py-12 scroll-mt-20">
             <div className="container mx-auto px-4">
               <div className="text-center mb-8 bg-slate-900/60 backdrop-blur-sm p-6 rounded-xl">
@@ -141,7 +102,7 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-          
+
            <section id="ahorro" className="py-12 scroll-mt-20">
              <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -159,7 +120,7 @@ export default function HomePage() {
                             </li>
                         </ul>
                          <p className="text-base text-white/80 italic leading-relaxed text-shadow">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Link href="/register">
+                        <Link href="/register" passHref>
                             <Button className="w-full bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2">Empezar gratis</Button>
                         </Link>
                     </div>
@@ -174,7 +135,7 @@ export default function HomePage() {
                             <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
                         </ul>
                         <p className="text-base text-white/80 italic leading-relaxed text-shadow">En segundos, ayudás a alguien a encontrar lo que busca.</p>
-                        <Link href="/register">
+                        <Link href="/register" passHref>
                             <Button variant="outline" className="w-full bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">Sumarme sin costo</Button>
                         </Link>
                     </div>
@@ -195,7 +156,7 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
                   </ul>
-                  <Link href="/register">
+                  <Link href="/register" passHref>
                     <Button className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
                       Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
@@ -222,7 +183,7 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.</span></li>
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
                   </ul>
-                  <Link href="/register">
+                  <Link href="/register" passHref>
                     <Button className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
                       Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
