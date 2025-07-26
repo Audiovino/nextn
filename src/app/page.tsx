@@ -42,7 +42,7 @@ export default function HomePage() {
         <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
-              <div className="text-white font-bold text-xl text-shadow">encaprop</div>
+              <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-26-3451-Logo%20sobre%20fondo%20azul%20oscuro%20gris%C3%A1ceo.He....jpeg?alt=media&token=6c54c1ac-10e4-4db5-9180-6ba2014a4733" alt="Encaprop Logo" width={150} height={40} className="object-contain" />
             </Link>
             <nav className="hidden md:flex items-center gap-4">
               {navLinks.map(link => (
