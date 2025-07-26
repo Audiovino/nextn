@@ -117,7 +117,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section id="inicio" className="relative flex items-center justify-center text-center px-4 pt-4 pb-10 md:pt-6 md:pb-16 h-screen">
+          <section id="inicio" className="relative flex items-center justify-center text-center px-4 h-screen">
              <div className="relative z-10 flex flex-col items-center max-w-full">
                 <h1 className="sr-only">EncaProp</h1>
                 <Image
@@ -125,7 +125,7 @@ export default function HomePage() {
                     alt="EncaProp Logo"
                     width={1792}
                     height={560}
-                    className="w-auto h-auto max-w-full"
+                    className="w-auto h-auto max-w-full [filter:drop-shadow(0_0_8px_rgba(255,255,255,0.3))]"
                     priority
                 />
                 <div className="flex items-center justify-center mb-8">
