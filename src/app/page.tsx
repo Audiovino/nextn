@@ -49,7 +49,6 @@ export default function HomePage() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  passHref
                   className="text-base font-medium text-white bg-black/20 px-4 py-2 rounded-lg border border-white/10 shadow-md hover:shadow-lg hover:bg-black/30 hover:scale-105 transition-all duration-300"
                 >
                   {link.text}
@@ -165,7 +164,7 @@ export default function HomePage() {
                   </Button>
                 </div>
                 <div className="flex items-center justify-center">
-                  <Image src="https://i.ibb.co/Xfp45BN/A-smiling-male-building-superintendent-f.jpg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={1024} className="rounded-xl shadow-2xl" />
+                  <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg?alt=media&token=381a1a54-6008-413c-829d-645c859d5718" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={1024} className="rounded-xl shadow-2xl" />
                 </div>
               </div>
             </div>
@@ -176,11 +175,11 @@ export default function HomePage() {
               <div className="grid md:grid-cols-2 gap-12 items-center bg-slate-900/60 backdrop-blur-sm p-8 rounded-xl">
                 <div className="order-last md:order-first flex items-center justify-center">
                    <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg?alt=media&token=c6340647-3d57-4cd9-8992-a12f6b804b6f"
-                   data-ai-hint="real estate agent" // <-- Si quieres mantener esta prop
-                   alt="Asesora inmobiliaria profesional" // <-- ¡Agrega esta prop!
-                   width={525} // <-- ¡Agrega esta prop con el ancho correcto!
-                   height={350} // <-- ¡Agrega esta prop con el alto correcto!
-                   className="rounded-xl shadow-2xl" // <-- Si quieres mantener esta prop 
+                   data-ai-hint="real estate agent"
+                   alt="Asesora inmobiliaria profesional"
+                   width={525}
+                   height={350}
+                   className="rounded-xl shadow-2xl"
                    />                  
                 </div>
                 <div>
