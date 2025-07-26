@@ -117,7 +117,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section id="inicio" className="relative flex items-center justify-center text-center px-4 h-screen">
+          <section id="inicio" className="relative flex items-center justify-center text-center px-4 h-screen scroll-mt-20">
              <div className="relative z-10 flex flex-col items-center max-w-full">
                 <h1 className="sr-only">EncaProp</h1>
                 <Image
@@ -219,7 +219,7 @@ export default function HomePage() {
                   </Button>
                 </div>
                 <div className="flex items-center justify-center">
-                  <Image src="https://i.imgur.com/H92z3K3.jpeg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={683} className="rounded-xl shadow-2xl" />
+                  <Image src="https://archive.org/download/dreamina-2025-07-23-4103-a-smiling-male-building-superintendent-from-buenos-aires-with-a-logo-on-his-shirt/dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20from%20Buenos%20Aires%2C%20with%20a%20logo%20on%20his%20shirt.jpeg" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={683} className="rounded-xl shadow-2xl" />
                 </div>
               </div>
             </div>
