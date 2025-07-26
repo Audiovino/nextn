@@ -58,10 +58,10 @@ export default function HomePage() {
             </nav>
             <div className="hidden md:flex items-center gap-2">
               <Button asChild variant="outline" className="text-white bg-white/10 hover:bg-white/20 border-white/20">
-                <Link href="/login" passHref>Ingresar</Link>
+                <Link href="/login">Ingresar</Link>
               </Button>
               <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
-                <Link href="/register" passHref>Crear Cuenta</Link>
+                <Link href="/register">Crear Cuenta</Link>
               </Button>
             </div>
             <MobileMenu navLinks={navLinks} />
@@ -79,10 +79,10 @@ export default function HomePage() {
                 </div>
               <div className="flex gap-4">
                 <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
-                  <Link href="/register" passHref>Soy Asesor</Link>
+                  <Link href="/register">Soy Asesor</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-105">
-                  <Link href="/register" passHref>Soy Encargado</Link>
+                  <Link href="/register">Soy Encargado</Link>
                 </Button>
               </div>
             </div>
@@ -123,7 +123,7 @@ export default function HomePage() {
                         </ul>
                          <p className="text-base text-white/80 italic leading-relaxed text-shadow">Acceso gratuito por tiempo limitado durante la beta.</p>
                         <Button asChild className="w-full bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white font-semibold py-3 px-7 rounded-xl text-center mt-2">
-                            <Link href="/register" passHref>Empezar gratis</Link>
+                            <Link href="/register">Empezar gratis</Link>
                         </Button>
                     </div>
 
@@ -138,7 +138,7 @@ export default function HomePage() {
                         </ul>
                         <p className="text-base text-white/80 italic leading-relaxed text-shadow">En segundos, ayudás a alguien a encontrar lo que busca.</p>
                         <Button asChild variant="outline" className="w-full bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-3 px-6 rounded-xl text-center mt-2">
-                            <Link href="/register" passHref>Sumarme sin costo</Link>
+                            <Link href="/register">Sumarme sin costo</Link>
                         </Button>
                     </div>
                 </div>
@@ -159,7 +159,7 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
                   </ul>
                    <Button asChild className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
-                     <Link href="/register" passHref>
+                     <Link href="/register">
                       Registrate como Encargado <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
@@ -186,7 +186,7 @@ export default function HomePage() {
                     <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.</span></li>
                   </ul>
                   <Button asChild className="mt-8 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
-                    <Link href="/register" passHref>
+                    <Link href="/register">
                       Registrate como Asesor <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
