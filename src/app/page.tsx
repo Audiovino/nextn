@@ -109,14 +109,7 @@ export default function HomePage() {
           <section id="inicio" className="h-screen flex items-center justify-center text-center px-4">
              <div className="relative z-10 flex flex-col items-center max-w-full">
                 <h1 className="sr-only">EncaProp</h1>
-                <Image
-                    src="https://archive.org/download/logoenca-removebg-preview/LOGOENCA-removebg-preview.png"
-                    alt="EncaProp Logo"
-                    width={1792}
-                    height={560}
-                    className="w-auto h-auto max-w-full [filter:drop-shadow(0_0_8px_rgba(255,255,255,0.3))]"
-                    priority
-                />
+                <div className="text-5xl font-bold text-metallic text-shadow mb-4">encaprop</div>
                 <div className="flex items-center justify-center mb-8">
                     <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow">
                         La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
@@ -251,5 +244,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
