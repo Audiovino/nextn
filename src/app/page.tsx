@@ -21,7 +21,7 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
           <h3 className="text-xl font-bold text-white mb-2 text-shadow">{title}</h3>
           <p className="text-slate-300 text-base text-shadow">{description}</p>
         </div>
-        <div className="absolute top-0 left-0 w-full h-full backface-hidden [transform:rotateY(180deg)] p-6 flex flex-col items-center justify-center text-center bg-slate-900/30 rounded-xl">
+        <div className="absolute top-0 left-0 w-full h-full backface-hidden [transform:rotateY(180deg)] p-6 flex flex-col items-center justify-center text-center bg-slate-900/80 rounded-xl">
            <h3 className="text-xl font-bold text-metallic mb-2">{title}</h3>
            <p className="text-metallic text-base">{description}</p>
         </div>
@@ -46,7 +46,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="text-white bg-hero bg-cover bg-center bg-no-repeat bg-fixed">
+    <div className="text-white bg-hero bg-cover bg-center bg-no-repeat bg-scroll md:bg-fixed">
       <div className="flex flex-col min-h-screen">
         <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
