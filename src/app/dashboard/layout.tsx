@@ -116,7 +116,7 @@ function DashboardLayoutContent({
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarContent>
-        <SidebarFooter>
+        <SidebarFooter className="hidden md:flex">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
