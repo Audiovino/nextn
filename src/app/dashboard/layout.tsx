@@ -66,10 +66,10 @@ export default function DashboardLayout({
               <SidebarMenuItem>
                   <IsActiveProvider path="/dashboard">
                       {(isActive) => (
-                          <SidebarMenuButton tooltip="Dashboard" isActive={isActive} asChild>
+                          <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild>
                               <Link href="/dashboard">
                               <Home />
-                              <span>Dashboard</span>
+                              <span>Panel Asesor</span>
                               </Link>
                           </SidebarMenuButton>
                       )}

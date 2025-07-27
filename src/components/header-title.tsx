@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 function getTitleFromPathname(pathname: string) {
     const pathSegments = pathname.split('/').filter(Boolean);
-    let currentTitle = 'Dashboard';
+    let currentTitle = 'Panel Asesor';
 
     if (pathSegments.length > 1) {
         const lastSegment = pathSegments[pathSegments.length - 1];
