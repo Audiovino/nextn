@@ -177,7 +177,7 @@ function PriorityBanner() {
                 <AlertTitle className="font-semibold text-white">Ganá prioridad</AlertTitle>
             </div>
             <AlertDescription className="text-slate-300 mt-2">
-                <p>Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.</p>
+                <p className="text-base">Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.</p>
                 <Button variant="outline" size="sm" onClick={copyToClipboard} className="mt-3 text-white bg-white/10 hover:bg-white/20 border-white/20 shrink-0">
                     <Copy className="mr-2 h-4 w-4" />
                     Copiar link
