@@ -72,7 +72,7 @@ export default function ChatPage() {
       <Alert className="flex items-center justify-center gap-2 p-2 rounded-none bg-slate-800/50 text-xs text-slate-300 border-x-0 border-t-0 border-b border-b-slate-700/50 text-center">
         <Shield className="h-4 w-4 text-primary shrink-0" />
         <AlertDescription>
-          Recuerde: la operación final debe ser concretada por un profesional habilitado y bajo las normas de CUCAI.
+          Recuerde: la operación final debe ser concretada por un profesional habilitado y bajo las normas de su pais.
         </AlertDescription>
       </Alert>
       
