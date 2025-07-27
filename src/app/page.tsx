@@ -89,7 +89,7 @@ export default function HomePage() {
 
           <section id="como-funciona" className="py-10 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="text-center mb-8 backdrop-blur-sm p-4 rounded-xl">
+               <div className="text-center mb-8 p-4 rounded-xl">
                 <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
                 <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
               </div>
@@ -147,7 +147,7 @@ export default function HomePage() {
           <InfoBlocks />
 
           <section id="encargados" className="py-10 scroll-mt-20">
-            <div className="container mx-auto px-4">
+            <div className="max-w-7xl mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-8 items-center bg-slate-900/60 backdrop-blur-sm p-6 rounded-xl">
                 <div>
                   <h2 className="text-3xl font-bold mb-4 text-shadow">Para Encargados</h2>
@@ -171,7 +171,7 @@ export default function HomePage() {
           </section>
 
           <section id="asesores" className="py-10 scroll-mt-20">
-            <div className="container mx-auto px-4">
+            <div className="max-w-7xl mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-8 items-center bg-slate-900/60 backdrop-blur-sm p-6 rounded-xl">
                 <div className="order-last md:order-first flex items-center justify-center">
                    <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg?alt=media&token=c6340647-3d57-4cd9-8992-a12f6b804b6f"
