@@ -17,7 +17,6 @@ import { useToast } from "@/hooks/use-toast";
 import React, { useState, useEffect } from "react";
 import { NoticeCard } from "@/components/notice-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AsesorWelcome } from "@/components/AsesorWelcome";
 
 const allNotices = [
   { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
@@ -211,7 +210,13 @@ export default function AsesorDashboard() {
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
-      <AsesorWelcome />
+      <div className="p-6 rounded-2xl bg-slate-900/30 backdrop-blur-lg border border-white/10 shadow-2xl text-center">
+        <h1 className="text-3xl md:text-4xl font-bold text-metallic mb-4">Panel de Asesor</h1>
+        <p className="text-slate-200 mt-4 max-w-2xl mx-auto text-shadow text-base">
+          Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
+        </p>
+        <CreateRequestDialog />
+      </div>
 
       <PriorityBanner />
       
@@ -249,5 +254,3 @@ export default function AsesorDashboard() {
     </div>
   )
 }
-
-    
