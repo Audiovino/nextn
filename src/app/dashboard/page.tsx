@@ -170,18 +170,20 @@ function PriorityBanner() {
     };
 
     return (
-        <Alert className="mb-6 bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white">
-            <div className="flex items-center gap-2">
-                <Star className="h-5 w-5 text-yellow-400 shrink-0" />
-                <AlertTitle className="font-semibold text-white">Ganá prioridad</AlertTitle>
+        <Alert className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white p-4">
+            <div className="flex-1">
+                <div className="flex items-center gap-2">
+                    <Star className="h-5 w-5 text-yellow-400 shrink-0" />
+                    <AlertTitle className="font-semibold text-white">Ganá prioridad</AlertTitle>
+                </div>
+                <AlertDescription className="text-slate-300 mt-1">
+                    Si el encargado de tu edificio se suma, sos el único asesor recomendado para él.
+                </AlertDescription>
             </div>
-            <AlertDescription className="text-slate-300 mt-2">
-                <p className="text-base">Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.</p>
-                <Button variant="outline" size="sm" onClick={copyToClipboard} className="mt-3 text-white bg-white/10 hover:bg-white/20 border-white/20 shrink-0">
-                    <Copy className="mr-2 h-4 w-4" />
-                    Copiar link
-                </Button>
-            </AlertDescription>
+            <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-white bg-white/10 hover:bg-white/20 border-white/20 shrink-0">
+                <Copy className="mr-2 h-4 w-4" />
+                Copiar link
+            </Button>
         </Alert>
     );
 }
@@ -262,3 +264,4 @@ export default function AsesorDashboard() {
     
 
     
+
