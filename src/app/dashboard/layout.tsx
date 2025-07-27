@@ -59,7 +59,7 @@ function DashboardLayoutContent({
   }
 
   return (
-    <div className="text-white">
+    <div className="text-white bg-background">
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
           <Link href="/" className="flex items-center justify-center p-2 group" onClick={closeSidebar}>
@@ -154,7 +154,7 @@ function DashboardLayoutContent({
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="bg-background flex flex-col">
+      <SidebarInset className="bg-background flex flex-col flex-1">
         <header className="flex h-12 items-center justify-between border-b border-white/10 bg-black/20 backdrop-blur-sm px-4">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
