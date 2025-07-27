@@ -26,7 +26,7 @@ const faqs = [
 export default function FaqPage() {
     return (
         <div className="min-h-screen bg-cover bg-center bg-no-repeat bg-fixed text-white" style={{backgroundImage: "url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg')"}}>
-            <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/60 backdrop-blur-sm">
+            <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm border-b border-white/10">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
                         <div className="text-white font-bold text-xl text-shadow">encaprop</div>
@@ -34,23 +34,25 @@ export default function FaqPage() {
                 </div>
             </header>
             <main className="container mx-auto px-4 py-12 md:py-20">
-                <div className="max-w-3xl mx-auto p-8 rounded-xl bg-slate-900/60 backdrop-blur-sm">
-                    <div className="text-center mb-12">
-                        <h1 className="text-4xl md:text-5xl font-bold">Preguntas Frecuentes</h1>
-                        <p className="text-slate-300 mt-4">Respuestas a las dudas más comunes sobre la plataforma.</p>
+                <div className="max-w-3xl mx-auto p-8 md:p-10 rounded-2xl bg-slate-900/70 backdrop-blur-lg border border-white/10 shadow-2xl">
+                    <div className="text-center mb-10">
+                        <h1 className="text-4xl md:text-5xl font-bold text-shadow">Preguntas Frecuentes</h1>
+                        <p className="text-slate-200 mt-4 max-w-2xl mx-auto">Respuestas a las dudas más comunes sobre la plataforma.</p>
                     </div>
-                    <Accordion type="single" collapsible className="w-full">
+                    <Accordion type="single" collapsible className="w-full space-y-2">
                         {faqs.map((faq, index) => (
-                            <AccordionItem key={index} value={`item-${index}`} className="border-slate-700 bg-white/5 rounded-lg mb-4 px-4">
-                                <AccordionTrigger className="text-left text-lg hover:no-underline text-white">{faq.question}</AccordionTrigger>
-                                <AccordionContent className="text-slate-300 text-base">
+                            <AccordionItem key={index} value={`item-${index}`} className="border-b border-slate-700/80">
+                                <AccordionTrigger className="text-left text-lg font-medium text-white hover:no-underline py-5">
+                                    {faq.question}
+                                </AccordionTrigger>
+                                <AccordionContent className="text-slate-300 text-base pb-5">
                                     {faq.answer}
                                 </AccordionContent>
                             </AccordionItem>
                         ))}
                     </Accordion>
-                     <div className="text-center mt-8 text-slate-400">
-                        <Link href="/legal" className="hover:text-accent">Términos y Privacidad</Link>
+                     <div className="text-center mt-10">
+                        <Link href="/legal" className="text-slate-300 hover:text-white transition-colors">Términos y Privacidad</Link>
                     </div>
                 </div>
             </main>
