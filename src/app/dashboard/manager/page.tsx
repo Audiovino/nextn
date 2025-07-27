@@ -352,24 +352,22 @@ export default function ManagerDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {buildings.map(building => (
           <Card key={building.id} className="flex flex-col bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white">
-            <CardHeader>
-              <div className="flex justify-between items-start">
-                <div>
-                    <CardTitle className="flex items-center gap-2 text-white"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
-                    <CardDescription className="text-slate-300">{building.neighborhood}</CardDescription>
-                </div>
-                 <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
-                      <MoreVertical className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="bg-slate-900 border-slate-700 text-white">
-                    <DropdownMenuItem className="hover:bg-white/10 focus:bg-white/10"><Edit className="mr-2 h-4 w-4" /> Editar Edificio</DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10"><Trash2 className="mr-2 h-4 w-4" /> Eliminar Edificio</DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+            <CardHeader className="flex flex-row justify-between items-start">
+              <div>
+                  <CardDescription className="text-slate-300">{building.neighborhood}</CardDescription>
+                  <CardTitle className="flex items-center gap-2 text-white"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
               </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="text-white hover:bg-white/10 shrink-0">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="bg-slate-900 border-slate-700 text-white">
+                  <DropdownMenuItem className="hover:bg-white/10 focus:bg-white/10"><Edit className="mr-2 h-4 w-4" /> Editar Edificio</DropdownMenuItem>
+                  <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10"><Trash2 className="mr-2 h-4 w-4" /> Eliminar Edificio</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </CardHeader>
             <CardContent>
               <Separator className="mb-4 bg-slate-700" />
@@ -416,9 +414,3 @@ export default function ManagerDashboard() {
     </div>
   )
 }
-
-    
-
-    
-
-    
