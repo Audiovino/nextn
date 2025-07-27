@@ -1,4 +1,6 @@
 
+"use client";
+
 import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -6,6 +8,7 @@ import { Card } from '@/components/ui/card';
 import { Users, Search, MessageSquare, QrCode, ShieldCheck, Check, ArrowRight } from 'lucide-react';
 import { InfoBlocks } from '@/components/InfoBlocks';
 import { MobileMenu } from '@/components/MobileMenu'; 
+import React, { useState, useEffect } from 'react';
 
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
@@ -28,6 +31,12 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
 }
 
 export default function HomePage() {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
     { href: "#ahorro", text: "Ahorro" },
@@ -63,7 +72,7 @@ export default function HomePage() {
                 <Link href="/register">Crear Cuenta</Link>
               </Button>
             </div>
-            <MobileMenu navLinks={navLinks} />
+            {isClient && <MobileMenu navLinks={navLinks} />}
           </div>
         </header>
 
@@ -143,7 +152,7 @@ export default function HomePage() {
 
           <section id="como-funciona" className="py-10 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div className="text-center mb-8 p-4 rounded-xl md:col-span-3">
                   <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
                   <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
