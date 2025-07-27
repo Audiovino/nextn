@@ -226,7 +226,7 @@ export default function AsesorDashboard() {
       
       <PriorityBanner />
       
-      <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+      <Card className="bg-slate-900/30 backdrop-blur-lg border border-white/10 shadow-2xl">
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
@@ -267,5 +267,7 @@ export default function AsesorDashboard() {
 
 
 
+
+    
 
     
