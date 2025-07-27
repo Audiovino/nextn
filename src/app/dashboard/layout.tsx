@@ -33,12 +33,14 @@ import { Button } from "@/components/ui/button"
 function IsActiveProvider({
   children,
   path,
+  exact = false,
 }: {
   children: (isActive: boolean) => React.ReactNode
   path: string
+  exact?: boolean
 }) {
   const pathname = usePathname()
-  const isActive = path === "/dashboard" ? pathname === path : pathname.startsWith(path)
+  const isActive = exact ? pathname === path : pathname.startsWith(path)
 
   return <>{children(isActive)}</>
 }
@@ -64,7 +66,7 @@ export default function DashboardLayout({
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                  <IsActiveProvider path="/dashboard">
+                  <IsActiveProvider path="/dashboard" exact>
                       {(isActive) => (
                           <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild>
                               <Link href="/dashboard">
