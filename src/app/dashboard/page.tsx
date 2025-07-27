@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -213,6 +212,8 @@ export default function AsesorDashboard() {
   return (
     <div className="flex flex-col h-full gap-6 text-white">
       <AsesorWelcome />
+
+      <PriorityBanner />
       
       <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
         <CardContent className="p-4">
@@ -239,8 +240,6 @@ export default function AsesorDashboard() {
           </div>
         </CardContent>
       </Card>
-
-      <PriorityBanner />
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {displayedNotices.map((notice) => (
@@ -250,3 +249,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    
