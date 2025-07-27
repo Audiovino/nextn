@@ -11,7 +11,7 @@ export function InfoBlocks() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* BLOQUE PARA ASESORES */}
-        <section id="asesores-claridad" className="bg-slate-900/60 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white">
+        <section id="asesores-claridad" className="bg-slate-900/30 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white">
           <h2 className="text-xl md:text-2xl font-bold mb-4 text-shadow">¿Cómo funciona para Asesor?</h2>
           <ul className="space-y-3 list-disc list-inside text-slate-300">
             <li>EncaProp es solo el <strong>primer contacto</strong>.</li>
@@ -22,7 +22,7 @@ export function InfoBlocks() {
         </section>
 
         {/* BLOQUE PARA ENCARGADOS */}
-        <section id="encargados-claridad" className="bg-slate-900/60 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white">
+        <section id="encargados-claridad" className="bg-slate-900/30 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white">
           <h2 className="text-xl md:text-2xl font-bold mb-4 text-shadow">¿Qué hace el Conserje?</h2>
           <ol className="space-y-3 list-decimal list-inside text-slate-300">
             <li>Toca “<strong>Publicar aviso</strong>”.</li>
