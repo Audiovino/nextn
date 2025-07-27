@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import React from "react";
 
 async function signInWithGoogle() {
   // TODO: Implement Firebase Google Sign-In
@@ -24,6 +25,7 @@ async function signInWithGoogle() {
 export default function RegisterPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [selectedRole, setSelectedRole] = React.useState("asesor");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +33,7 @@ export default function RegisterPage() {
       title: "¡Registro exitoso!",
       description: "Ahora podés ingresar con tu cuenta.",
     });
-    router.push("/login");
+    router.push(`/login?role=${selectedRole}`);
   }
 
   const handleGoogleSignIn = async () => {
@@ -72,7 +74,7 @@ export default function RegisterPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="asesor" className="w-full">
+          <Tabs defaultValue="asesor" className="w-full" onValueChange={setSelectedRole}>
             <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border-slate-700 text-slate-300">
               <TabsTrigger value="asesor" className="data-[state=active]:bg-slate-700/50 data-[state=active]:text-white">Soy Asesor</TabsTrigger>
               <TabsTrigger value="encargado" className="data-[state=active]:bg-slate-700/50 data-[state=active]:text-white">Soy Encargado</TabsTrigger>

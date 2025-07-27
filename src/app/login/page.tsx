@@ -2,13 +2,14 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import React from "react";
 
 async function signInWithGoogle() {
   // TODO: Implement Firebase Google Sign-In
@@ -20,11 +21,22 @@ async function signInWithGoogle() {
 
 export default function LoginPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { toast } = useToast();
+  const role = searchParams.get('role') || 'asesor'; // Default to 'asesor' if no role is provided
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // In a real app, you'd handle role-based redirection
-    router.push("/dashboard");
+    toast({
+        title: "¡Ingreso exitoso!",
+        description: "Bienvenido/a de nuevo a EncaProp.",
+    });
+    // Role-based redirection
+    if (role === 'encargado') {
+        router.push("/dashboard/manager");
+    } else {
+        router.push("/dashboard");
+    }
   }
 
   const handleGoogleSignIn = async () => {
@@ -34,7 +46,8 @@ export default function LoginPage() {
         title: "¡Ingreso exitoso!",
         description: "Has ingresado con tu cuenta de Google.",
       });
-      router.push("/dashboard");
+      // This should also be role-aware in a real app
+      router.push("/dashboard"); 
     } else {
       toast({
         variant: "destructive",
@@ -86,7 +99,7 @@ export default function LoginPage() {
               <Input id="password" type="password" required  className="bg-slate-800/50 border-slate-600 text-white"/>
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground mt-2">
-              Ingresar
+              Ingresar como {role === 'encargado' ? 'Encargado' : 'Asesor'}
             </Button>
           </form>
            <div className="relative my-4">
