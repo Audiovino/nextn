@@ -330,7 +330,7 @@ export default function ManagerDashboard() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col">
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white">Panel de Encargado</h1>
