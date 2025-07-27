@@ -105,10 +105,10 @@ export default function HomePage() {
           </section>
 
            <section id="ahorro" className="py-10 scroll-mt-20">
-             <div className="relative z-10 max-w-6xl mx-auto px-4 py-10">
+             <div className="relative z-10 max-w-6xl mx-auto px-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* BLOQUE ASESOR */}
-                    <div className="bg-slate-900/60 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
+                    <div className="bg-slate-900/30 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
                         <h2 className="text-xl font-bold flex items-center gap-2 text-shadow">
                         🧳 Para el asesor/agente/corredor
                         </h2>
@@ -127,7 +127,7 @@ export default function HomePage() {
                     </div>
 
                     {/* BLOQUE ENCARGADO / CONSERJE */}
-                    <div className="bg-slate-900/60 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
+                    <div className="bg-slate-900/30 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
                         <h2 className="text-xl font-bold flex items-center gap-2 text-shadow">
                         🏢 Para el Encargado/Conserje: 100% gratis
                         </h2>
