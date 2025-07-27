@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import React, { useState, useEffect } from "react";
 import { NoticeCard } from "@/components/notice-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AsesorWelcome } from "@/components/AsesorWelcome";
 
 const allNotices = [
   { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
@@ -212,15 +213,7 @@ export default function AsesorDashboard() {
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-            <h1 className="text-3xl font-bold tracking-tight text-shadow">Oportunidades</h1>
-            <p className="text-slate-300 mt-1 text-shadow">Encontrá tu próxima oportunidad.</p>
-        </div>
-        <CreateRequestDialog />
-      </div>
-
-      <PriorityBanner />
+      <AsesorWelcome />
       
       <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
         <CardContent className="p-4">
@@ -247,6 +240,8 @@ export default function AsesorDashboard() {
           </div>
         </CardContent>
       </Card>
+
+      <PriorityBanner />
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {displayedNotices.map((notice) => (
