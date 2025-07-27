@@ -34,12 +34,12 @@ export default function ChatListPage() {
       <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
         <CardHeader>
           <CardTitle>Mis Chats</CardTitle>
-          <CardDescription className="text-slate-300">Seleccioná un chat para ver el historial de mensajes.</CardDescription>
+          <CardDescription className="text-slate-200">Seleccioná un chat para ver el historial de mensajes.</CardDescription>
           <div className="relative mt-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300" />
             <Input 
               placeholder="Buscar por nombre o dirección..." 
-              className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400"
+              className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -59,11 +59,11 @@ export default function ChatListPage() {
                   </div>
                   <div className="flex-1">
                     <div className="flex justify-between">
-                      <h3 className="font-semibold">{chat.name} <span className="font-normal text-sm text-slate-400">({chat.building})</span></h3>
-                      <span className="text-xs text-slate-400">{chat.time}</span>
+                      <h3 className="font-semibold">{chat.name} <span className="font-normal text-sm text-slate-300">({chat.building})</span></h3>
+                      <span className="text-xs text-slate-300">{chat.time}</span>
                     </div>
                     <div className="flex justify-between items-end">
-                      <p className="text-sm text-slate-300 truncate max-w-xs">{chat.lastMessage}</p>
+                      <p className="text-sm text-slate-200 truncate max-w-xs">{chat.lastMessage}</p>
                       {chat.unread > 0 && (
                         <span className="flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs font-bold">{chat.unread}</span>
                       )}
