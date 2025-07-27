@@ -64,7 +64,7 @@ export default function RegisterPage() {
         <CardHeader>
            <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
-                 <div className="text-foreground font-bold text-3xl">encaprop</div>
+                 <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={180} height={40} className="object-contain" />
             </Link>
           </div>
           <CardTitle className="text-2xl text-center">Crear una cuenta</CardTitle>
