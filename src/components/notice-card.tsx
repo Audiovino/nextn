@@ -51,7 +51,7 @@ export function NoticeCard({ notice }: { notice: Notice }) {
             </CardDescription>
           </div>
           <p className="text-base mt-2 text-white">{notice.details}</p>
-          <div className="flex items-center text-xs text-slate-400 mt-2">
+          <div className="flex items-center text-xs text-slate-200 mt-2">
             <Home className="w-4 h-4 mr-2" />
             <span>Encargado: {notice.manager}</span>
           </div>
