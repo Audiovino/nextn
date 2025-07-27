@@ -378,8 +378,8 @@ export default function ManagerDashboard() {
                   {building.notices.map((notice, index) => (
                     <li key={index} className="text-sm flex justify-between items-start group">
                         <div className="flex-1">
-                            <span className="flex items-center font-medium">
-                                {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500" /> : <MessageCircle className="h-4 w-4 mr-2 text-primary" />}
+                            <span className="flex items-center font-medium text-slate-200">
+                                {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500 shrink-0" /> : <MessageCircle className="h-4 w-4 mr-2 text-primary shrink-0" />}
                                 {notice.text}
                             </span>
                         </div>
@@ -406,8 +406,8 @@ export default function ManagerDashboard() {
           </Card>
         ))}
       </div>
-       <Alert className="mt-6 bg-slate-900/60 backdrop-blur-sm border-slate-700/50">
-        <AlertTriangle className="h-5 w-5" />
+       <Alert className="mt-6 bg-slate-900/60 backdrop-blur-sm border-slate-700/50 text-white">
+        <AlertTriangle className="h-5 w-5 text-amber-400" />
         <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
         <AlertDescription className="text-slate-300">
           ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
