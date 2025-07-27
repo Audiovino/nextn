@@ -344,7 +344,7 @@ export default function ManagerDashboard() {
       <Alert className="mb-6 bg-slate-900/60 backdrop-blur-sm border border-primary/50 text-white">
         <Smartphone className="h-5 w-5 text-primary" />
         <AlertTitle className="font-semibold text-primary">¡Llevá EncaProp en tu Celular!</AlertTitle>
-        <AlertDescription className="text-primary/90">
+        <AlertDescription className="text-slate-200">
           Instalá la aplicación en tu teléfono para un acceso más rápido. Es muy fácil: desde el navegador de tu celular, andá al menú (los tres puntitos) y buscá la opción <b>"Instalar aplicación"</b> o <b>"Agregar a la pantalla de inicio"</b>.
         </AlertDescription>
       </Alert>
@@ -355,7 +355,7 @@ export default function ManagerDashboard() {
             <CardHeader>
               <div className="flex justify-between items-start">
                 <div>
-                    <CardTitle className="flex items-center gap-2"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
+                    <CardTitle className="flex items-center gap-2 text-white"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
                     <CardDescription className="text-slate-300">{building.neighborhood}</CardDescription>
                 </div>
                  <DropdownMenu>
@@ -416,3 +416,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
