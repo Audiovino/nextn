@@ -68,7 +68,7 @@ export default function HomePage() {
         </header>
 
         <main className="flex-grow">
-          <section id="inicio" className="h-screen flex items-center justify-center text-center px-4">
+          <section id="inicio" className="h-[calc(100vh-80px)] flex items-center justify-center text-center px-4">
              <div className="relative z-10 flex flex-col items-center max-w-full">
                 <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/a-modern-logo-design-featuring-the-styli_dYwWzKOaQT6eoYhh2mWxDA_yQENjhsyT1ekd_ePBzFnZg.jpeg?alt=media&token=678bfac1-4560-4f56-ac29-4f3a68ef9230" alt="Encaprop Logo" width={400} height={100} className="mb-4 mix-blend-multiply" />
                 <div className="flex items-center justify-center mb-8">
