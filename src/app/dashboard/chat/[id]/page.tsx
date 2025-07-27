@@ -31,11 +31,9 @@ export default function ChatPage() {
   
   const [messages, setMessages] = React.useState([
     { from: "me", text: initialMessage, time: "10:41 AM" },
-    { from: "other", text: "Hola Lucía, te confirmo que sí, sigue disponible. ¿Querés coordinar para mostrarlo mañana?", time: "10:42 AM" },
-    { from: "me", text: "¡Buenísimo! Sí, claro. ¿Por la mañana le queda bien?", time: "10:43 AM" },
-    { from: "other", text: "Sí, perfecto. Puede ser a las 10hs.", time: "10:45 AM" },
-    { from: "me", text: "Genial, agendado. Mañana a las 10hs estoy por ahí. ¡Gracias!", time: "10:46 AM" },
-    { from: "other", text: "Dale, te espero.", time: "10:46 AM" },
+    { from: "other", text: "Hola Lucía, ¿cómo estás? Mirá, por ahora es solo un comentario que escuché. No tengo mucho más.", time: "10:42 AM" },
+    { from: "me", text: "Entiendo, no hay problema. Te agradezco mucho la info. ¿Crees que podrías tener más novedades en la semana?", time: "10:43 AM" },
+    { from: "other", text: "Dale, si me entero de algo más, te aviso por acá. ¡Saludos!", time: "10:45 AM" },
   ]);
 
   if (!notice) {
