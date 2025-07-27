@@ -11,6 +11,7 @@ import { ArrowLeft, Paperclip, SendHorizonal, Shield, Info } from "lucide-react"
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import React from "react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 // Mock data - in a real app, this would be fetched based on the [id]
 const allNotices = [
@@ -39,13 +40,13 @@ export default function ChatPage() {
 
   if (!notice) {
     return (
-        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center">
+        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center text-white bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
             <CardContent className="text-center">
-                <Info className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <Info className="h-12 w-12 mx-auto text-slate-400 mb-4" />
                 <h2 className="text-xl font-semibold mb-2">Aviso no encontrado</h2>
-                <p className="text-muted-foreground mb-4">No se pudo encontrar el aviso relacionado con este chat.</p>
+                <p className="text-slate-300 mb-4">No se pudo encontrar el aviso relacionado con este chat.</p>
                 <Button asChild>
-                    <Link href="/dashboard">Volver al Dashboard</Link>
+                    <Link href="/dashboard/chat">Volver a los Chats</Link>
                 </Button>
             </CardContent>
         </Card>
@@ -53,36 +54,38 @@ export default function ChatPage() {
   }
 
   return (
-    <Card className="h-[calc(100vh-10rem)] flex flex-col">
-      <header className="flex items-center gap-4 p-3 border-b">
+    <Card className="h-[calc(100vh-10rem)] flex flex-col text-white bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+      <header className="flex items-center gap-4 p-3 border-b border-slate-700/50">
         <Link href="/dashboard/chat">
-          <Button variant="ghost" size="icon" className="md:hidden">
+          <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/10">
             <ArrowLeft className="h-5 w-5" />
           </Button>
         </Link>
         <Avatar className="h-10 w-10">
-          <AvatarImage src={`https://placehold.co/80x80`} />
+          <AvatarImage src={`https://placehold.co/80x80`} data-ai-hint="person portrait" />
           <AvatarFallback>{notice.manager.substring(0,2)}</AvatarFallback>
         </Avatar>
         <div className="flex-1">
           <h2 className="font-semibold">{notice.manager}</h2>
-          <p className="text-xs text-muted-foreground">{notice.building} | Online</p>
+          <p className="text-xs text-slate-300">{notice.building} | Online</p>
         </div>
       </header>
 
-      <div className="flex items-center justify-center gap-2 p-2 bg-muted/50 text-xs text-muted-foreground border-b text-center">
+      <Alert className="flex items-center justify-center gap-2 p-2 rounded-none bg-slate-800/50 text-xs text-slate-300 border-x-0 border-t-0 border-b border-b-slate-700/50 text-center">
         <Shield className="h-4 w-4 text-primary shrink-0" />
-        <p>Recuerde: la operación final debe ser concretada por un profesional habilitado y bajo las normas de CUCAI.</p>
-      </div>
+        <AlertDescription>
+          Recuerde: la operación final debe ser concretada por un profesional habilitado y bajo las normas de CUCAI.
+        </AlertDescription>
+      </Alert>
       
       <ScrollArea className="flex-1 p-2 md:p-4">
         <div className="space-y-4">
           {messages.map((message, index) => (
             <div key={index} className={cn("flex items-end gap-2", message.from === 'me' ? 'justify-end' : 'justify-start')}>
               {message.from === 'other' && <Avatar className="h-8 w-8"><AvatarFallback>{notice.manager.substring(0,2)}</AvatarFallback></Avatar>}
-              <div className={cn("max-w-[80%] p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-muted rounded-bl-none')}>
+              <div className={cn("max-w-[80%] p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-slate-800/50 rounded-bl-none')}>
                 <p>{message.text}</p>
-                <span className={cn("text-xs mt-1 block", message.from === 'me' ? 'text-primary-foreground/70 text-right' : 'text-muted-foreground/70 text-left')}>{message.time}</span>
+                <span className={cn("text-xs mt-1 block", message.from === 'me' ? 'text-primary-foreground/70 text-right' : 'text-slate-400 text-left')}>{message.time}</span>
               </div>
                {message.from === 'me' && <Avatar className="h-8 w-8"><AvatarFallback>U</AvatarFallback></Avatar>}
             </div>
@@ -90,13 +93,13 @@ export default function ChatPage() {
         </div>
       </ScrollArea>
       
-      <div className="p-3 border-t">
+      <div className="p-3 border-t border-slate-700/50">
         <form className="flex items-center gap-2">
-          <Input placeholder="Escribí un mensaje..." className="flex-1" />
-          <Button type="button" variant="ghost" size="icon">
+          <Input placeholder="Escribí un mensaje..." className="flex-1 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
+          <Button type="button" variant="ghost" size="icon" className="text-white hover:bg-white/10">
             <Paperclip className="h-5 w-5" />
           </Button>
-          <Button type="submit" size="icon">
+          <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90 text-primary-foreground">
             <SendHorizonal className="h-5 w-5" />
           </Button>
         </form>
