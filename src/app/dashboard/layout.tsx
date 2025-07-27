@@ -1,5 +1,4 @@
 "use client"
-
 import Link from "next/link"
 import Image from "next/image"
 import {
@@ -10,7 +9,6 @@ import {
   LogOut,
   Gift
 } from "lucide-react"
-
 import {
   Sidebar,
   SidebarContent,
@@ -41,7 +39,6 @@ function IsActiveProvider({
 }) {
   const pathname = usePathname()
   const isActive = exact ? pathname === path : pathname.startsWith(path)
-
   return <>{children(isActive)}</>
 }
 
@@ -51,14 +48,13 @@ function DashboardLayoutContent({
   children: React.ReactNode
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
-
   const closeSidebar = () => {
     setOpen(false)
     setOpenMobile(false)
   }
-
+  
   return (
-    <div className="text-white">
+    <div className="h-screen text-white bg-background flex overflow-hidden" style={{ height: '100dvh' }}>
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
           <Link href="/" className="flex items-center justify-center p-2 group" onClick={closeSidebar}>
@@ -153,8 +149,9 @@ function DashboardLayoutContent({
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="bg-background flex flex-col">
-        <header className="flex h-12 items-center justify-between border-b border-white/10 bg-black/20 backdrop-blur-sm px-4 shrink-0">
+      
+      <SidebarInset className="flex flex-col flex-1 h-full overflow-hidden">
+        <header className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-black/20 backdrop-blur-sm px-4">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
             <HeaderTitle />
@@ -166,7 +163,8 @@ function DashboardLayoutContent({
             </Link>
           </Button>
         </header>
-        <main className="flex-1 p-6 bg-transparent overflow-y-auto">
+        
+        <main className="flex-1 p-6 bg-background overflow-auto">
             {children}
         </main>
       </SidebarInset>
