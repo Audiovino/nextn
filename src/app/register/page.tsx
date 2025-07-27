@@ -68,7 +68,7 @@ export default function RegisterPage() {
             </Link>
           </div>
           <CardTitle className="text-2xl text-center text-white">Crear una cuenta</CardTitle>
-          <CardDescription className="text-center text-slate-300">
+          <CardDescription className="text-center text-slate-200">
             Elegí tu rol para comenzar a conectar.
           </CardDescription>
         </CardHeader>
@@ -82,24 +82,24 @@ export default function RegisterPage() {
               <TabsContent value="asesor">
                 <div className="grid gap-4 mt-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="email-asesor" className="text-slate-300">Email</Label>
-                    <Input id="email-asesor" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
+                    <Label htmlFor="email-asesor" className="text-slate-100">Email</Label>
+                    <Input id="email-asesor" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" />
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="password-asesor" className="text-slate-300">Contraseña</Label>
+                    <Label htmlFor="password-asesor" className="text-slate-100">Contraseña</Label>
                     <Input id="password-asesor" type="password" required className="bg-slate-800/50 border-slate-600 text-white"/>
-                     <p className="text-xs text-slate-400">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
+                     <p className="text-xs text-slate-300">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
                   </div>
                    <div className="grid gap-2">
-                    <Label htmlFor="agency" className="text-slate-300">Inmobiliaria / Red Asociada</Label>
-                    <Input id="agency" placeholder="Ej: MegaCasas S.A." required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400"/>
+                    <Label htmlFor="agency" className="text-slate-100">Inmobiliaria / Red Asociada</Label>
+                    <Input id="agency" placeholder="Ej: MegaCasas S.A." required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300"/>
                   </div>
                   <div className="items-top flex space-x-2 mt-2">
                     <Checkbox id="tos-asesor" required />
                     <div className="grid gap-1.5 leading-none">
                       <label
                         htmlFor="tos-asesor"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-300"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"
                       >
                         Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
                       </label>
@@ -110,7 +110,7 @@ export default function RegisterPage() {
                     <div className="grid gap-1.5 leading-none">
                       <label
                         htmlFor="tos-asesor-profesional"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-300"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"
                       >
                         Confirmo que cada operación será cerrada por un profesional matriculado.
                       </label>
@@ -121,7 +121,7 @@ export default function RegisterPage() {
                     <div className="grid gap-1.5 leading-none">
                       <label
                         htmlFor="tos-asesor-communications"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-300"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"
                       >
                          Acepto recibir mensajes comerciales de EncaProp.
                       </label>
@@ -132,16 +132,16 @@ export default function RegisterPage() {
               <TabsContent value="encargado">
                  <div className="grid gap-4 mt-4">
                   <div className="grid gap-2">
-                    <Label htmlFor="email-encargado" className="text-slate-300">Email</Label>
-                    <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400"/>
+                    <Label htmlFor="email-encargado" className="text-slate-100">Email</Label>
+                    <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300"/>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="password-encargado" className="text-slate-300">Contraseña</Label>
+                    <Label htmlFor="password-encargado" className="text-slate-100">Contraseña</Label>
                     <Input id="password-encargado" type="password" required className="bg-slate-800/50 border-slate-600 text-white"/>
-                     <p className="text-xs text-slate-400">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
+                     <p className="text-xs text-slate-300">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
                   </div>
                   <div className="grid gap-2">
-                    <Label htmlFor="unit-encargado" className="text-slate-300">Unidad (opcional)</Label>
+                    <Label htmlFor="unit-encargado" className="text-slate-100">Unidad (opcional)</Label>
                     <Select>
                         <SelectTrigger id="unit-encargado" className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400">
                             <SelectValue placeholder="Seleccionar planta" />
@@ -152,14 +152,14 @@ export default function RegisterPage() {
                             <SelectItem value="piso-alto">Piso alto</SelectItem>
                         </SelectContent>
                     </Select>
-                     <p className="text-xs text-slate-400">No necesitás el número exacto; con el edificio y la planta es suficiente. Nadie verá el dato completo.</p>
+                     <p className="text-xs text-slate-300">No necesitás el número exacto; con el edificio y la planta es suficiente. Nadie verá el dato completo.</p>
                   </div>
                    <div className="items-top flex space-x-2 mt-2">
                     <Checkbox id="tos-encargado" required />
                     <div className="grid gap-1.5 leading-none">
                       <label
                         htmlFor="tos-encargado"
-                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-300"
+                        className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"
                       >
                          Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
                       </label>
@@ -170,7 +170,7 @@ export default function RegisterPage() {
                         <div className="grid gap-1.5 leading-none">
                             <label
                             htmlFor="tos-encargado-directorio"
-                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-300"
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"
                             >
                                 Entiendo que esta plataforma es solo un directorio de contactos.
                             </label>
@@ -181,7 +181,7 @@ export default function RegisterPage() {
                         <div className="grid gap-1.5 leading-none">
                             <label
                             htmlFor="tos-encargado-communications"
-                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-300"
+                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"
                             >
                                 Acepto recibir mensajes comerciales de EncaProp.
                             </label>
@@ -220,3 +220,5 @@ export default function RegisterPage() {
     </div>
   )
 }
+
+  
