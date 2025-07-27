@@ -59,7 +59,7 @@ function DashboardLayoutContent({
   }
 
   return (
-    <div className="bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
+    <div className="bg-background text-white">
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
           <Link href="/" className="flex items-center justify-center p-2 group" onClick={closeSidebar}>
