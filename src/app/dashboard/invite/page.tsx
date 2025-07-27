@@ -9,14 +9,14 @@ import { Label } from "@/components/ui/label";
 import { QRCode } from "@/components/qr-code";
 import { Copy, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { toPng } from 'html-to-image';
 
 export default function InvitePage() {
   const [inviteLink, setInviteLink] = React.useState("");
+  const qrCodeRef = React.useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
   React.useEffect(() => {
-    // Generate the invite link dynamically on the client side
-    // to ensure it uses the correct origin.
     const link = `${window.location.origin}/register`;
     setInviteLink(link);
   }, []);
@@ -38,6 +38,29 @@ export default function InvitePage() {
     });
   };
 
+  const handleDownloadQR = React.useCallback(() => {
+    if (qrCodeRef.current === null) {
+      return;
+    }
+
+    toPng(qrCodeRef.current, { cacheBust: true })
+      .then((dataUrl) => {
+        const link = document.createElement('a');
+        link.download = 'encaprop-invitacion-qr.png';
+        link.href = dataUrl;
+        link.click();
+      })
+      .catch((err) => {
+        console.error(err);
+        toast({
+            variant: "destructive",
+            title: "Error al descargar",
+            description: "No se pudo generar la imagen del QR.",
+        });
+      });
+  }, [qrCodeRef, toast]);
+
+
   const handleShareOnWhatsApp = () => {
     if (!inviteLink) return;
     const message = encodeURIComponent(`¡Hola! Te invito a unirte a EncaProp, la plataforma que conecta encargados y asesores. Registrate acá: ${inviteLink}`);
@@ -54,7 +77,7 @@ export default function InvitePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row items-center gap-6">
-          <div className="p-4 border rounded-lg bg-slate-800/50 border-slate-600">
+          <div ref={qrCodeRef} className="p-4 border rounded-lg bg-slate-800/50 border-slate-600">
             {inviteLink ? (
               <QRCode value={inviteLink} size={160} />
             ) : (
@@ -66,7 +89,7 @@ export default function InvitePage() {
             <p className="text-slate-300 mt-1">
               Imprimilo y pegalo en la portería o mostralo desde tu celular para un registro rápido.
             </p>
-             <Button variant="outline" className="mt-4 text-white bg-white/10 hover:bg-white/20 border-white/20">
+             <Button variant="outline" className="mt-4 text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleDownloadQR}>
               <QrCode className="mr-2 h-4 w-4" /> Descargar QR
             </Button>
           </div>
