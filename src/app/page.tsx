@@ -87,23 +87,6 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="como-funciona" className="py-10 scroll-mt-20">
-            <div className="container mx-auto px-4">
-               <div className="text-center mb-8 p-4 rounded-xl">
-                <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
-                <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
-              </div>
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <FeatureCard icon={<Users size={28} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
-                <FeatureCard icon={<Search size={28} />} title="Búsqueda Inteligente" description="Los asesores encuentran oportunidades reales en sus zonas de interés. Cero humo." />
-                <FeatureCard icon={<MessageSquare size={28} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
-                <FeatureCard icon={<QrCode size={28} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
-                <FeatureCard icon={<ShieldCheck size={28} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
-                 <FeatureCard icon={<Check size={28} />} title="Gratis y simple" description="Un servicio gratuito que recompensa la gestión proactiva." />
-              </div>
-            </div>
-          </section>
-
           <section id="encargados" className="py-10 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-8 items-center bg-slate-900/60 backdrop-blur-sm p-6 rounded-xl">
@@ -154,6 +137,23 @@ export default function HomePage() {
                     </Link>
                   </Button>
                 </div>
+              </div>
+            </div>
+          </section>
+
+          <section id="como-funciona" className="py-10 scroll-mt-20">
+            <div className="container mx-auto px-4">
+               <div className="text-center mb-8 p-4 rounded-xl">
+                <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
+                <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
+              </div>
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <FeatureCard icon={<Users size={28} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
+                <FeatureCard icon={<Search size={28} />} title="Búsqueda Inteligente" description="Los asesores encuentran oportunidades reales en sus zonas de interés. Cero humo." />
+                <FeatureCard icon={<MessageSquare size={28} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
+                <FeatureCard icon={<QrCode size={28} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
+                <FeatureCard icon={<ShieldCheck size={28} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
+                 <FeatureCard icon={<Check size={28} />} title="Gratis y simple" description="Un servicio gratuito que recompensa la gestión proactiva." />
               </div>
             </div>
           </section>
