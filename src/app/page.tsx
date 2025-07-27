@@ -158,46 +158,6 @@ export default function HomePage() {
             </div>
           </section>
 
-           <section id="ahorro" className="py-10 scroll-mt-20">
-             <div className="relative z-10 max-w-6xl mx-auto px-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* BLOQUE ASESOR */}
-                    <div className="bg-slate-900/30 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
-                        <h2 className="text-xl font-bold flex items-center gap-2 text-shadow">
-                        🧳 Para el asesor/agente/corredor
-                        </h2>
-                        <ul className="space-y-3 text-base flex-grow leading-relaxed text-shadow">
-                            <li className="flex items-start gap-2">
-                                <span className="text-green-400 mt-1">✔</span> Sin salir a tocar puertas: ahorrás meses de trabajo.
-                            </li>
-                            <li className="flex items-start gap-2">
-                                <span className="text-green-400 mt-1">✔</span> Sin gastar lo que cuesta un mes de publicidad.
-                            </li>
-                        </ul>
-                         <p className="text-sm text-white/80 italic leading-relaxed text-shadow">Acceso gratuito por tiempo limitado durante la beta.</p>
-                        <Button asChild className="w-full bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white font-semibold py-2 px-6 rounded-xl text-center mt-2">
-                            <Link href="/register">Empezar gratis</Link>
-                        </Button>
-                    </div>
-
-                    {/* BLOQUE ENCARGADO / CONSERJE */}
-                    <div className="bg-slate-900/30 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white space-y-4 flex flex-col">
-                        <h2 className="text-xl font-bold flex items-center gap-2 text-shadow">
-                        🏢 Para el Encargado/Conserje: 100% gratis
-                        </h2>
-                        <ul className="space-y-3 text-base flex-grow leading-relaxed text-shadow">
-                            <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> No pagás nada.</li>
-                            <li className="flex items-start gap-2"><span className="text-green-400 mt-1">✔</span> Solo compartís la unidad (o la dejás "sin especificar") y listo.</li>
-                        </ul>
-                        <p className="text-sm text-white/80 italic leading-relaxed text-shadow">En segundos, ayudás a alguien a encontrar lo que busca.</p>
-                        <Button asChild variant="outline" className="w-full bg-white/10 border-2 border-white hover:bg-white/20 text-white font-semibold py-2 px-6 rounded-xl text-center mt-2">
-                            <Link href="/register">Sumarme sin costo</Link>
-                        </Button>
-                    </div>
-                </div>
-            </div>
-          </section>
-
           <InfoBlocks />
         </main>
 
