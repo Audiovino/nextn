@@ -72,7 +72,7 @@ export default function HomePage() {
              <div className="relative z-10 flex flex-col items-center max-w-full">
                 <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={300} height={80} className="object-contain mb-8" />
                 <div className="flex items-center justify-center mb-8">
-                    <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow">
+                    <p className="text-xl md:text-2xl text-white max-w-2xl mx-auto text-shadow">
                         La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
                     </p>
                 </div>
