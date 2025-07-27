@@ -371,7 +371,7 @@ export default function ManagerDashboard() {
                 </DropdownMenu>
               </div>
             </CardHeader>
-            <CardContent className="flex-grow">
+            <CardContent>
               <Separator className="mb-4 bg-slate-700" />
               {building.notices.length > 0 ? (
                 <ul className="space-y-3">
@@ -416,6 +416,8 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
 
     
 
