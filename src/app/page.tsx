@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -8,41 +9,50 @@ import { InfoBlocks } from '@/components/InfoBlocks';
 import { Menu, X } from 'lucide-react';
 
 const HomePage: React.FC = () => {
+  const [isMounted, setIsMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHeroVisible, setIsHeroVisible] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   // Detectar scroll para efectos del header
   useEffect(() => {
+    if (!isMounted) return;
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isMounted]);
 
   // Intersection Observer para animaciones del hero
   useEffect(() => {
+    if (!isMounted) return;
     const observer = new IntersectionObserver(
       ([entry]) => setIsHeroVisible(entry.isIntersecting),
       { threshold: 0.1 }
     );
     
-    if (heroRef.current) {
-      observer.observe(heroRef.current);
+    const currentHeroRef = heroRef.current;
+    if (currentHeroRef) {
+      observer.observe(currentHeroRef);
     }
     
     return () => {
-        if (heroRef.current) {
-            observer.unobserve(heroRef.current);
+        if (currentHeroRef) {
+            observer.unobserve(currentHeroRef);
         }
     };
-  }, []);
+  }, [isMounted]);
 
   // Cerrar menú móvil al hacer scroll
   useEffect(() => {
+    if (!isMounted) return;
     const handleScroll = () => {
       if (isMobileMenuOpen) {
         setIsMobileMenuOpen(false);
@@ -51,7 +61,7 @@ const HomePage: React.FC = () => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isMobileMenuOpen]);
+  }, [isMobileMenuOpen, isMounted]);
 
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
@@ -59,6 +69,10 @@ const HomePage: React.FC = () => {
     { href: "/faq", text: "Preguntas" },
     { href: "/legal", text: "Legal" },
   ];
+
+  if (!isMounted) {
+    return null; // O un esqueleto de carga
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
