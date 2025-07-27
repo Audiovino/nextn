@@ -65,7 +65,7 @@ const HomePage: React.FC = () => {
 
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
-    { href: "#asesores", text: "Asesores" },
+    { href: "#asesores", text: "ASESORES Y ENCARGADOS" },
     { href: "/faq", text: "Preguntas" },
     { href: "/legal", text: "Legal" },
   ];
