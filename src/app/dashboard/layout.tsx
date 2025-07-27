@@ -24,6 +24,7 @@ import {
   SidebarProvider,
   SidebarInset,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { usePathname } from "next/navigation"
@@ -50,13 +51,14 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode
 }) {
+  const { setOpenMobile } = useSidebar()
 
   return (
-    <div className="bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
+    <div className="bg-hero bg-cover bg-center bg-no-repeat md:bg-fixed text-white">
       <SidebarProvider>
         <Sidebar side="left" collapsible="icon">
           <SidebarHeader>
-            <Link href="/" className="flex items-center justify-center p-2 group">
+            <Link href="/" className="flex items-center justify-center p-2 group" onClick={() => setOpenMobile(false)}>
               <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={180} height={40} className="object-contain w-36 md:w-44 group-data-[collapsible=icon]:hidden" />
               <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
                   <Home className="h-5 w-5 text-primary-foreground" />
@@ -69,7 +71,7 @@ export default function DashboardLayout({
                   <IsActiveProvider path="/dashboard" exact={true}>
                       {(isActive) => (
                           <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild>
-                              <Link href="/dashboard">
+                              <Link href="/dashboard" onClick={() => setOpenMobile(false)}>
                               <Home />
                               <span>Panel Asesor</span>
                               </Link>
@@ -81,7 +83,7 @@ export default function DashboardLayout({
                   <IsActiveProvider path="/dashboard/manager">
                       {(isActive) => (
                           <SidebarMenuButton tooltip="Encargado" isActive={isActive} asChild>
-                              <Link href="/dashboard/manager">
+                              <Link href="/dashboard/manager" onClick={() => setOpenMobile(false)}>
                               <Users />
                               <span>Panel Encargado</span>
                               </Link>
@@ -93,7 +95,7 @@ export default function DashboardLayout({
                   <IsActiveProvider path="/dashboard/chat" exact={true}>
                       {(isActive) => (
                           <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
-                              <Link href="/dashboard/chat">
+                              <Link href="/dashboard/chat" onClick={() => setOpenMobile(false)}>
                               <MessageSquare />
                               <span>Mis Chats</span>
                               </Link>
@@ -105,7 +107,7 @@ export default function DashboardLayout({
                 <IsActiveProvider path="/dashboard/settings">
                   {(isActive) => (
                       <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild>
-                          <Link href="/dashboard/settings">
+                          <Link href="/dashboard/settings" onClick={() => setOpenMobile(false)}>
                           <Settings />
                           <span>Ajustes</span>
                           </Link>
@@ -119,7 +121,7 @@ export default function DashboardLayout({
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
-                  <Link href="/login">
+                  <Link href="/login" onClick={() => setOpenMobile(false)}>
                     <LogOut />
                     <span>Cerrar Sesión</span>
                   </Link>
@@ -129,7 +131,7 @@ export default function DashboardLayout({
                   <IsActiveProvider path="/dashboard/settings">
                       {(isActive) => (
                         <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild>
-                          <Link href="/dashboard/settings">
+                          <Link href="/dashboard/settings" onClick={() => setOpenMobile(false)}>
                             <Avatar className="size-8">
                               <AvatarImage src="https://placehold.co/40x40" alt="User avatar" />
                               <AvatarFallback>U</AvatarFallback>
