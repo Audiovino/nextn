@@ -69,6 +69,7 @@ export default function HomePage() {
 
         <main className="flex-grow">
           <section id="inicio" className="h-[calc(100vh-80px)] flex items-center justify-center text-center px-4">
+            <div className="absolute inset-0 bg-black/30"></div>
              <div className="relative z-10 flex flex-col items-center max-w-full">
                 <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={300} height={80} className="object-contain mb-8" />
                 <div className="flex items-center justify-center mb-8">
@@ -143,22 +144,23 @@ export default function HomePage() {
 
           <section id="como-funciona" className="py-10 scroll-mt-20">
             <div className="container mx-auto px-4">
-               <div className="text-center mb-8 p-4 rounded-xl">
-                <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
-                <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
-              </div>
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="text-center mb-8 p-4 rounded-xl md:col-span-3">
+                  <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
+                  <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
+                </div>
                 <FeatureCard icon={<Users size={28} />} title="Avisos Discretos" description="Los encargados registran oportunidades sin exponer a los vecinos. Confidencialidad total." />
                 <FeatureCard icon={<Search size={28} />} title="Búsqueda Inteligente" description="Los asesores encuentran oportunidades reales en sus zonas de interés. Cero humo." />
                 <FeatureCard icon={<MessageSquare size={28} />} title="Chat Ultra-liviano" description="Comunicación P2P sin intermediarios cuando ambos están online. Máxima eficiencia." />
                 <FeatureCard icon={<QrCode size={28} />} title="Invitaciones Fáciles" description="Compartí la plataforma con colegas usando un simple código QR o un enlace directo." />
                 <FeatureCard icon={<ShieldCheck size={28} />} title="Seguridad Legal" description="Nos alineamos con las normativas para proteger a todos los usuarios. Operá con tranquilidad." />
                  <FeatureCard icon={<Check size={28} />} title="Gratis y simple" description="Un servicio gratuito que recompensa la gestión proactiva." />
+                 <div className="md:col-span-3">
+                    <InfoBlocks />
+                 </div>
               </div>
             </div>
           </section>
-
-          <InfoBlocks />
         </main>
 
         <footer className="border-t border-slate-800/50 py-8 bg-slate-900/60 backdrop-blur-sm">
