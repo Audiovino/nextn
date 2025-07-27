@@ -61,7 +61,7 @@ const HomePage: React.FC = () => {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50 text-slate-800">
+    <div className="flex flex-col min-h-screen bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
       {/* Header Sticky Mejorado */}
       <header 
         className={`header-sticky ${isScrolled ? 'header-scrolled' : 'header-default'}`}
@@ -126,7 +126,7 @@ const HomePage: React.FC = () => {
       {/* Sección Hero con Fondo Responsivo Optimizado */}
       <div 
         ref={heroRef}
-        className="hero-section"
+        className="flex-grow flex items-center"
       >
         <div className="container mx-auto px-4 py-20 md:py-32 max-w-7xl">
           <div 
@@ -158,14 +158,14 @@ const HomePage: React.FC = () => {
       </div>
 
       {/* Contenido principal con mejor espaciado */}
-      <main className="main-container">
+      <main className="main-container bg-slate-900/70 backdrop-blur-sm">
         <section id="como-funciona" className="content-section">
           <div className="content-container">
             <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-6">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
                 ¿Cómo funciona?
               </h2>
-              <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
                 Un ecosistema diseñado para la confianza y la oportunidad.
               </p>
             </div>

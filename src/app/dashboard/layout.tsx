@@ -91,7 +91,7 @@ function DashboardLayoutContent({
                 </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard/chat" exact={true}>
+                <IsActiveProvider path="/dashboard/chat">
                     {(isActive) => (
                         <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
                             <Link href="/dashboard/chat" onClick={() => setOpenMobile(false)}>
@@ -132,7 +132,7 @@ function DashboardLayoutContent({
                       <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild>
                         <Link href="/dashboard/settings" onClick={() => setOpenMobile(false)}>
                           <Avatar className="size-8">
-                            <AvatarImage src="https://placehold.co/40x40" alt="User avatar" />
+                            <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person portrait" />
                             <AvatarFallback>U</AvatarFallback>
                           </Avatar>
                           <div className="flex w-full flex-col items-start text-left">

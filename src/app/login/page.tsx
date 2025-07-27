@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link"
@@ -9,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Home } from "lucide-react";
-import { toast } from "@/hooks/use-toast";
+import { useToast } from "@/hooks/use-toast";
 
 async function signInWithGoogle() {
   // TODO: Implement Firebase Google Sign-In
