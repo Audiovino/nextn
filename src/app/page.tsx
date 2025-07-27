@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -84,7 +83,7 @@ const HomePage: React.FC = () => {
               <Button asChild variant="outline" className="text-white border-white/40 hover:bg-white/10 hover:text-white">
                 <Link href="/login">Ingresar</Link>
               </Button>
-              <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground">
+              <Button asChild className="btn-primary">
                 <Link href="/register">Crear Cuenta</Link>
               </Button>
             </div>
@@ -115,7 +114,7 @@ const HomePage: React.FC = () => {
                 <Button asChild variant="outline" className="w-full text-white border-white/40 hover:bg-white/10 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
                     <Link href="/login">Ingresar</Link>
                 </Button>
-                <Button asChild className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" onClick={() => setIsMobileMenuOpen(false)}>
+                <Button asChild className="w-full btn-primary" onClick={() => setIsMobileMenuOpen(false)}>
                     <Link href="/register">Crear Cuenta</Link>
                 </Button>
               </div>
@@ -131,19 +130,19 @@ const HomePage: React.FC = () => {
       >
         <div className="container mx-auto px-4 py-20 md:py-32 max-w-7xl">
           <div 
-            className={`max-w-4xl mx-auto text-center fade-in ${isHeroVisible ? 'visible' : ''}`}
+            className={`max-w-4xl mx-auto text-center text-white fade-in ${isHeroVisible ? 'visible' : ''}`}
           >
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight text-shadow">
+            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
                Conectando Oportunidades Inmobiliarias
             </h1>
-            <p className="text-xl md:text-2xl lg:text-3xl mb-8 opacity-90 leading-relaxed max-w-3xl mx-auto text-shadow-sm">
+            <p className="text-xl md:text-2xl lg:text-3xl mb-8 opacity-90 leading-relaxed max-w-3xl mx-auto">
               La plataforma que une a encargados de edificios con asesores de forma simple, privada y eficiente.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <Button asChild size="lg" className="btn btn-primary will-change-transform">
                     <Link href="/register?role=asesor">Soy Asesor</Link>
                 </Button>
-                 <Button asChild size="lg" variant="outline" className="btn btn-secondary">
+                 <Button asChild size="lg" className="btn btn-secondary">
                     <Link href="/register?role=encargado">Soy Encargado</Link>
                 </Button>
             </div>

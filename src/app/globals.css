@@ -2,62 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== VARIABLES CSS ===== */
 :root {
-  /* Colores principales */
   --color-primary: #2563eb;
   --color-primary-hover: #1d4ed8;
   --color-secondary: #8b5cf6;
   --color-background: #f8fafc;
   --color-surface: #ffffff;
-  
-  /* Colores del header */
   --header-bg: rgba(15, 23, 42, 0.95);
   --header-bg-scrolled: rgba(15, 23, 42, 0.98);
   --header-border: rgba(51, 65, 85, 0.5);
-  
-  /* Espaciado */
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
   --spacing-xl: 2rem;
   --spacing-2xl: 3rem;
-  
-  /* Transiciones */
   --transition-fast: 0.15s ease;
   --transition-normal: 0.3s ease;
   --transition-slow: 0.5s ease;
-  
-  /* Sombras */
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-
-  --background: 222 47% 11%;
-  --foreground: 210 40% 98%;
-  --card: 217 33% 17%;
-  --card-foreground: 210 40% 98%;
-  --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 98%;
-  --primary: 262.1 83.3% 57.8%;
-  --primary-foreground: 210 20% 98%;
-  --secondary: 217 33% 17%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 188 84% 52%;
-  --accent-foreground: 210 40% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
-  --border: 217 33% 17%;
-  --input: 217 33% 17%;
-  --ring: 262.1 83.3% 57.8%;
-  --radius: 0.5rem;
 }
 
-/* ===== RESET Y BASE ===== */
 * {
   box-sizing: border-box;
 }
@@ -67,25 +35,17 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   line-height: 1.6;
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
 }
 
-/* ===== SECCIÓN HERO RESPONSIVA ===== */
 .hero-section {
-  /* Fondo base con color sólido para fallback */
   background-color: #1e293b;
-  
-  /* Gradiente base */
   background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%);
-  
-  /* Propiedades de posicionamiento */
   position: relative;
   min-height: 100vh;
   display: flex;
@@ -93,7 +53,6 @@ body {
   overflow: hidden;
 }
 
-/* Overlay para mejor legibilidad del texto */
 .hero-section::before {
   content: '';
   position: absolute;
@@ -110,13 +69,11 @@ body {
   z-index: 1;
 }
 
-/* Contenido del hero por encima del overlay */
 .hero-section > * {
   position: relative;
   z-index: 2;
 }
 
-/* Patrones decorativos animados */
 .hero-section::after {
   content: '';
   position: absolute;
@@ -136,7 +93,6 @@ body {
   50% { transform: translateY(-20px) rotate(1deg); }
 }
 
-/* ===== HEADER OPTIMIZADO ===== */
 .header-sticky {
   position: sticky;
   top: 0;
@@ -156,14 +112,12 @@ body {
   box-shadow: var(--shadow-lg);
 }
 
-/* Fallback para navegadores sin soporte de backdrop-filter */
 @supports not (backdrop-filter: blur(12px)) {
   .header-sticky {
     background-color: rgba(15, 23, 42, 0.98);
   }
 }
 
-/* Navegación responsiva */
 .nav-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -190,7 +144,6 @@ body {
   }
 }
 
-/* Enlaces de navegación */
 .nav-link {
   color: white;
   text-decoration: none;
@@ -214,7 +167,6 @@ body {
   box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.5);
 }
 
-/* Botón del menú móvil */
 .mobile-menu-button {
   padding: var(--spacing-sm);
   border-radius: 0.375rem;
@@ -234,7 +186,6 @@ body {
   background-color: rgba(51, 65, 85, 0.5);
 }
 
-/* Menú móvil */
 .mobile-menu {
   overflow: hidden;
   transition: all var(--transition-normal);
@@ -242,7 +193,7 @@ body {
 }
 
 .mobile-menu.open {
-  max-height: 20rem; /* Ajustado para más contenido */
+  max-height: 20rem; 
   opacity: 1;
 }
 
@@ -272,7 +223,6 @@ body {
   background-color: rgba(51, 65, 85, 0.3);
 }
 
-/* ===== CONTENIDO PRINCIPAL ===== */
 .main-container {
   flex: 1;
   background-color: var(--color-background);
@@ -293,7 +243,6 @@ body {
   margin: 0 auto;
 }
 
-/* ===== BOTONES ===== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -310,12 +259,12 @@ body {
 }
 
 .btn-primary {
-  background-color: hsl(var(--primary));
-  color: hsl(var(--primary-foreground));
+  background-color: var(--color-primary);
+  color: white;
 }
 
 .btn-primary:hover {
-  background-color: hsl(var(--primary) / 0.9);
+  background-color: var(--color-primary-hover);
   transform: scale(1.05);
 }
 
@@ -331,7 +280,6 @@ body {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* ===== ANIMACIONES ===== */
 .fade-in {
   opacity: 0;
   transform: translateY(2rem);
@@ -343,7 +291,6 @@ body {
   transform: translateY(0);
 }
 
-/* Indicador de scroll */
 .scroll-indicator {
   position: absolute;
   bottom: 2rem;
@@ -392,7 +339,6 @@ body {
   }
 }
 
-/* ===== FOOTER ===== */
 .footer {
   background-color: #0f172a;
   color: white;
@@ -427,7 +373,6 @@ body {
   color: white;
 }
 
-/* ===== OPTIMIZACIONES DE RENDIMIENTO ===== */
 .will-change-transform {
   will-change: transform;
 }
@@ -441,18 +386,4 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-.text-shadow {
-    text-shadow: 1px 1px 2px rgb(0 0 0 / 70%), 0 0 5px rgb(0 0 0 / 50%);
-}
-
-.text-shadow-sm {
-    text-shadow: 1px 1px 2px rgb(0 0 0 / 50%);
-}
-
-.bg-hero {
-  background-image: url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg');
-  background-scroll: scroll;
-  @apply md:bg-fixed;
 }
