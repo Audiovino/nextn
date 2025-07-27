@@ -117,10 +117,10 @@ function CreateRequestDialog() {
               <PlusCircle className="mr-2 h-4 w-4" /> Publicar aviso
             </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-slate-900/80 backdrop-blur-sm border-slate-700 text-white">
             <DialogHeader>
             <DialogTitle>Publicar un nuevo aviso</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-slate-300">
                 Describí qué oportunidad detectaste para que los asesores la vean.
             </DialogDescription>
             </DialogHeader>
@@ -131,14 +131,14 @@ function CreateRequestDialog() {
                       name="type"
                       render={({ field }) => (
                         <FormItem className="grid grid-cols-4 items-center gap-4">
-                          <FormLabel className="text-right">Tipo</FormLabel>
+                          <FormLabel className="text-right text-slate-300">Tipo</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger className="col-span-3">
+                              <SelectTrigger className="col-span-3 bg-slate-800/50 border-slate-600">
                                   <SelectValue placeholder="Seleccionar tipo"/>
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent>
+                            <SelectContent className="bg-slate-900 border-slate-700 text-white">
                                 <SelectItem value="venta">Oportunidad de Venta</SelectItem>
                                 <SelectItem value="compra">Oportunidad de Compra</SelectItem>
                             </SelectContent>
@@ -152,9 +152,9 @@ function CreateRequestDialog() {
                       name="zone"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right">Zona</FormLabel>
+                            <FormLabel className="text-right text-slate-300">Zona</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3" />
+                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3 bg-slate-800/50 border-slate-600" />
                             </FormControl>
                              <FormMessage className="col-span-4 text-right" />
                         </FormItem>
@@ -165,16 +165,16 @@ function CreateRequestDialog() {
                       name="details"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right">Detalles</FormLabel>
+                            <FormLabel className="text-right text-slate-300">Detalles</FormLabel>
                              <FormControl>
-                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
+                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3 bg-slate-800/50 border-slate-600" />
                              </FormControl>
                               <FormMessage className="col-span-4 text-right" />
                         </FormItem>
                       )}
                     />
                     <DialogFooter>
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button type="submit" disabled={isSubmitting} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                             {isSubmitting ? "Guardando..." : "Guardar Aviso"}
                         </Button>
                     </DialogFooter>
@@ -230,14 +230,14 @@ function CreateNoticeDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-          <Button variant="outline" className="w-full">
+          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20">
               <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla
           </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md bg-slate-900/80 backdrop-blur-sm border-slate-700 text-white">
           <DialogHeader>
               <DialogTitle>Anotar Novedad para {buildingAddress}</DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-slate-300">
                   Creá un aviso interno para los asesores. Tu identidad y la de los vecinos es siempre anónima.
               </DialogDescription>
           </DialogHeader>
@@ -256,7 +256,7 @@ function CreateNoticeDialog({
                         className="grid grid-cols-2 gap-2"
                       >
                         <FormItem>
-                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
+                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border border-slate-600 hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
                             <FormControl>
                               <RadioGroupItem value="sell" />
                             </FormControl>
@@ -264,7 +264,7 @@ function CreateNoticeDialog({
                           </Label>
                         </FormItem>
                          <FormItem>
-                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
+                          <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border border-slate-600 hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
                             <FormControl>
                               <RadioGroupItem value="buy" />
                             </FormControl>
@@ -272,7 +272,7 @@ function CreateNoticeDialog({
                           </Label>
                         </FormItem>
                         <FormItem className="col-span-2">
-                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border hover:border-amber-500 cursor-pointer has-[:checked]:bg-amber-500/10 has-[:checked]:border-amber-500 text-sm">
+                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border border-slate-600 hover:border-amber-500 cursor-pointer has-[:checked]:bg-amber-500/10 has-[:checked]:border-amber-500 text-sm">
                             <FormControl>
                               <RadioGroupItem value="none" />
                             </FormControl>
@@ -292,14 +292,14 @@ function CreateNoticeDialog({
                   <FormItem>
                     <FormLabel>Detalles Adicionales (Opcional)</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Ej: Me comentó que es en un piso alto, posible 3 ambientes, tiene balcón..." {...field} />
+                      <Textarea placeholder="Ej: Me comentó que es en un piso alto, posible 3 ambientes, tiene balcón..." {...field} className="bg-slate-800/50 border-slate-600" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               <DialogFooter>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
                     {isSubmitting ? "Creando..." : "Crear Aviso"}
                   </Button>
               </DialogFooter>
@@ -330,18 +330,18 @@ export default function ManagerDashboard() {
   };
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full text-white">
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold">Panel de Encargado</h1>
-          <p className="text-muted-foreground">Gestioná tus edificios y comunicá oportunidades.</p>
+          <p className="text-slate-300">Gestioná tus edificios y comunicá oportunidades.</p>
         </div>
         <div className="flex gap-2">
           {/* El botón de publicar aviso está ahora en el footer de cada card */}
         </div>
       </div>
 
-      <Alert className="mb-6 border-primary/50 bg-primary/10">
+      <Alert className="mb-6 bg-slate-900/60 backdrop-blur-sm border border-primary/50 text-white">
         <Smartphone className="h-5 w-5 text-primary" />
         <AlertTitle className="font-semibold text-primary">¡Llevá EncaProp en tu Celular!</AlertTitle>
         <AlertDescription className="text-primary/90">
@@ -351,28 +351,28 @@ export default function ManagerDashboard() {
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {buildings.map(building => (
-          <Card key={building.id} className="flex flex-col">
+          <Card key={building.id} className="flex flex-col bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
             <CardHeader>
-              <div className="flex justify-between items-center">
+              <div className="flex justify-between items-start">
                 <div>
                     <CardTitle className="flex items-center gap-2"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
-                    <CardDescription>{building.neighborhood}</CardDescription>
+                    <CardDescription className="text-slate-300">{building.neighborhood}</CardDescription>
                 </div>
                  <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon">
+                    <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
                       <MoreVertical className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Editar Edificio</DropdownMenuItem>
+                  <DropdownMenuContent align="end" className="bg-slate-900 border-slate-700 text-white">
+                    <DropdownMenuItem className="hover:bg-white/10 focus:bg-white/10"><Edit className="mr-2 h-4 w-4" /> Editar Edificio</DropdownMenuItem>
                     <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10"><Trash2 className="mr-2 h-4 w-4" /> Eliminar Edificio</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               </div>
             </CardHeader>
             <CardContent className="flex-grow">
-              <Separator className="mb-4" />
+              <Separator className="mb-4 bg-slate-700" />
               {building.notices.length > 0 ? (
                 <ul className="space-y-3">
                   {building.notices.map((notice, index) => (
@@ -384,14 +384,14 @@ export default function ManagerDashboard() {
                             </span>
                         </div>
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Button variant="ghost" size="icon" className="h-7 w-7"><Edit className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-white hover:bg-white/10"><Edit className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/20 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
                         </div>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <div className="text-center text-sm text-muted-foreground py-4">
+                <div className="text-center text-sm text-slate-400 py-4">
                   <p>Aún no hay avisos para este edificio. ¡Creá el primero!</p>
                 </div>
               )}
@@ -406,15 +406,13 @@ export default function ManagerDashboard() {
           </Card>
         ))}
       </div>
-       <Alert className="mt-6">
+       <Alert className="mt-6 bg-slate-900/60 backdrop-blur-sm border-slate-700/50">
         <AlertTriangle className="h-5 w-5" />
-        <AlertTitle className="font-semibold">¿Cómo usar este panel?</AlertTitle>
-        <AlertDescription>
+        <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
+        <AlertDescription className="text-slate-300">
           ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
         </AlertDescription>
       </Alert>
     </div>
   )
 }
-
-    
