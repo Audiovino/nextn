@@ -66,7 +66,7 @@ export default function DashboardLayout({
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                  <IsActiveProvider path="/dashboard" exact>
+                  <IsActiveProvider path="/dashboard" exact={true}>
                       {(isActive) => (
                           <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild>
                               <Link href="/dashboard">
@@ -90,7 +90,7 @@ export default function DashboardLayout({
                   </IsActiveProvider>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                  <IsActiveProvider path="/dashboard/chat">
+                  <IsActiveProvider path="/dashboard/chat" exact={true}>
                       {(isActive) => (
                           <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
                               <Link href="/dashboard/chat">
