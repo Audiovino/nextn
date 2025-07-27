@@ -406,12 +406,14 @@ export default function ManagerDashboard() {
           </Card>
         ))}
       </div>
-       <Alert className="mt-6 bg-slate-900/60 backdrop-blur-sm border-slate-700/50 text-white">
-        <AlertTriangle className="h-5 w-5 text-amber-400" />
-        <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
-        <AlertDescription className="text-slate-300">
-          ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
-        </AlertDescription>
+       <Alert className="mt-6 bg-slate-900/60 backdrop-blur-sm border-slate-700/50 text-white flex items-start gap-4 p-4">
+        <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-1" />
+        <div className="flex-1">
+            <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
+            <AlertDescription className="text-slate-300">
+              ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
+            </AlertDescription>
+        </div>
       </Alert>
     </div>
   )
