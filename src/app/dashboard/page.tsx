@@ -213,15 +213,15 @@ export default function AsesorDashboard() {
   return (
     <div className="flex flex-col h-full gap-6 text-white">
       <Card className="bg-slate-900/30 backdrop-blur-lg border border-white/10 shadow-2xl text-center">
-        <CardHeader>
-          <CardTitle className="text-2xl font-bold text-metallic">Panel de Asesor</CardTitle>
-          <CardDescription className="text-metallic mt-2 max-w-2xl mx-auto text-lg">
-            Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
-          </CardDescription>
+        <CardHeader className="p-4 md:p-6 space-y-2">
+            <CardTitle className="text-2xl font-bold text-metallic">Panel de Asesor</CardTitle>
+            <CardDescription className="text-metallic mt-2 max-w-2xl mx-auto text-lg">
+                Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
+            </CardDescription>
+            <div className="pt-2">
+                <CreateRequestDialog />
+            </div>
         </CardHeader>
-        <CardContent className="flex justify-center">
-          <CreateRequestDialog />
-        </CardContent>
       </Card>
       
       <PriorityBanner />
@@ -264,4 +264,5 @@ export default function AsesorDashboard() {
     
 
     
+
 
