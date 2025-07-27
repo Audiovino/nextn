@@ -1,3 +1,4 @@
+
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -33,7 +34,6 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    allowedDevOrigins: ["https://6000-firebase-studio-1753201281851.cluster-duylic2g3fbzerqpzxxbw6helm.cloudworkstations.dev"],
   },
 
 }; // <-- Asegúrate de que la llave de cierre del objeto nextConfig esté aquí
