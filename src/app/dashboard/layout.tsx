@@ -1,4 +1,3 @@
-
 "use client"
 
 import Link from "next/link"
@@ -155,7 +154,7 @@ function DashboardLayoutContent({
         </SidebarFooter>
       </Sidebar>
       <SidebarInset className="bg-background flex flex-col">
-        <header className="flex h-12 items-center justify-between border-b border-white/10 bg-black/20 backdrop-blur-sm px-4">
+        <header className="flex h-12 items-center justify-between border-b border-white/10 bg-black/20 backdrop-blur-sm px-4 shrink-0">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
             <HeaderTitle />
@@ -167,7 +166,7 @@ function DashboardLayoutContent({
             </Link>
           </Button>
         </header>
-        <main className="flex-1 p-6 bg-transparent">
+        <main className="flex-1 p-6 bg-transparent overflow-y-auto">
             {children}
         </main>
       </SidebarInset>
