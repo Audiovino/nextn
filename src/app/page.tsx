@@ -77,10 +77,10 @@ export default function HomePage() {
                     </p>
                 </div>
               <div className="flex gap-4">
-                <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+                <Button asChild size="lg" className="bg-metallic-gradient text-metallic-strong font-bold hover:opacity-90 transition-all duration-300 hover:scale-105">
                   <Link href="/register">Soy Asesor</Link>
                 </Button>
-                <Button asChild size="lg" variant="outline" className="border-white text-white bg-white/10 hover:bg-white/20 transition-all duration-300 hover:scale-105">
+                <Button asChild size="lg" className="bg-metallic-gradient text-metallic-strong font-bold hover:opacity-90 transition-all duration-300 hover:scale-105">
                   <Link href="/register">Soy Encargado</Link>
                 </Button>
               </div>

@@ -112,4 +112,12 @@
   .bg-hero {
     background-image: url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg');
   }
+  .bg-metallic-gradient {
+    background-image: linear-gradient(to bottom right, #f0f0f0, #b0b0b0);
+    border-color: #a0a0a0;
+  }
+  .text-metallic-strong {
+      color: #333;
+      text-shadow: 1px 1px 1px rgba(255,255,255,0.7);
+  }
 }
