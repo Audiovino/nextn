@@ -89,7 +89,7 @@ export default function HomePage() {
 
           <section id="como-funciona" className="py-10 scroll-mt-20">
             <div className="container mx-auto px-4">
-              <div className="text-center mb-8 bg-slate-900/60 backdrop-blur-sm p-4 rounded-xl">
+              <div className="text-center mb-8 backdrop-blur-sm p-4 rounded-xl">
                 <h2 className="text-3xl font-bold text-shadow">¿Cómo funciona?</h2>
                 <p className="text-slate-300 mt-2 text-shadow">Un ecosistema diseñado para la confianza y la oportunidad.</p>
               </div>
