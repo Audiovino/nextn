@@ -10,7 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 
 export default function SettingsPage() {
   return (
-    <div className="max-w-2xl mx-auto space-y-6 text-white">
+    <div className="max-w-4xl mx-auto space-y-6 text-white">
       <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
         <CardHeader>
           <CardTitle>Perfil</CardTitle>
