@@ -51,13 +51,18 @@ function DashboardLayoutContent({
 }: {
   children: React.ReactNode
 }) {
-  const { setOpenMobile } = useSidebar()
+  const { setOpen, setOpenMobile } = useSidebar()
+
+  const closeSidebar = () => {
+    setOpen(false)
+    setOpenMobile(false)
+  }
 
   return (
     <div className="bg-hero bg-cover bg-center bg-no-repeat md:bg-fixed text-white">
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
-          <Link href="/" className="flex items-center justify-center p-2 group" onClick={() => setOpenMobile(false)}>
+          <Link href="/" className="flex items-center justify-center p-2 group" onClick={closeSidebar}>
             <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={180} height={40} className="object-contain w-36 md:w-44 group-data-[collapsible=icon]:hidden" />
             <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
                 <Home className="h-5 w-5 text-primary-foreground" />
@@ -70,7 +75,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard" exact={true}>
                     {(isActive) => (
                         <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild>
-                            <Link href="/dashboard" onClick={() => setOpenMobile(false)}>
+                            <Link href="/dashboard" onClick={closeSidebar}>
                             <Home />
                             <span>Panel Asesor</span>
                             </Link>
@@ -82,7 +87,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard/manager">
                     {(isActive) => (
                         <SidebarMenuButton tooltip="Encargado" isActive={isActive} asChild>
-                            <Link href="/dashboard/manager" onClick={() => setOpenMobile(false)}>
+                            <Link href="/dashboard/manager" onClick={closeSidebar}>
                             <Users />
                             <span>Panel Encargado</span>
                             </Link>
@@ -94,7 +99,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard/chat">
                     {(isActive) => (
                         <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
-                            <Link href="/dashboard/chat" onClick={() => setOpenMobile(false)}>
+                            <Link href="/dashboard/chat" onClick={closeSidebar}>
                             <MessageSquare />
                             <span>Mis Chats</span>
                             </Link>
@@ -106,7 +111,7 @@ function DashboardLayoutContent({
               <IsActiveProvider path="/dashboard/settings">
                 {(isActive) => (
                     <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild>
-                        <Link href="/dashboard/settings" onClick={() => setOpenMobile(false)}>
+                        <Link href="/dashboard/settings" onClick={closeSidebar}>
                         <Settings />
                         <span>Ajustes</span>
                         </Link>
@@ -120,7 +125,7 @@ function DashboardLayoutContent({
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
-                <Link href="/login" onClick={() => setOpenMobile(false)}>
+                <Link href="/login" onClick={closeSidebar}>
                   <LogOut />
                   <span>Cerrar Sesión</span>
                 </Link>
@@ -130,7 +135,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard/settings">
                     {(isActive) => (
                       <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild>
-                        <Link href="/dashboard/settings" onClick={() => setOpenMobile(false)}>
+                        <Link href="/dashboard/settings" onClick={closeSidebar}>
                           <Avatar className="size-8">
                             <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person portrait" />
                             <AvatarFallback>U</AvatarFallback>
