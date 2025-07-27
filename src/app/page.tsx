@@ -19,8 +19,8 @@ function FeatureCard({ icon, title, description }: { icon: React.ReactNode, titl
           <p className="text-slate-300 text-base text-shadow">{description}</p>
         </div>
         <div className="absolute top-0 left-0 w-full h-full backface-hidden [transform:rotateY(180deg)] p-6 flex flex-col items-center justify-center text-center bg-slate-900/30 rounded-xl">
-          <h3 className="text-xl font-bold text-accent-foreground mb-2">{title}</h3>
-          <p className="text-accent-foreground/90 text-base">{description}</p>
+           <h3 className="text-xl font-bold text-metallic mb-2">{title}</h3>
+           <p className="text-metallic text-base">{description}</p>
         </div>
       </Card>
     </div>
@@ -70,7 +70,7 @@ export default function HomePage() {
         <main className="flex-grow">
           <section id="inicio" className="h-[calc(100vh-80px)] flex items-center justify-center text-center px-4">
              <div className="relative z-10 flex flex-col items-center max-w-full">
-                <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={300} height={80} className="object-contain mb-8" />
+                <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={300} height={80} className="object-contain mb-8 mix-blend-screen" />
                 <div className="flex items-center justify-center mb-8">
                     <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto text-shadow">
                         La plataforma que une a encargados de edificios con asesores inmobiliarios de forma simple, privada y eficiente.
