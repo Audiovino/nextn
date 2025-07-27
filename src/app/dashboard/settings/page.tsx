@@ -19,16 +19,16 @@ export default function SettingsPage() {
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="name" className="text-slate-300">Nombre</Label>
+              <Label htmlFor="name" className="text-slate-100">Nombre</Label>
               <Input id="name" defaultValue="Lucía" className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="agency" className="text-slate-300">Inmobiliaria / Red</Label>
+              <Label htmlFor="agency" className="text-slate-100">Inmobiliaria / Red</Label>
               <Input id="agency" defaultValue="MegaCasas S.A." className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-slate-300">Email</Label>
+            <Label htmlFor="email" className="text-slate-100">Email</Label>
             <Input id="email" type="email" defaultValue="asesor@demo.com" disabled className="bg-slate-800/80 border-slate-600 text-slate-400" />
           </div>
           <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">Guardar Cambios</Button>
@@ -42,11 +42,11 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="current-password" className="text-slate-300">Contraseña Actual</Label>
+            <Label htmlFor="current-password" className="text-slate-100">Contraseña Actual</Label>
             <Input id="current-password" type="password" className="bg-slate-800/50 border-slate-600 text-white" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="new-password" className="text-slate-300">Nueva Contraseña</Label>
+            <Label htmlFor="new-password" className="text-slate-100">Nueva Contraseña</Label>
             <Input id="new-password" type="password" className="bg-slate-800/50 border-slate-600 text-white" />
           </div>
           <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">Actualizar Contraseña</Button>
