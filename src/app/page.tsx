@@ -122,7 +122,7 @@ export default function HomePage() {
                   </Button>
                 </div>
                 <div className="flex items-center justify-center">
-                  <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg?alt=media&token=381a1a54-6008-413c-829d-645c859d5718" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={1024} height={1024} className="rounded-xl shadow-2xl" />
+                  <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg?alt=media&token=381a1a54-6008-413c-829d-645c859d5718" data-ai-hint="building superintendent" alt="Encargado de edificio sonriendo" width={512} height={512} className="rounded-xl shadow-2xl object-cover" />
                 </div>
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function HomePage() {
                    alt="Asesora inmobiliaria profesional"
                    width={525}
                    height={350}
-                   className="rounded-xl shadow-2xl"
+                   className="rounded-xl shadow-2xl object-cover"
                    />                  
                 </div>
                 <div>
