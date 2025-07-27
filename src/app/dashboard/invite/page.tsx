@@ -87,7 +87,7 @@ export default function InvitePage() {
           <div className="flex-1 text-center md:text-left">
             <h3 className="font-semibold text-lg">Tu QR Personal</h3>
             <p className="text-slate-300 mt-1">
-              Imprimilo y pegalo en la portería o mostralo desde tu celular para un registro rápido.
+              Mostralo desde tu celular para un registro rápido.
             </p>
              <Button variant="outline" className="mt-4 text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleDownloadQR}>
               <QrCode className="mr-2 h-4 w-4" /> Descargar QR
