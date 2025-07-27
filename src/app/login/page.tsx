@@ -53,7 +53,7 @@ export default function LoginPage() {
               <span className="sr-only">Volver al inicio</span>
           </Link>
       </div>
-      <Card className="mx-auto max-w-sm w-full z-10 bg-gray-400/10 backdrop-blur-sm border-gray-500/50 text-white">
+      <Card className="mx-auto max-w-sm w-full z-10 bg-slate-900/50 backdrop-blur-sm border-slate-700 text-white">
         <CardHeader>
           <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">
