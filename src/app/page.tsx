@@ -10,7 +10,7 @@ import { MobileMenu } from '@/components/MobileMenu';
 function FeatureCard({ icon, title, description }: { icon: React.ReactNode, title: string, description: string }) {
   return (
     <div className="group perspective-1000">
-      <Card className="transform-style-3d bg-slate-900/60 border-slate-700/50 shadow-lg rounded-xl h-full transition-transform duration-700 group-hover:[transform:rotateY(180deg)]">
+      <Card className="transform-style-3d bg-slate-900/30 border-slate-700/50 shadow-lg rounded-xl h-full transition-transform duration-700 group-hover:[transform:rotateY(180deg)]">
         <div className="backface-hidden w-full h-full p-6 flex flex-col items-center justify-center text-center">
           <div className="p-3 mb-4 bg-accent/10 rounded-full text-accent">
             {icon}
