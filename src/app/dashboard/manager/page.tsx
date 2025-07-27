@@ -334,7 +334,7 @@ export default function ManagerDashboard() {
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
           <h1 className="text-2xl font-bold">Panel de Encargado</h1>
-          <p className="text-slate-300">Gestioná tus edificios y comunicá oportunidades.</p>
+          <p className="text-slate-200">Gestioná tus edificios y comunicá oportunidades.</p>
         </div>
         <div className="flex gap-2">
           {/* El botón de publicar aviso está ahora en el footer de cada card */}
