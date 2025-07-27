@@ -2,7 +2,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search, PlusCircle, Star, Copy } from "lucide-react";
@@ -210,14 +210,18 @@ export default function AsesorDashboard() {
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
-      <div className="p-6 rounded-2xl bg-slate-900/30 backdrop-blur-lg border border-white/10 shadow-2xl text-center">
-        <h1 className="text-3xl md:text-4xl font-bold text-metallic mb-4">Panel de Asesor</h1>
-        <p className="text-slate-200 mt-4 max-w-2xl mx-auto text-shadow text-base">
-          Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
-        </p>
-        <CreateRequestDialog />
-      </div>
-
+      <Card className="bg-slate-900/30 backdrop-blur-lg border border-white/10 shadow-2xl text-center">
+        <CardHeader>
+          <CardTitle className="text-3xl font-bold text-metallic">Panel de Asesor</CardTitle>
+          <CardDescription className="text-slate-200 mt-2 max-w-2xl mx-auto text-shadow">
+            Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex justify-center">
+          <CreateRequestDialog />
+        </CardContent>
+      </Card>
+      
       <PriorityBanner />
       
       <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
@@ -254,3 +258,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    
