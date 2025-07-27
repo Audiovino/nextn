@@ -14,7 +14,7 @@ export default function SettingsPage() {
       <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
         <CardHeader>
           <CardTitle>Perfil</CardTitle>
-          <CardDescription className="text-slate-300">Actualizá la información de tu cuenta.</CardDescription>
+          <CardDescription className="text-slate-200">Actualizá la información de tu cuenta.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -38,7 +38,7 @@ export default function SettingsPage() {
       <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
         <CardHeader>
           <CardTitle>Contraseña</CardTitle>
-          <CardDescription className="text-slate-300">Cambiá tu contraseña. Se recomienda usar un password manager.</CardDescription>
+          <CardDescription className="text-slate-200">Cambiá tu contraseña. Se recomienda usar un password manager.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
