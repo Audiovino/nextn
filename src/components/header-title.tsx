@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 
 function getTitleFromPathname(pathname: string) {
     const pathSegments = pathname.split('/').filter(Boolean);
-    let currentTitle = 'Panel Asesor';
+    let currentTitle = 'Panel Asesor'; // Default title
 
     if (pathSegments.length > 1) {
         const lastSegment = pathSegments[pathSegments.length - 1];
@@ -13,8 +13,18 @@ function getTitleFromPathname(pathname: string) {
              currentTitle = 'Chat';
         } else if (lastSegment === 'settings') {
              currentTitle = 'Ajustes';
+        } else if (lastSegment === 'dashboard') {
+             currentTitle = 'Panel Asesor';
         } else {
+            // Capitalize the first letter and replace hyphens
             currentTitle = lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1).replace('-', ' ');
+            // Specific mapping for 'manager'
+            if (lastSegment === 'manager') {
+                currentTitle = 'Panel Encargado';
+            }
+             if (lastSegment === 'chat') {
+                currentTitle = 'Mis Chats';
+            }
         }
     }
     

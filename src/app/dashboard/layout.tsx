@@ -55,7 +55,7 @@ export default function DashboardLayout({
         <Sidebar side="left" collapsible="icon">
           <SidebarHeader>
             <Link href="/" className="flex items-center justify-center p-2 group">
-              <div className="text-sidebar-foreground font-bold text-xl text-shadow group-data-[collapsible=icon]:hidden">encaprop</div>
+              <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={180} height={40} className="object-contain w-36 md:w-44 group-data-[collapsible=icon]:hidden" />
               <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
                   <Home className="h-5 w-5 text-primary-foreground" />
               </div>
