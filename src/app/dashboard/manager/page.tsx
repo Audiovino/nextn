@@ -341,12 +341,14 @@ export default function ManagerDashboard() {
         </div>
       </div>
 
-      <Alert className="mb-6 bg-slate-900/60 backdrop-blur-sm border border-primary/50 text-white">
-        <Smartphone className="h-5 w-5 text-primary" />
-        <AlertTitle className="font-semibold text-primary">¡Llevá EncaProp en tu Celular!</AlertTitle>
-        <AlertDescription className="text-slate-200">
-          Instalá la aplicación en tu teléfono para un acceso más rápido. Es muy fácil: desde el navegador de tu celular, andá al menú (los tres puntitos) y buscá la opción <b>"Instalar aplicación"</b> o <b>"Agregar a la pantalla de inicio"</b>.
-        </AlertDescription>
+      <Alert className="mb-6 bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white flex items-center gap-4">
+        <Smartphone className="h-8 w-8 text-primary shrink-0" />
+        <div>
+            <AlertTitle className="font-semibold text-white">¡Llevá EncaProp en tu Celular!</AlertTitle>
+            <AlertDescription className="text-slate-200">
+              Instalá la aplicación en tu teléfono para un acceso más rápido. Es muy fácil.
+            </AlertDescription>
+        </div>
       </Alert>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
