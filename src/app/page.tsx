@@ -90,13 +90,13 @@ export default function HomePage() {
           <section id="encargados" className="py-10 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-4">
               <div className="grid md:grid-cols-2 gap-8 items-center bg-slate-900/60 backdrop-blur-sm p-6 rounded-xl">
-                <div>
+                <div className="flex flex-col items-center text-center">
                   <h2 className="text-3xl font-bold mb-4 text-shadow">Para Encargados</h2>
                   <p className="text-slate-300 mb-6 text-shadow">Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.</p>
-                  <ul className="space-y-3 text-slate-300 text-shadow">
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
-                    <li className="flex items-start gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
+                  <ul className="space-y-3 text-slate-300 text-shadow items-center text-center">
+                    <li className="flex items-start justify-center gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.</span></li>
+                    <li className="flex items-start justify-center gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.</span></li>
+                    <li className="flex items-start justify-center gap-3"><Check className="h-6 w-6 text-primary mt-1 shrink-0" /><span><strong className="text-white">Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.</span></li>
                   </ul>
                    <Button asChild className="mt-6 bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
                      <Link href="/register">
