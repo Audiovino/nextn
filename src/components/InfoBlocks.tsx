@@ -7,8 +7,8 @@ import Link from 'next/link';
 
 export function InfoBlocks() {
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+    <div className="container mx-auto px-4 py-10">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
         {/* BLOQUE PARA ASESORES */}
         <section id="asesores-claridad" className="bg-slate-900/60 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white">
