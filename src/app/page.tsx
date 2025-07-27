@@ -1,4 +1,6 @@
 
+"use client";
+
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -192,7 +194,6 @@ const HomePage: React.FC = () => {
               </Link>
             </div>
           </div>
-        </div>
       </footer>
     </div>
   );
