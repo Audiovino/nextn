@@ -258,7 +258,7 @@ function CreateNoticeDialog({
                         <FormItem>
                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border border-slate-600 hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
                             <FormControl>
-                              <RadioGroupItem value="sell" />
+                              <RadioGroupItem value="sell" className="text-primary" />
                             </FormControl>
                             Sé que alguien quiere VENDER
                           </Label>
@@ -266,7 +266,7 @@ function CreateNoticeDialog({
                          <FormItem>
                           <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border border-slate-600 hover:border-primary cursor-pointer has-[:checked]:bg-primary/10 has-[:checked]:border-primary text-sm">
                             <FormControl>
-                              <RadioGroupItem value="buy" />
+                              <RadioGroupItem value="buy" className="text-primary" />
                             </FormControl>
                             Sé que alguien quiere COMPRAR
                           </Label>
@@ -274,7 +274,7 @@ function CreateNoticeDialog({
                         <FormItem className="col-span-2">
                            <Label className="flex items-center justify-center text-center gap-2 p-3 rounded-md border border-slate-600 hover:border-amber-500 cursor-pointer has-[:checked]:bg-amber-500/10 has-[:checked]:border-amber-500 text-sm">
                             <FormControl>
-                              <RadioGroupItem value="none" />
+                              <RadioGroupItem value="none" className="text-amber-500" />
                             </FormControl>
                             Sin Novedades
                           </Label>
