@@ -28,9 +28,7 @@ export default function RootLayout({
       <body 
         className="font-body antialiased"
       >
-        <div className="relative z-10 min-h-screen">
-          {children}
-        </div>
+        {children}
         <Toaster />
         <Link href="/" passHref>
           <Button
