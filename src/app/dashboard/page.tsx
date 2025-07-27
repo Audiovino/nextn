@@ -176,10 +176,9 @@ function PriorityBanner() {
             <Star className="h-5 w-5 text-yellow-400" />
             <AlertTitle className="font-semibold text-white">Ganá prioridad</AlertTitle>
             <AlertDescription className="text-slate-300">
-                Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.
-                <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
-                    <Input value={referralLink} readOnly className="bg-slate-800/50 border-slate-600 truncate text-sm" />
-                    <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-white bg-white/10 hover:bg-white/20 border-white/20">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <span className="flex-grow">Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.</span>
+                    <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-white bg-white/10 hover:bg-white/20 border-white/20 shrink-0">
                         <Copy className="mr-2 h-4 w-4" />
                         Copiar link
                     </Button>
