@@ -46,8 +46,9 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="text-white bg-hero bg-cover bg-center bg-no-repeat bg-scroll md:bg-fixed">
-      <div className="flex flex-col min-h-screen">
+    <div className="relative min-h-screen w-full bg-slate-900 text-white">
+      <div className="absolute inset-0 z-0 bg-hero bg-cover bg-center bg-no-repeat bg-scroll"></div>
+      <div className="relative z-10 flex flex-col min-h-screen">
         <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm">
           <div className="container mx-auto flex justify-between items-center">
             <Link href="/" className="flex items-center gap-2 group">
