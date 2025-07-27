@@ -333,8 +333,8 @@ export default function ManagerDashboard() {
     <div className="flex flex-col h-full text-foreground">
       <div className="flex flex-col sm:flex-row items-center justify-between mb-6 gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Panel de Encargado</h1>
-          <p className="text-foreground/80">Gestioná tus edificios y comunicá oportunidades.</p>
+          <h1 className="text-2xl font-bold text-white">Panel de Encargado</h1>
+          <p className="text-slate-200">Gestioná tus edificios y comunicá oportunidades.</p>
         </div>
         <div className="flex gap-2">
           {/* El botón de publicar aviso está ahora en el footer de cada card */}
@@ -349,7 +349,7 @@ export default function ManagerDashboard() {
         </AlertDescription>
       </Alert>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {buildings.map(building => (
           <Card key={building.id} className="flex flex-col bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white">
             <CardHeader>
@@ -416,3 +416,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
