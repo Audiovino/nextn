@@ -50,118 +50,120 @@ export default function DashboardLayout({
 }) {
 
   return (
-    <SidebarProvider>
-      <Sidebar side="left" collapsible="icon">
-        <SidebarHeader>
-          <Link href="/" className="flex items-center justify-center p-2 group">
-             <div className="text-sidebar-foreground font-bold text-xl text-shadow group-data-[collapsible=icon]:hidden">encaprop</div>
-             <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
-                 <Home className="h-5 w-5 text-primary-foreground" />
-             </div>
-          </Link>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard">
-                    {(isActive) => (
-                        <SidebarMenuButton tooltip="Dashboard" isActive={isActive} asChild>
-                            <Link href="/dashboard">
-                            <Home />
-                            <span>Dashboard</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    )}
-              </IsActiveProvider>
-            </SidebarMenuItem>
-             <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard/manager">
-                    {(isActive) => (
-                        <SidebarMenuButton tooltip="Encargado" isActive={isActive} asChild>
-                            <Link href="/dashboard/manager">
-                            <Users />
-                            <span>Panel Encargado</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    )}
-                </IsActiveProvider>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard/chat">
-                    {(isActive) => (
-                        <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
-                            <Link href="/dashboard/chat">
-                            <MessageSquare />
-                            <span>Mis Chats</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    )}
-                </IsActiveProvider>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <IsActiveProvider path="/dashboard/settings">
-                {(isActive) => (
-                    <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild>
-                        <Link href="/dashboard/settings">
-                        <Settings />
-                        <span>Ajustes</span>
-                        </Link>
-                    </SidebarMenuButton>
-                )}
-              </IsActiveProvider>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
-                <Link href="/login">
-                  <LogOut />
-                  <span>Cerrar Sesión</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard/settings">
-                    {(isActive) => (
-                       <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild>
-                         <Link href="/dashboard/settings">
-                          <Avatar className="size-8">
-                            <AvatarImage src="https://placehold.co/40x40" alt="User avatar" />
-                            <AvatarFallback>U</AvatarFallback>
-                          </Avatar>
-                          <div className="flex w-full flex-col items-start text-left">
-                            <span className="font-medium">Usuario</span>
-                            <span className="text-xs text-sidebar-foreground/70">
-                              asesor@demo.com
-                            </span>
-                          </div>
-                         </Link>
-                      </SidebarMenuButton>
-                    )}
-                </IsActiveProvider>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-12 items-center justify-between border-b bg-transparent backdrop-blur-sm px-4">
-          <div className="flex items-center gap-2">
-            <SidebarTrigger />
-            <HeaderTitle />
-          </div>
-          <Button asChild>
-            <Link href="/dashboard/invite">
-              <Gift className="mr-2 h-4 w-4" />
-              Invitar
+    <div className="bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
+      <SidebarProvider>
+        <Sidebar side="left" collapsible="icon">
+          <SidebarHeader>
+            <Link href="/" className="flex items-center justify-center p-2 group">
+              <div className="text-sidebar-foreground font-bold text-xl text-shadow group-data-[collapsible=icon]:hidden">encaprop</div>
+              <div className="h-8 w-8 items-center justify-center rounded-lg bg-primary group-hover:bg-primary/90 transition-colors hidden group-data-[collapsible=icon]:flex">
+                  <Home className="h-5 w-5 text-primary-foreground" />
+              </div>
             </Link>
-          </Button>
-        </header>
-        <main className="flex-1 p-6 bg-transparent">
-            {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                  <IsActiveProvider path="/dashboard">
+                      {(isActive) => (
+                          <SidebarMenuButton tooltip="Dashboard" isActive={isActive} asChild>
+                              <Link href="/dashboard">
+                              <Home />
+                              <span>Dashboard</span>
+                              </Link>
+                          </SidebarMenuButton>
+                      )}
+                </IsActiveProvider>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                  <IsActiveProvider path="/dashboard/manager">
+                      {(isActive) => (
+                          <SidebarMenuButton tooltip="Encargado" isActive={isActive} asChild>
+                              <Link href="/dashboard/manager">
+                              <Users />
+                              <span>Panel Encargado</span>
+                              </Link>
+                          </SidebarMenuButton>
+                      )}
+                  </IsActiveProvider>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                  <IsActiveProvider path="/dashboard/chat">
+                      {(isActive) => (
+                          <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
+                              <Link href="/dashboard/chat">
+                              <MessageSquare />
+                              <span>Mis Chats</span>
+                              </Link>
+                          </SidebarMenuButton>
+                      )}
+                  </IsActiveProvider>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <IsActiveProvider path="/dashboard/settings">
+                  {(isActive) => (
+                      <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild>
+                          <Link href="/dashboard/settings">
+                          <Settings />
+                          <span>Ajustes</span>
+                          </Link>
+                      </SidebarMenuButton>
+                  )}
+                </IsActiveProvider>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
+                  <Link href="/login">
+                    <LogOut />
+                    <span>Cerrar Sesión</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                  <IsActiveProvider path="/dashboard/settings">
+                      {(isActive) => (
+                        <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild>
+                          <Link href="/dashboard/settings">
+                            <Avatar className="size-8">
+                              <AvatarImage src="https://placehold.co/40x40" alt="User avatar" />
+                              <AvatarFallback>U</AvatarFallback>
+                            </Avatar>
+                            <div className="flex w-full flex-col items-start text-left">
+                              <span className="font-medium">Usuario</span>
+                              <span className="text-xs text-sidebar-foreground/70">
+                                asesor@demo.com
+                              </span>
+                            </div>
+                          </Link>
+                        </SidebarMenuButton>
+                      )}
+                  </IsActiveProvider>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset>
+          <header className="flex h-12 items-center justify-between border-b border-white/10 bg-black/20 backdrop-blur-sm px-4">
+            <div className="flex items-center gap-2">
+              <SidebarTrigger />
+              <HeaderTitle />
+            </div>
+            <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+              <Link href="/dashboard/invite">
+                <Gift className="mr-2 h-4 w-4" />
+                Invitar
+              </Link>
+            </Button>
+          </header>
+          <main className="flex-1 p-6 bg-transparent">
+              {children}
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    </div>
   )
 }

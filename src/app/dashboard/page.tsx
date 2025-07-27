@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -77,14 +78,14 @@ function CreateRequestDialog() {
   return (
      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-            <Button>
+            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
               <PlusCircle className="mr-2 h-4 w-4" /> Crear Pedido
             </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[425px]">
+        <DialogContent className="sm:max-w-[425px] bg-slate-900/80 backdrop-blur-sm border-slate-700 text-white">
             <DialogHeader>
             <DialogTitle>Crear nuevo pedido</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-slate-300">
                 Describí qué estás buscando para que los encargados te puedan encontrar.
             </DialogDescription>
             </DialogHeader>
@@ -95,14 +96,14 @@ function CreateRequestDialog() {
                       name="type"
                       render={({ field }) => (
                         <FormItem className="grid grid-cols-4 items-center gap-4">
-                          <FormLabel className="text-right">Tipo</FormLabel>
+                          <FormLabel className="text-right text-slate-300">Tipo</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger className="col-span-3">
+                              <SelectTrigger className="col-span-3 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400">
                                   <SelectValue placeholder="Seleccionar tipo"/>
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent>
+                            <SelectContent className="bg-slate-900 border-slate-700 text-white">
                                 <SelectItem value="venta">Busco para venta</SelectItem>
                                 <SelectItem value="compra">Busco para compra</SelectItem>
                             </SelectContent>
@@ -116,9 +117,9 @@ function CreateRequestDialog() {
                       name="zone"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right">Zona</FormLabel>
+                            <FormLabel className="text-right text-slate-300">Zona</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3" />
+                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
                             </FormControl>
                              <FormMessage className="col-span-4 text-right" />
                         </FormItem>
@@ -129,16 +130,16 @@ function CreateRequestDialog() {
                       name="details"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right">Detalles</FormLabel>
+                            <FormLabel className="text-right text-slate-300">Detalles</FormLabel>
                              <FormControl>
-                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
+                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
                              </FormControl>
                               <FormMessage className="col-span-4 text-right" />
                         </FormItem>
                       )}
                     />
                     <DialogFooter>
-                        <Button type="submit" disabled={isSubmitting}>
+                        <Button type="submit" disabled={isSubmitting} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                             {isSubmitting ? "Guardando..." : "Guardar Pedido"}
                         </Button>
                     </DialogFooter>
@@ -170,14 +171,14 @@ function PriorityBanner() {
     };
 
     return (
-        <Alert className="mb-6 bg-yellow-100 border-yellow-400 text-yellow-800">
-            <Star className="h-5 w-5 text-yellow-600" />
-            <AlertTitle className="font-semibold text-yellow-900">Ganá prioridad</AlertTitle>
-            <AlertDescription className="text-yellow-800/90">
+        <Alert className="mb-6 bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white">
+            <Star className="h-5 w-5 text-yellow-400" />
+            <AlertTitle className="font-semibold text-white">Ganá prioridad</AlertTitle>
+            <AlertDescription className="text-slate-300">
                 Si el encargado de tu propio edificio se suma ahora, vos pasás a ser el único asesor recomendado para ese edificio durante toda la beta.
                 <div className="mt-3 flex flex-col sm:flex-row sm:items-center gap-2">
-                    <Input value={referralLink} readOnly className="bg-yellow-50 border-yellow-300 truncate text-sm" />
-                    <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-yellow-800 border-yellow-500 hover:bg-yellow-200 hover:text-yellow-900">
+                    <Input value={referralLink} readOnly className="bg-slate-800/50 border-slate-600 truncate text-sm" />
+                    <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-white bg-white/10 hover:bg-white/20 border-white/20">
                         <Copy className="mr-2 h-4 w-4" />
                         Copiar link
                     </Button>
@@ -210,34 +211,34 @@ export default function AsesorDashboard() {
 
 
   return (
-    <div className="flex flex-col h-full gap-6">
+    <div className="flex flex-col h-full gap-6 text-white">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-            <h1 className="text-3xl font-bold tracking-tight">Oportunidades</h1>
-            <p className="text-muted-foreground mt-1">Encontrá tu próxima oportunidad.</p>
+            <h1 className="text-3xl font-bold tracking-tight text-shadow">Oportunidades</h1>
+            <p className="text-slate-300 mt-1 text-shadow">Encontrá tu próxima oportunidad.</p>
         </div>
         <CreateRequestDialog />
       </div>
 
       <PriorityBanner />
       
-      <Card>
+      <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
               <Input 
                 placeholder="Buscar por dirección o barrio..." 
-                className="pl-10" 
+                className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
             <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-full md:w-[180px]">
+              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-600 text-white">
                 <SelectValue placeholder="Filtrar por tipo" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-slate-900 border-slate-700 text-white">
                 <SelectItem value="all">Todos</SelectItem>
                 <SelectItem value="venta">Venta</SelectItem>
                 <SelectItem value="compra">Compra</SelectItem>

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -24,16 +25,16 @@ export function NoticeCard({ notice }: { notice: Notice }) {
 
   return (
     <div className="group perspective-1000">
-      <Card className="transform-style-3d relative w-full h-56 rounded-lg shadow-sm transition-transform duration-500 group-hover:[transform:rotateY(180deg)]">
+      <Card className="transform-style-3d relative w-full h-56 rounded-lg shadow-lg transition-transform duration-700 group-hover:[transform:rotateY(180deg)] text-white">
         {/* Front */}
         <div
-          className={`backface-hidden absolute w-full h-full flex flex-col justify-between p-4 bg-card border rounded-lg ${
+          className={`backface-hidden absolute w-full h-full flex flex-col justify-between p-4 bg-slate-900/60 backdrop-blur-sm border border-white/10 rounded-lg ${
             notice.noNews ? "opacity-60" : ""
           }`}
         >
           <div>
             <div className="flex justify-between items-start">
-              <CardTitle className="text-lg font-bold">
+              <CardTitle className="text-lg font-bold text-shadow">
                 {notice.building}
               </CardTitle>
               <span
@@ -44,27 +45,27 @@ export function NoticeCard({ notice }: { notice: Notice }) {
                 {notice.type}
               </span>
             </div>
-            <CardDescription className="flex items-center gap-2 mt-1">
+            <CardDescription className="flex items-center gap-2 mt-1 text-slate-300">
               <MapPin className="w-4 h-4" />
               {notice.location}
             </CardDescription>
           </div>
-          <p className="text-sm mt-2">{notice.details}</p>
-          <div className="flex items-center text-xs text-muted-foreground mt-2">
+          <p className="text-sm mt-2 text-slate-200">{notice.details}</p>
+          <div className="flex items-center text-xs text-slate-400 mt-2">
             <Home className="w-4 h-4 mr-2" />
             <span>Encargado: {notice.manager}</span>
           </div>
         </div>
         {/* Back */}
-        <div className="backface-hidden absolute w-full h-full [transform:rotateY(180deg)] bg-primary text-primary-foreground rounded-lg flex flex-col items-center justify-center p-4">
-          <h3 className="text-lg font-semibold">{notice.building}</h3>
-          <p className="text-sm text-center my-4">
+        <div className="backface-hidden absolute w-full h-full [transform:rotateY(180deg)] bg-metallic-gradient rounded-lg flex flex-col items-center justify-center p-4">
+          <h3 className="text-lg font-semibold text-metallic-strong">{notice.building}</h3>
+          <p className="text-sm text-center my-4 text-metallic-strong">
             Listo para contactar al encargado y conocer más detalles sobre esta
             oportunidad.
           </p>
           <Button
-            variant="secondary"
-            className="bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+            variant="outline"
+            className="text-white bg-white/10 hover:bg-white/20 border-white/20"
             asChild
           >
             <Link href={`/dashboard/chat/${notice.id}`}>
