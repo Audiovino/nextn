@@ -147,7 +147,7 @@ export default function RegisterPage() {
                         <SelectTrigger id="unit-encargado" className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400">
                             <SelectValue placeholder="Seleccionar planta" />
                         </SelectTrigger>
-                        <SelectContent className="bg-slate-900 border-slate-700 text-white">
+                        <SelectContent className="bg-card border-slate-700 text-white">
                             <SelectItem value="piso-bajo">Piso bajo</SelectItem>
                             <SelectItem value="piso-medio">Piso medio</SelectItem>
                             <SelectItem value="piso-alto">Piso alto</SelectItem>
@@ -201,7 +201,7 @@ export default function RegisterPage() {
                 <span className="w-full border-t border-slate-700" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-slate-900/50 px-2 text-slate-400 backdrop-blur-sm">
+                <span className="bg-card px-2 text-slate-400 backdrop-blur-sm">
                   O REGISTRARSE CON
                 </span>
               </div>

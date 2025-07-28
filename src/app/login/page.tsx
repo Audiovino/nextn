@@ -107,7 +107,7 @@ export default function LoginPage() {
                 <span className="w-full border-t border-slate-700" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-slate-900/50 px-2 text-slate-400 backdrop-blur-sm">
+                <span className="bg-card px-2 text-slate-400 backdrop-blur-sm">
                   O CONTINUAR CON
                 </span>
               </div>
