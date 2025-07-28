@@ -11,7 +11,7 @@ import { ArrowLeft, Paperclip, SendHorizonal, Shield, Info } from "lucide-react"
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import React from "react";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 // Mock data - in a real app, this would be fetched based on the [id]
 const allNotices = [

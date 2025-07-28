@@ -28,7 +28,7 @@ export function NoticeCard({ notice }: { notice: Notice }) {
       <Card className="transform-style-3d relative w-full h-56 rounded-lg shadow-lg transition-transform duration-700 group-hover:[transform:rotateY(180deg)] text-white">
         {/* Front */}
         <div
-          className={`backface-hidden absolute w-full h-full flex flex-col justify-between p-4 bg-slate-900/60 backdrop-blur-sm border border-white/10 rounded-lg ${
+          className={`backface-hidden absolute w-full h-full flex flex-col justify-between p-4 bg-black/20 backdrop-blur-sm border border-white/10 rounded-lg ${
             notice.noNews ? "opacity-60" : ""
           }`}
         >
@@ -57,9 +57,9 @@ export function NoticeCard({ notice }: { notice: Notice }) {
           </div>
         </div>
         {/* Back */}
-        <div className="backface-hidden absolute w-full h-full [transform:rotateY(180deg)] bg-metallic-gradient rounded-lg flex flex-col items-center justify-center p-4">
-          <h3 className="text-lg font-semibold text-metallic-strong">{notice.building}</h3>
-          <p className="text-sm text-center my-4 text-metallic-strong">
+        <div className="backface-hidden absolute w-full h-full [transform:rotateY(180deg)] bg-black/20 backdrop-blur-sm border border-white/10 rounded-lg flex flex-col items-center justify-center p-4">
+          <h3 className="text-lg font-semibold text-white">{notice.building}</h3>
+          <p className="text-sm text-center my-4 text-slate-200">
             Listo para contactar al encargado y conocer más detalles sobre esta
             oportunidad.
           </p>
