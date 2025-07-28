@@ -1,0 +1,97 @@
+
+"use client";
+
+import * as React from "react";
+import { Button } from "@/components/ui/button";
+import Link from 'next/link';
+import Image from 'next/image';
+import { Check } from "lucide-react";
+
+const FeatureItem = ({ children }: { children: React.ReactNode }) => (
+  <li className="flex items-start gap-3">
+    <Check className="h-5 w-5 text-primary mt-1 shrink-0" />
+    <span className="text-slate-300">{children}</span>
+  </li>
+);
+
+export function RolesSection() {
+  return (
+    <section id="asesores" className="py-16 md:py-24 bg-slate-900/50 scroll-mt-20">
+      <div className="container mx-auto px-4 space-y-16">
+
+        {/* BLOQUE PARA ENCARGADOS */}
+        <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+          <div className="order-2 md:order-1">
+            <div className="p-8 rounded-2xl bg-slate-900/30 backdrop-blur-sm border border-white/10">
+              <h2 className="text-3xl font-bold text-white mb-4">Para Encargados</h2>
+              <p className="text-slate-200 mb-6">
+                Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.
+              </p>
+              <ul className="space-y-4 mb-8">
+                <FeatureItem>
+                  <strong>Totalmente Anónimo:</strong> Nunca compartís datos de los vecinos. Solo informás de una posible oportunidad en el edificio.
+                </FeatureItem>
+                <FeatureItem>
+                  <strong>Fácil y Rápido:</strong> Con un par de clics, anotás una charla. "Alguien quiere vender", y listo. Sin complicaciones.
+                </FeatureItem>
+                <FeatureItem>
+                  <strong>Control Total:</strong> Vos decidís con qué asesor hablar y cuándo. La comunicación empieza y termina contigo.
+                </FeatureItem>
+              </ul>
+              <Button asChild size="lg" className="w-full sm:w-auto btn-primary">
+                <Link href="/register?role=encargado">Regístrate como Encargado</Link>
+              </Button>
+            </div>
+          </div>
+          <div className="order-1 md:order-2">
+            <Image 
+              src="https://placehold.co/600x400.png" 
+              alt="Encargado de edificio sonriendo" 
+              width={600} 
+              height={400} 
+              className="rounded-2xl shadow-2xl object-cover"
+              data-ai-hint="smiling doorman"
+            />
+          </div>
+        </div>
+
+        {/* BLOQUE PARA ASESORES */}
+        <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+          <div>
+             <Image 
+              src="https://placehold.co/600x400.png" 
+              alt="Asesor inmobiliario hablando por teléfono" 
+              width={600} 
+              height={400} 
+              className="rounded-2xl shadow-2xl object-cover"
+              data-ai-hint="realtor phone"
+            />
+          </div>
+           <div >
+            <div className="p-8 rounded-2xl bg-slate-900/30 backdrop-blur-sm border border-white/10">
+              <h2 className="text-3xl font-bold text-white mb-4">Para Asesores</h2>
+              <p className="text-slate-200 mb-6">
+                Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.
+              </p>
+              <ul className="space-y-4 mb-8">
+                <FeatureItem>
+                  <strong>Datos de Primera Mano:</strong> Olvidate de los portales saturados. Acá la información es fresca y directa.
+                </FeatureItem>
+                <FeatureItem>
+                  <strong>Contacto Directo y Privado:</strong> Chateá directamente con el encargado para obtener más detalles. Sin intermediarios.
+                </FeatureItem>
+                 <FeatureItem>
+                  <strong>Creá tu Propia Red:</strong> Construí relaciones de confianza con los encargados de tus zonas de interés.
+                </FeatureItem>
+              </ul>
+              <Button asChild size="lg" className="w-full sm:w-auto btn-primary">
+                <Link href="/register?role=asesor">Regístrate como Asesor</Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  );
+}

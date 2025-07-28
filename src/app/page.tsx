@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { InfoBlocks } from '@/components/InfoBlocks';
 import { Menu, X } from 'lucide-react';
+import { RolesSection } from '@/components/RolesSection';
 
 const HomePage: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
@@ -187,6 +188,9 @@ const HomePage: React.FC = () => {
              <InfoBlocks />
           </div>
         </section>
+
+        <RolesSection />
+
       </main>
 
       {/* Footer mejorado */}
