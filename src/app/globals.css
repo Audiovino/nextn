@@ -3,11 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --background: 222.2 84% 4.9%;
+  --background: 262 47% 11%;
   --foreground: 210 40% 100%;
-  --card: 222.2 84% 4.9%;
+  --card: 262 47% 14%;
   --card-foreground: 210 40% 100%;
-  --popover: 222.2 84% 4.9%;
+  --popover: 262 47% 11%;
   --popover-foreground: 210 40% 98%;
   --primary: 262.1 83.3% 57.8%;
   --primary-foreground: 210 20% 98%;
@@ -19,7 +19,7 @@
   --accent-foreground: 210 20% 98%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 17.5%;
+  --border: 262 47% 18%;
   --input: 217.2 32.6% 17.5%;
   --ring: 224.3 76.3% 48%;
   --radius: 0.5rem;
@@ -30,22 +30,22 @@
   --chart-4: 280 80% 60%;
   --chart-5: 320 80% 60%;
 
-  --sidebar-background: 222.2 84% 4.9%;
+  --sidebar-background: 262 47% 11%;
   --sidebar-foreground: 210 40% 98%;
   --sidebar-primary: 217.2 91.2% 59.8%;
   --sidebar-primary-foreground: 210 40% 98%;
   --sidebar-accent: 217.2 32.6% 17.5%;
   --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 217.2 32.6% 17.5%;
+  --sidebar-border: 262 47% 18%;
   --sidebar-ring: 224.3 76.3% 48%;
 }
 
 .dark {
-  --background: 222.2 84% 4.9%;
+  --background: 262 47% 11%;
   --foreground: 210 40% 100%;
-  --card: 222.2 84% 4.9%;
+  --card: 262 47% 14%;
   --card-foreground: 210 40% 100%;
-  --popover: 222.2 84% 4.9%;
+  --popover: 262 47% 11%;
   --popover-foreground: 210 40% 98%;
   --primary: 262.1 83.3% 57.8%;
   --primary-foreground: 210 20% 98%;
@@ -57,7 +57,7 @@
   --accent-foreground: 210 20% 98%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
-  --border: 217.2 32.6% 17.5%;
+  --border: 262 47% 18%;
   --input: 217.2 32.6% 17.5%;
   --ring: 224.3 76.3% 48%;
   --radius: 0.5rem;
@@ -111,18 +111,18 @@
 }
 
 .header-default {
-  background-color: rgba(15, 23, 42, 0.8);
+  background-color: hsla(var(--background), 0.8);
 }
 
 .header-scrolled {
-  background-color: rgba(15, 23, 42, 0.95);
+  background-color: hsla(var(--background), 0.95);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 @supports not (backdrop-filter: blur(12px)) {
   .header-sticky {
-    background-color: rgba(15, 23, 42, 0.98);
+    background-color: hsla(var(--background), 0.98);
   }
 }
 
