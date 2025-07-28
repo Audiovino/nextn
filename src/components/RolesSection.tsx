@@ -43,7 +43,7 @@ export function RolesSection() {
               </Button>
             </div>
           </div>
-          <div className="order-1 md:order-2">
+          <div className="order-1 md:order-2 mx-auto">
             <Image 
               src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg?alt=media&token=07eee17e-3e66-4189-8f14-f7c2f96b8a4f" 
               alt="Encargado de edificio sonriendo" 
@@ -57,7 +57,7 @@ export function RolesSection() {
 
         {/* BLOQUE PARA ASESORES */}
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-          <div>
+          <div className="mx-auto">
              <Image 
               src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg?alt=media&token=c6340647-3d57-4cd9-8992-a12f6b804b6f" 
               alt="Asesor inmobiliario hablando por teléfono" 
