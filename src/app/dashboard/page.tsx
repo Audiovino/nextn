@@ -81,10 +81,10 @@ function CreateRequestDialog() {
               <PlusCircle className="mr-2 h-4 w-4" /> Crear Pedido
             </Button>
         </DialogTrigger>
-        <DialogContent className="sm:max-w-[425px] bg-slate-900/80 backdrop-blur-sm border-slate-700 text-white">
+        <DialogContent>
             <DialogHeader>
             <DialogTitle>Crear nuevo pedido</DialogTitle>
-            <DialogDescription className="text-slate-300">
+            <DialogDescription>
                 Describí qué estás buscando para que los encargados te puedan encontrar.
             </DialogDescription>
             </DialogHeader>
@@ -95,14 +95,14 @@ function CreateRequestDialog() {
                       name="type"
                       render={({ field }) => (
                         <FormItem className="grid grid-cols-4 items-center gap-4">
-                          <FormLabel className="text-right text-slate-300">Tipo</FormLabel>
+                          <FormLabel className="text-right">Tipo</FormLabel>
                           <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
-                              <SelectTrigger className="col-span-3 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400">
+                              <SelectTrigger className="col-span-3">
                                   <SelectValue placeholder="Seleccionar tipo"/>
                               </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-slate-900 border-slate-700 text-white">
+                            <SelectContent>
                                 <SelectItem value="venta">Busco para venta</SelectItem>
                                 <SelectItem value="compra">Busco para compra</SelectItem>
                             </SelectContent>
@@ -116,9 +116,9 @@ function CreateRequestDialog() {
                       name="zone"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right text-slate-300">Zona</FormLabel>
+                            <FormLabel className="text-right">Zona</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
+                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3" />
                             </FormControl>
                              <FormMessage className="col-span-4 text-right" />
                         </FormItem>
@@ -129,9 +129,9 @@ function CreateRequestDialog() {
                       name="details"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right text-slate-300">Detalles</FormLabel>
+                            <FormLabel className="text-right">Detalles</FormLabel>
                              <FormControl>
-                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
+                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
                              </FormControl>
                               <FormMessage className="col-span-4 text-right" />
                         </FormItem>
@@ -154,12 +154,10 @@ function PriorityBanner() {
     const [referralLink, setReferralLink] = useState('');
 
     useEffect(() => {
-        // This code runs only on the client, after the component has mounted.
-        // This avoids hydration errors.
         const asesorId = 'user123'; 
         const link = `${window.location.origin}/register?role=encargado&ref=${asesorId}`;
         setReferralLink(link);
-    }, []); // Empty dependency array means this runs once on mount.
+    }, []);
 
     const copyToClipboard = () => {
         if (!referralLink) return;
@@ -172,17 +170,17 @@ function PriorityBanner() {
     };
 
     return (
-        <Alert className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4 bg-black/20 backdrop-blur-sm border border-white/10 text-white p-4">
+        <Alert className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4 p-4">
             <div className="flex-1">
                 <div className="flex items-center gap-2">
                     <Star className="h-5 w-5 text-yellow-400 shrink-0" />
                     <AlertTitle className="font-semibold text-white">Ganá prioridad</AlertTitle>
                 </div>
-                <AlertDescription className="text-slate-300 mt-1">
+                <AlertDescription className="mt-1">
                     Si el encargado de tu edificio se suma, sos el único asesor recomendado para él.
                 </AlertDescription>
             </div>
-            <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!referralLink} className="text-white bg-white/10 hover:bg-white/20 border-white/20 shrink-0">
+            <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!referralLink} className="shrink-0">
                 <Copy className="mr-2 h-4 w-4" />
                 Copiar link
             </Button>
@@ -214,10 +212,10 @@ export default function AsesorDashboard() {
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
-      <Card className="bg-slate-800/50 backdrop-blur-sm border border-white/10 shadow-2xl text-center">
+      <Card className="text-center">
         <CardHeader className="p-4 md:p-6">
             <CardTitle className="text-2xl font-bold text-white">Panel de Asesor</CardTitle>
-            <CardDescription className="text-slate-200 mt-2 max-w-2xl mx-auto text-lg text-shadow">
+            <CardDescription className="mt-2 max-w-2xl mx-auto text-lg">
                 Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
             </CardDescription>
             <div className="pt-4">
@@ -228,23 +226,23 @@ export default function AsesorDashboard() {
       
       <PriorityBanner />
       
-      <Card className="bg-black/20 backdrop-blur-sm border border-white/10 shadow-2xl">
+      <Card>
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input 
                 placeholder="Buscar por dirección o barrio..." 
-                className="pl-10 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" 
+                className="pl-10" 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
             <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-full md:w-[180px] bg-slate-800/50 border-slate-600 text-white">
+              <SelectTrigger className="w-full md:w-[180px]">
                 <SelectValue placeholder="Filtrar por tipo" />
               </SelectTrigger>
-              <SelectContent className="bg-slate-900 border-slate-700 text-white">
+              <SelectContent>
                 <SelectItem value="all">Todos</SelectItem>
                 <SelectItem value="venta">Venta</SelectItem>
                 <SelectItem value="compra">Compra</SelectItem>

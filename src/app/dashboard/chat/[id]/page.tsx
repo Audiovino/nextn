@@ -38,11 +38,11 @@ export default function ChatPage() {
 
   if (!notice) {
     return (
-        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center text-white bg-black/20 backdrop-blur-sm border border-white/10">
+        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center">
             <CardContent className="text-center">
-                <Info className="h-12 w-12 mx-auto text-slate-400 mb-4" />
+                <Info className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                 <h2 className="text-xl font-semibold mb-2">Aviso no encontrado</h2>
-                <p className="text-slate-300 mb-4">No se pudo encontrar el aviso relacionado con este chat.</p>
+                <p className="text-muted-foreground mb-4">No se pudo encontrar el aviso relacionado con este chat.</p>
                 <Button asChild>
                     <Link href="/dashboard/chat">Volver a los Chats</Link>
                 </Button>
@@ -52,10 +52,10 @@ export default function ChatPage() {
   }
 
   return (
-    <Card className="h-[calc(100vh-10rem)] flex flex-col text-white bg-black/20 backdrop-blur-sm border border-white/10">
-      <header className="flex items-center gap-4 p-3 border-b border-slate-700/50">
+    <Card className="h-[calc(100vh-10rem)] flex flex-col">
+      <header className="flex items-center gap-4 p-3 border-b">
         <Link href="/dashboard/chat">
-          <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/10">
+          <Button variant="ghost" size="icon" className="md:hidden">
             <ArrowLeft className="h-5 w-5" />
           </Button>
         </Link>
@@ -65,11 +65,11 @@ export default function ChatPage() {
         </Avatar>
         <div className="flex-1">
           <h2 className="font-semibold">{notice.manager}</h2>
-          <p className="text-xs text-slate-300">{notice.building} | Online</p>
+          <p className="text-xs text-muted-foreground">{notice.building} | Online</p>
         </div>
       </header>
 
-      <Alert className="flex items-center justify-center gap-2 p-2 rounded-none bg-slate-800/50 text-xs text-slate-300 border-x-0 border-t-0 border-b border-b-slate-700/50 text-center">
+      <Alert className="flex items-center justify-center gap-2 p-2 rounded-none bg-background/50 text-xs text-muted-foreground border-x-0 border-t-0 border-b text-center">
         <Shield className="h-4 w-4 text-primary shrink-0" />
         <AlertDescription>
           Recuerde: la operación final debe ser concretada por un profesional habilitado y bajo las normas de su pais.
@@ -81,9 +81,9 @@ export default function ChatPage() {
           {messages.map((message, index) => (
             <div key={index} className={cn("flex items-end gap-2", message.from === 'me' ? 'justify-end' : 'justify-start')}>
               {message.from === 'other' && <Avatar className="h-8 w-8"><AvatarFallback>{notice.manager.substring(0,2)}</AvatarFallback></Avatar>}
-              <div className={cn("max-w-[80%] p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-slate-800/50 rounded-bl-none')}>
+              <div className={cn("max-w-[80%] p-3 rounded-lg", message.from === 'me' ? 'bg-primary text-primary-foreground rounded-br-none' : 'bg-secondary rounded-bl-none')}>
                 <p>{message.text}</p>
-                <span className={cn("text-xs mt-1 block", message.from === 'me' ? 'text-primary-foreground/70 text-right' : 'text-slate-400 text-left')}>{message.time}</span>
+                <span className={cn("text-xs mt-1 block", message.from === 'me' ? 'text-primary-foreground/70 text-right' : 'text-muted-foreground text-left')}>{message.time}</span>
               </div>
                {message.from === 'me' && <Avatar className="h-8 w-8"><AvatarFallback>U</AvatarFallback></Avatar>}
             </div>
@@ -91,10 +91,10 @@ export default function ChatPage() {
         </div>
       </ScrollArea>
       
-      <div className="p-3 border-t border-slate-700/50">
+      <div className="p-3 border-t">
         <form className="flex items-center gap-2">
-          <Input placeholder="Escribí un mensaje..." className="flex-1 bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
-          <Button type="button" variant="ghost" size="icon" className="text-white hover:bg-white/10">
+          <Input placeholder="Escribí un mensaje..." className="flex-1" />
+          <Button type="button" variant="ghost" size="icon">
             <Paperclip className="h-5 w-5" />
           </Button>
           <Button type="submit" size="icon" className="bg-primary hover:bg-primary/90 text-primary-foreground">

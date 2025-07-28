@@ -43,7 +43,7 @@ export default function InvitePage() {
       return;
     }
 
-    toPng(qrCodeRef.current, { cacheBust: true })
+    toPng(qrCodeRef.current, { cacheBust: true, backgroundColor: '#ffffff' })
       .then((dataUrl) => {
         const link = document.createElement('a');
         link.download = 'encaprop-invitacion-qr.png';
@@ -69,15 +69,15 @@ export default function InvitePage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 text-white">
-      <Card className="bg-black/20 backdrop-blur-sm border border-white/10">
+      <Card>
         <CardHeader>
           <CardTitle>Invitá a tus Colegas</CardTitle>
-          <CardDescription className="text-slate-300">
+          <CardDescription>
             Compartí la plataforma y ayudá a crecer la red de contactos. Más contactos, más oportunidades para todos.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row items-center gap-6">
-          <div ref={qrCodeRef} className="p-4 border rounded-lg bg-slate-800/50 border-slate-600">
+          <div ref={qrCodeRef} className="p-4 border rounded-lg bg-card">
             {inviteLink ? (
               <QRCode value={inviteLink} size={160} />
             ) : (
@@ -86,27 +86,27 @@ export default function InvitePage() {
           </div>
           <div className="flex-1 text-center md:text-left">
             <h3 className="font-semibold text-lg">Tu QR Personal</h3>
-            <p className="text-slate-300 mt-1">
+            <p className="text-muted-foreground mt-1">
               Mostralo desde tu celular para un registro rápido.
             </p>
-             <Button variant="outline" className="mt-4 text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleDownloadQR}>
+             <Button variant="outline" className="mt-4" onClick={handleDownloadQR}>
               <QrCode className="mr-2 h-4 w-4" /> Descargar QR
             </Button>
           </div>
         </CardContent>
       </Card>
 
-      <Card className="bg-black/20 backdrop-blur-sm border border-white/10">
+      <Card>
         <CardHeader>
             <CardTitle>Compartir Enlace</CardTitle>
-            <CardDescription className="text-slate-300">Copiá y pegá tu enlace de invitación personal donde quieras.</CardDescription>
+            <CardDescription>Copiá y pegá tu enlace de invitación personal donde quieras.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <div>
-                <Label htmlFor="invite-link" className="text-slate-300">Tu enlace de invitación</Label>
+                <Label htmlFor="invite-link">Tu enlace de invitación</Label>
                 <div className="flex gap-2 mt-1">
-                    <Input id="invite-link" value={inviteLink} readOnly className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400" />
-                    <Button variant="outline" size="icon" onClick={handleCopyToClipboard} disabled={!inviteLink} className="text-white bg-white/10 hover:bg-white/20 border-white/20">
+                    <Input id="invite-link" value={inviteLink} readOnly />
+                    <Button variant="outline" size="icon" onClick={handleCopyToClipboard} disabled={!inviteLink}>
                         <Copy className="h-4 w-4"/>
                         <span className="sr-only">Copiar enlace</span>
                     </Button>

@@ -55,7 +55,7 @@ function DashboardLayoutContent({
   }
   
   return (
-    <div className="h-screen text-white bg-hero bg-cover bg-center bg-no-repeat bg-fixed flex overflow-hidden" style={{ height: '100dvh' }}>
+    <div className="h-screen text-white flex overflow-hidden" style={{ height: '100dvh' }}>
       <Sidebar side="left" collapsible="icon">
         <SidebarHeader>
           <Link href="/" className="flex items-center justify-center p-2 group" onClick={closeSidebar}>
@@ -152,7 +152,7 @@ function DashboardLayoutContent({
       </Sidebar>
       
       <SidebarInset className="flex flex-col flex-1 h-full overflow-hidden">
-        <header className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 bg-black/20 backdrop-blur-sm px-4">
+        <header className="flex h-12 shrink-0 items-center justify-between border-b border-white/10 px-4">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
             <HeaderTitle />
