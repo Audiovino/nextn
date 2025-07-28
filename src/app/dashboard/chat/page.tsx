@@ -57,15 +57,15 @@ export default function ChatListPage() {
                     </Avatar>
                     {chat.online && <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-green-500 ring-2 ring-background" />}
                   </div>
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <div className="flex justify-between">
-                      <h3 className="font-semibold">{chat.name} <span className="font-normal text-sm text-muted-foreground">({chat.building})</span></h3>
-                      <span className="text-xs text-muted-foreground">{chat.time}</span>
+                      <h3 className="font-semibold truncate">{chat.name} <span className="font-normal text-sm text-muted-foreground">({chat.building})</span></h3>
+                      <span className="text-xs text-muted-foreground shrink-0 ml-2">{chat.time}</span>
                     </div>
-                    <div className="flex justify-between items-end">
-                      <p className="text-sm text-foreground truncate max-w-xs">{chat.lastMessage}</p>
+                    <div className="flex justify-between items-end gap-2">
+                      <p className="text-sm text-foreground truncate">{chat.lastMessage}</p>
                       {chat.unread > 0 && (
-                        <span className="flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs font-bold">{chat.unread}</span>
+                        <span className="flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs font-bold shrink-0">{chat.unread}</span>
                       )}
                     </div>
                   </div>
