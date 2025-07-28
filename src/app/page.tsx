@@ -107,7 +107,7 @@ const HomePage: React.FC = () => {
             <div className="md:hidden">
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="mobile-menu-button"
+                className="p-2 rounded-md text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white"
                 aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
               >
                 {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -175,7 +175,7 @@ const HomePage: React.FC = () => {
       {/* Contenido principal con mejor espaciado */}
       <main className="main-container">
         <section id="como-funciona" className="content-section">
-          <div className="content-container">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-16">
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
                 ¿Cómo funciona?

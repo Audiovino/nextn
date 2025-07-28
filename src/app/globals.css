@@ -68,7 +68,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-slate-200;
+    @apply bg-background text-foreground;
   }
 }
 
@@ -111,12 +111,12 @@
 }
 
 .header-default {
-  background-color: rgba(15, 23, 42, 0.95);
+  background-color: rgba(15, 23, 42, 0.8);
 }
 
 .header-scrolled {
-  background-color: rgba(15, 23, 42, 0.98);
-  border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+  background-color: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
@@ -151,7 +151,7 @@
 }
 
 .nav-link {
-  color: white;
+  color: #FFF;
   text-decoration: none;
   font-weight: 500;
   padding: 0.5rem 1rem;
@@ -163,7 +163,7 @@
 }
 .nav-link:hover,
 .nav-link:focus {
-  color: #60a5fa;
+  color: #94b2d9;
   background-color: rgba(51, 65, 85, 0.3);
   outline: none;
 }
