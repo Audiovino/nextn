@@ -16,7 +16,7 @@ const FeatureItem = ({ children }: { children: React.ReactNode }) => (
 
 export function RolesSection() {
   return (
-    <section id="asesores" className="py-16 md:py-24 bg-slate-900/50 scroll-mt-20">
+    <section id="asesores" className="py-16 md:py-24 scroll-mt-20">
       <div className="container mx-auto px-4 space-y-16">
 
         {/* BLOQUE PARA ENCARGADOS */}
@@ -95,4 +95,3 @@ export function RolesSection() {
     </section>
   );
 }
-
