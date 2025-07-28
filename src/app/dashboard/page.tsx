@@ -214,7 +214,7 @@ export default function AsesorDashboard() {
     <div className="flex flex-col h-full gap-6 text-white">
       <Card className="bg-black/20 backdrop-blur-sm border border-white/10 shadow-2xl text-center">
         <CardHeader className="p-4 md:p-6">
-            <CardTitle className="text-2xl font-bold text-metallic">Panel de Asesor</CardTitle>
+            <CardTitle className="text-2xl font-bold text-white">Panel de Asesor</CardTitle>
             <CardDescription className="text-slate-200 mt-2 max-w-2xl mx-auto text-lg text-shadow">
                 Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
             </CardDescription>
@@ -273,6 +273,7 @@ export default function AsesorDashboard() {
     
 
     
+
 
 
 
