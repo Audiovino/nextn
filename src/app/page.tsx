@@ -9,6 +9,7 @@ import { BenefitsSection } from '@/components/BenefitsSection';
 import { Menu, X } from 'lucide-react';
 import { RolesSection } from '@/components/RolesSection';
 import { InfoBlocks } from '@/components/InfoBlocks';
+import { TestimonialsSection } from '@/components/TestimonialsSection';
 
 const HomePage: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
@@ -181,7 +182,7 @@ const HomePage: React.FC = () => {
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
                 ¿Cómo funciona?
               </h2>
-              <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+              <p className="text-xl text-slate-300 max-w-3xl mx-auto">
                 Un ecosistema diseñado para la confianza y la oportunidad.
               </p>
             </div>
@@ -193,6 +194,8 @@ const HomePage: React.FC = () => {
         </section>
 
         <RolesSection />
+
+        <TestimonialsSection />
 
       </main>
 
