@@ -22,7 +22,7 @@ export function RolesSection() {
         {/* BLOQUE PARA ENCARGADOS */}
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           <div className="order-2 md:order-1">
-            <div className="p-8 rounded-2xl bg-slate-900/30 backdrop-blur-sm border border-white/10">
+            <div className="p-8 rounded-2xl bg-slate-900/30 backdrop-blur-lg border border-white/10">
               <h2 className="text-3xl font-bold text-white mb-4">Para Encargados</h2>
               <p className="text-slate-200 mb-6">
                 Conviértete en una fuente de información valiosa y generá una red de contactos en el mundo inmobiliario. Ayudá a tus vecinos y a la vez creá nuevas oportunidades.
@@ -68,7 +68,7 @@ export function RolesSection() {
             />
           </div>
            <div >
-            <div className="p-8 rounded-2xl bg-slate-900/30 backdrop-blur-sm border border-white/10">
+            <div className="p-8 rounded-2xl bg-slate-900/30 backdrop-blur-lg border border-white/10">
               <h2 className="text-3xl font-bold text-white mb-4">Para Asesores</h2>
               <p className="text-slate-200 mb-6">
                 Accedé a una fuente de oportunidades que nadie más tiene. Enterate primero de posibles ventas o compras, directamente de la fuente más confiable: el encargado.
@@ -95,3 +95,4 @@ export function RolesSection() {
     </section>
   );
 }
+

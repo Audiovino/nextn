@@ -173,7 +173,7 @@ const HomePage: React.FC = () => {
       </div>
 
       {/* Contenido principal con mejor espaciado */}
-      <main className="main-container bg-slate-900/70 backdrop-blur-sm">
+      <main className="main-container bg-slate-900/30 backdrop-blur-sm">
         <section id="como-funciona" className="content-section">
           <div className="content-container">
             <div className="text-center mb-16">
@@ -217,3 +217,4 @@ const HomePage: React.FC = () => {
 };
 
 export default HomePage;
+
