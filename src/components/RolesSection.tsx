@@ -59,7 +59,7 @@ export function RolesSection() {
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
           <div>
              <Image 
-              src="https://placehold.co/600x400.png" 
+              src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-5643-A%20professional%20real%20estate%20agent%20from%20Bu....jpeg?alt=media&token=c6340647-3d57-4cd9-8992-a12f6b804b6f" 
               alt="Asesor inmobiliario hablando por teléfono" 
               width={600} 
               height={400} 
