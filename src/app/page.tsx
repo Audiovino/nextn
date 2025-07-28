@@ -1,11 +1,10 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { InfoBlocks } from '@/components/InfoBlocks';
+import { BenefitsSection } from '@/components/BenefitsSection';
 import { Menu, X } from 'lucide-react';
 import { RolesSection } from '@/components/RolesSection';
 
@@ -185,7 +184,7 @@ const HomePage: React.FC = () => {
               </p>
             </div>
             
-             <InfoBlocks />
+             <BenefitsSection />
           </div>
         </section>
 
@@ -217,4 +216,3 @@ const HomePage: React.FC = () => {
 };
 
 export default HomePage;
-
