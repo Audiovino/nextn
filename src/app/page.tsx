@@ -144,14 +144,14 @@ const HomePage: React.FC = () => {
         ref={heroRef}
         className="flex-grow flex items-center"
       >
-        <div className="container mx-auto px-4 py-16 md:py-32 max-w-7xl">
+        <div className="container mx-auto px-4 py-16 md:py-20 max-w-7xl">
           <div 
             className={`max-w-4xl mx-auto text-center text-white fade-in ${isHeroVisible ? 'visible' : ''}`}
           >
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
                Conectando Oportunidades Inmobiliarias
             </h1>
-            <p className="text-lg md:text-2xl lg:text-3xl mb-8 opacity-90 leading-relaxed max-w-3xl mx-auto">
+            <p className="text-lg md:text-xl lg:text-2xl mb-8 opacity-90 leading-relaxed max-w-3xl mx-auto">
               La plataforma que une a encargados de edificios con asesores de forma simple, privada y eficiente.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">

@@ -29,7 +29,7 @@ export default function FaqPage() {
             <header className="sticky top-0 z-20 py-2 px-4 md:px-8 bg-slate-900/80 backdrop-blur-sm border-b border-white/10">
                 <div className="container mx-auto flex">
                     <Link href="/" className="flex items-center gap-2 group">
-                        <div className="text-white font-bold text-xl text-shadow">encaprop</div>
+                        <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={160} height={36} className="object-contain" />
                     </Link>
                 </div>
             </header>
