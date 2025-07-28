@@ -38,7 +38,7 @@ export default function ChatPage() {
 
   if (!notice) {
     return (
-        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center text-white bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center text-white bg-black/20 backdrop-blur-sm border border-white/10">
             <CardContent className="text-center">
                 <Info className="h-12 w-12 mx-auto text-slate-400 mb-4" />
                 <h2 className="text-xl font-semibold mb-2">Aviso no encontrado</h2>
@@ -52,7 +52,7 @@ export default function ChatPage() {
   }
 
   return (
-    <Card className="h-[calc(100vh-10rem)] flex flex-col text-white bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+    <Card className="h-[calc(100vh-10rem)] flex flex-col text-white bg-black/20 backdrop-blur-sm border border-white/10">
       <header className="flex items-center gap-4 p-3 border-b border-slate-700/50">
         <Link href="/dashboard/chat">
           <Button variant="ghost" size="icon" className="md:hidden text-white hover:bg-white/10">

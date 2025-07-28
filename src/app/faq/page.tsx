@@ -34,7 +34,7 @@ export default function FaqPage() {
                 </div>
             </header>
             <main className="container mx-auto px-4 py-12 md:py-20">
-                <div className="max-w-3xl mx-auto p-8 md:p-10 rounded-2xl bg-slate-900/70 backdrop-blur-lg border border-white/10 shadow-2xl">
+                <div className="max-w-3xl mx-auto p-8 md:p-10 rounded-2xl bg-black/20 backdrop-blur-sm border border-white/10 shadow-2xl">
                     <div className="text-center mb-10">
                         <h1 className="text-4xl md:text-5xl font-bold text-shadow">Preguntas Frecuentes</h1>
                         <p className="text-slate-200 mt-4 max-w-2xl mx-auto">Respuestas a las dudas más comunes sobre la plataforma.</p>

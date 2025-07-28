@@ -61,7 +61,7 @@ export default function RegisterPage() {
               <span className="sr-only">Volver al inicio</span>
           </Link>
       </div>
-      <Card className="mx-auto max-w-md w-full z-10 bg-slate-900/50 backdrop-blur-sm border-slate-700 text-white">
+      <Card className="mx-auto max-w-md w-full z-10 bg-black/20 backdrop-blur-sm border border-white/10 text-white">
         <CardHeader>
            <div className="flex justify-center items-center mb-4">
             <Link href="/" className="flex items-center gap-2 group">

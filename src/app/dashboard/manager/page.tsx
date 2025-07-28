@@ -331,7 +331,7 @@ export default function ManagerDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-       <Card className="bg-slate-900/60 backdrop-blur-sm border-slate-700/50 p-6">
+       <Card className="bg-black/20 backdrop-blur-sm border border-white/10 p-6">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-white">Panel de Encargado</h1>
@@ -343,7 +343,7 @@ export default function ManagerDashboard() {
         </div>
       </Card>
 
-      <Alert className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white flex items-center gap-4">
+      <Alert className="bg-black/20 backdrop-blur-sm border border-white/10 text-white flex items-center gap-4">
         <Smartphone className="h-8 w-8 text-primary shrink-0" />
         <div>
             <AlertTitle className="font-semibold text-white">¡Llevá EncaProp en tu Celular!</AlertTitle>
@@ -355,7 +355,7 @@ export default function ManagerDashboard() {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {buildings.map(building => (
-          <Card key={building.id} className="flex flex-col bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white">
+          <Card key={building.id} className="flex flex-col bg-black/20 backdrop-blur-sm border border-white/10 text-white">
             <CardHeader className="flex flex-row justify-between items-start">
               <div>
                   <CardDescription className="text-slate-300">{building.neighborhood}</CardDescription>
@@ -408,7 +408,7 @@ export default function ManagerDashboard() {
           </Card>
         ))}
       </div>
-       <Alert className="bg-slate-900/60 backdrop-blur-sm border-slate-700/50 text-white flex items-start gap-4 p-4">
+       <Alert className="bg-black/20 backdrop-blur-sm border border-white/10 text-white flex items-start gap-4 p-4">
         <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-1" />
         <div className="flex-1">
             <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>

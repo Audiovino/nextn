@@ -14,7 +14,7 @@ export default function LegalPage() {
                 </div>
             </header>
             <main className="container mx-auto px-4 py-12 md:py-20">
-                <div className="max-w-4xl mx-auto bg-slate-900/70 backdrop-blur-lg border border-white/10 shadow-2xl p-8 rounded-lg">
+                <div className="max-w-4xl mx-auto bg-black/20 backdrop-blur-sm border border-white/10 shadow-2xl p-8 rounded-lg">
                     <h1 className="text-4xl md:text-5xl font-bold text-shadow">Términos y Privacidad</h1>
 
                     <h2 className="font-bold mt-8 text-2xl text-shadow">Normativa Sectorial</h2>

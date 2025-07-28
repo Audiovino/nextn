@@ -31,7 +31,7 @@ export default function ChatListPage() {
 
   return (
     <div className="h-full flex flex-col text-white">
-      <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+      <Card className="bg-black/20 backdrop-blur-sm border border-white/10">
         <CardHeader>
           <CardTitle>Mis Chats</CardTitle>
           <CardDescription className="text-slate-200">Seleccioná un chat para ver el historial de mensajes.</CardDescription>

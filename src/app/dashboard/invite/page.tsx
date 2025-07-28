@@ -69,7 +69,7 @@ export default function InvitePage() {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 text-white">
-      <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+      <Card className="bg-black/20 backdrop-blur-sm border border-white/10">
         <CardHeader>
           <CardTitle>Invitá a tus Colegas</CardTitle>
           <CardDescription className="text-slate-300">
@@ -96,7 +96,7 @@ export default function InvitePage() {
         </CardContent>
       </Card>
 
-      <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+      <Card className="bg-black/20 backdrop-blur-sm border border-white/10">
         <CardHeader>
             <CardTitle>Compartir Enlace</CardTitle>
             <CardDescription className="text-slate-300">Copiá y pegá tu enlace de invitación personal donde quieras.</CardDescription>

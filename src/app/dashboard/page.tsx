@@ -170,7 +170,7 @@ function PriorityBanner() {
     };
 
     return (
-        <Alert className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4 bg-slate-900/60 backdrop-blur-sm border border-slate-700/50 text-white p-4">
+        <Alert className="mb-6 flex flex-col md:flex-row items-center justify-between gap-4 bg-black/20 backdrop-blur-sm border border-white/10 text-white p-4">
             <div className="flex-1">
                 <div className="flex items-center gap-2">
                     <Star className="h-5 w-5 text-yellow-400 shrink-0" />
@@ -212,7 +212,7 @@ export default function AsesorDashboard() {
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
-      <Card className="bg-slate-900/30 backdrop-blur-lg border border-white/10 shadow-2xl text-center">
+      <Card className="bg-black/20 backdrop-blur-sm border border-white/10 shadow-2xl text-center">
         <CardHeader className="p-4 md:p-6">
             <CardTitle className="text-2xl font-bold text-metallic">Panel de Asesor</CardTitle>
             <CardDescription className="text-slate-200 mt-2 max-w-2xl mx-auto text-lg text-shadow">
@@ -226,7 +226,7 @@ export default function AsesorDashboard() {
       
       <PriorityBanner />
       
-      <Card className="bg-slate-900/30 backdrop-blur-lg border border-white/10 shadow-2xl">
+      <Card className="bg-black/20 backdrop-blur-sm border border-white/10 shadow-2xl">
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-grow">
@@ -273,4 +273,5 @@ export default function AsesorDashboard() {
     
 
     
+
 

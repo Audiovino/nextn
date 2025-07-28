@@ -11,7 +11,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 export default function SettingsPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 text-white">
-      <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+      <Card className="bg-black/20 backdrop-blur-sm border border-white/10">
         <CardHeader>
           <CardTitle>Perfil</CardTitle>
           <CardDescription className="text-slate-200">Actualizá la información de tu cuenta.</CardDescription>
@@ -35,7 +35,7 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
       
-      <Card className="bg-slate-900/60 backdrop-blur-sm border border-slate-700/50">
+      <Card className="bg-black/20 backdrop-blur-sm border border-white/10">
         <CardHeader>
           <CardTitle>Contraseña</CardTitle>
           <CardDescription className="text-slate-200">Cambiá tu contraseña. Se recomienda usar un password manager.</CardDescription>
