@@ -214,7 +214,7 @@ export default function AsesorDashboard() {
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
-      <Card className="bg-black/20 backdrop-blur-sm border border-white/10 shadow-2xl text-center">
+      <Card className="bg-slate-800/50 backdrop-blur-sm border border-white/10 shadow-2xl text-center">
         <CardHeader className="p-4 md:p-6">
             <CardTitle className="text-2xl font-bold text-white">Panel de Asesor</CardTitle>
             <CardDescription className="text-slate-200 mt-2 max-w-2xl mx-auto text-lg text-shadow">
