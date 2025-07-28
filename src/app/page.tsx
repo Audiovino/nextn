@@ -152,7 +152,7 @@ const HomePage: React.FC = () => {
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
                Conectando Oportunidades Inmobiliarias
             </h1>
-            <p className="text-lg md:text-xl lg:text-2xl mb-8 opacity-90 leading-relaxed max-w-3xl mx-auto">
+            <p className="text-lg md:text-xl lg:text-2xl mb-8 text-slate-200 opacity-90 leading-relaxed max-w-3xl mx-auto">
               La plataforma que une a encargados de edificios con asesores de forma simple, privada y eficiente.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
@@ -182,7 +182,7 @@ const HomePage: React.FC = () => {
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
                 ¿Cómo funciona?
               </h2>
-              <p className="text-xl text-slate-300 max-w-3xl mx-auto">
+              <p className="text-xl text-slate-200 max-w-3xl mx-auto">
                 Un ecosistema diseñado para la confianza y la oportunidad.
               </p>
             </div>

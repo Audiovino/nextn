@@ -27,7 +27,7 @@ const TestimonialCard = ({ name, location, quote, story, icon: Icon }: typeof te
     <blockquote className="text-xl font-semibold text-white mb-4 flex-grow">
       "{quote}"
     </blockquote>
-    <p className="text-slate-300 mb-6">{story}</p>
+    <p className="text-slate-200 mb-6">{story}</p>
     <div className="flex items-center gap-3 mt-auto pt-4 border-t border-white/10">
       <div className="flex items-center justify-center h-10 w-10 rounded-full bg-primary/20 text-primary">
         <Icon className="h-5 w-5" />
@@ -48,7 +48,7 @@ export function TestimonialsSection() {
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
             Historias de Conexión
           </h2>
-          <p className="text-xl text-slate-300 max-w-3xl mx-auto">
+          <p className="text-xl text-slate-200 max-w-3xl mx-auto">
             Así es como EncaProp crea oportunidades reales todos los días.
           </p>
         </div>

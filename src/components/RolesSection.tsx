@@ -10,7 +10,7 @@ import { Check } from "lucide-react";
 const FeatureItem = ({ children }: { children: React.ReactNode }) => (
   <li className="flex items-start gap-3">
     <Check className="h-5 w-5 text-primary mt-1 shrink-0" />
-    <span className="text-slate-300">{children}</span>
+    <span className="text-slate-200">{children}</span>
   </li>
 );
 
