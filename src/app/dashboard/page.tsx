@@ -154,13 +154,15 @@ function PriorityBanner() {
     const [referralLink, setReferralLink] = useState('');
 
     useEffect(() => {
-        // In a real app, the asesor_ID would come from the user's session
+        // This code runs only on the client, after the component has mounted.
+        // This avoids hydration errors.
         const asesorId = 'user123'; 
         const link = `${window.location.origin}/register?role=encargado&ref=${asesorId}`;
         setReferralLink(link);
-    }, []);
+    }, []); // Empty dependency array means this runs once on mount.
 
     const copyToClipboard = () => {
+        if (!referralLink) return;
         navigator.clipboard.writeText(referralLink).then(() => {
             toast({
                 title: "¡Enlace copiado!",
@@ -180,7 +182,7 @@ function PriorityBanner() {
                     Si el encargado de tu edificio se suma, sos el único asesor recomendado para él.
                 </AlertDescription>
             </div>
-            <Button variant="outline" size="sm" onClick={copyToClipboard} className="text-white bg-white/10 hover:bg-white/20 border-white/20 shrink-0">
+            <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!referralLink} className="text-white bg-white/10 hover:bg-white/20 border-white/20 shrink-0">
                 <Copy className="mr-2 h-4 w-4" />
                 Copiar link
             </Button>
