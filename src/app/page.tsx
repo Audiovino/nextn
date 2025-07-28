@@ -158,7 +158,7 @@ const HomePage: React.FC = () => {
                     <Link href="/register?role=asesor">Soy Asesor</Link>
                 </Button>
                  <Button asChild size="lg" className="btn btn-secondary">
-                    <Link href="/register?role=encargado">Soy Encargado</Link>
+                    <Link href="/register?role=encargado">¿Eres Encargado?</Link>
                 </Button>
             </div>
           </div>
