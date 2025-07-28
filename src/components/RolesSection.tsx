@@ -45,7 +45,7 @@ export function RolesSection() {
           </div>
           <div className="order-1 md:order-2">
             <Image 
-              src="https://placehold.co/600x400.png" 
+              src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/dreamina-2025-07-23-4103-A%20smiling%20male%20building%20superintendent%20f....jpeg?alt=media&token=07eee17e-3e66-4189-8f14-f7c2f96b8a4f" 
               alt="Encargado de edificio sonriendo" 
               width={600} 
               height={400} 
