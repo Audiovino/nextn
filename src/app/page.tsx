@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { BenefitsSection } from '@/components/BenefitsSection';
 import { Menu, X } from 'lucide-react';
 import { RolesSection } from '@/components/RolesSection';
+import { InfoBlocks } from '@/components/InfoBlocks';
 
 const HomePage: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
@@ -184,6 +185,8 @@ const HomePage: React.FC = () => {
                 Un ecosistema diseñado para la confianza y la oportunidad.
               </p>
             </div>
+
+            <InfoBlocks />
             
              <BenefitsSection />
           </div>
