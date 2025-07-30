@@ -18,6 +18,7 @@ import React, { useState, useEffect } from "react";
 import { NoticeCard } from "@/components/notice-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const allNotices = [
   { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },

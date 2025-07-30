@@ -349,11 +349,13 @@ export default function ManagerDashboard() {
           <AlertDescription className="space-y-2 mt-2">
             <p>Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b> de arriba.</p>
             <p>Si un asesor se interesa por tu aviso, te contactará por un chat privado. Puedes ver todas tus conversaciones en <b>Mis Chats</b>.</p>
-            <Button asChild variant="outline" className="mt-2">
-                <Link href="/dashboard/chat">
-                    <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
-                </Link>
-            </Button>
+            <Link href="/dashboard/chat" passHref legacyBehavior>
+                <Button asChild variant="outline" className="mt-2">
+                    <a>
+                        <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
+                    </a>
+                </Button>
+            </Link>
           </AlertDescription>
         </div>
       </Alert>
