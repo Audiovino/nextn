@@ -120,12 +120,6 @@ function RegisterForm() {
                                         <Label htmlFor="agency" className="text-slate-100">Inmobiliaria / Red Asociada</Label>
                                         <Input id="agency" placeholder="Ej: MegaCasas S.A." required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300"/>
                                     </div>
-                                    <div className="items-top flex space-x-2 mt-2">
-                                        <Checkbox id="tos-asesor" required />
-                                        <div className="grid gap-1.5 leading-none">
-                                            <label htmlFor="tos-asesor" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"> Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.</label>
-                                        </div>
-                                    </div>
                                 </div>
                             </TabsContent>
                             <TabsContent value="encargado">
@@ -140,17 +134,18 @@ function RegisterForm() {
                                         <Input id="password-encargado" type="password" required className="bg-slate-800/50 border-slate-600 text-white"/>
                                         <p className="text-xs text-slate-300">Mínimo 8 caracteres, 1 número y 1 símbolo.</p>
                                     </div>
-                                    <div className="items-top flex space-x-2 mt-2">
-                                        <Checkbox id="tos-encargado" required />
-                                        <div className="grid gap-1.5 leading-none">
-                                            <label htmlFor="tos-encargado" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100">Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.</label>
-                                        </div>
-                                    </div>
                                 </div>
                             </TabsContent>
+                            
+                            <div className="items-top flex space-x-2 mt-4">
+                                <Checkbox id="tos" required />
+                                <div className="grid gap-1.5 leading-none">
+                                    <label htmlFor="tos" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"> Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.</label>
+                                </div>
+                            </div>
+                            
                             <div className="mt-6 text-center">
                                 <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Crear cuenta</Button>
-                                <p className="text-xs text-slate-400 mt-2">Empieza tu prueba gratuita de 7 días – sin tarjeta.</p>
                             </div>
                         </form>
                     </Tabs>
@@ -183,3 +178,5 @@ export default function RegisterPage() {
     </Suspense>
   )
 }
+
+    
