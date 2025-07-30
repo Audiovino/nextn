@@ -38,10 +38,9 @@ const noticeSchema = z.object({
   details: z.string().optional(),
 });
 
-const requestSchema = z.object({
-  type: z.string({ required_error: "Por favor, seleccioná un tipo." }),
-  zone: z.string().min(3, "La zona debe tener al menos 3 caracteres."),
-  details: z.string().optional(),
+const buildingSchema = z.object({
+  address: z.string().min(5, "La dirección debe tener al menos 5 caracteres."),
+  neighborhood: z.string().min(3, "El barrio debe tener al menos 3 caracteres."),
 });
 
 
@@ -68,44 +67,48 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     return { success: true, message: "Aviso creado exitosamente.", notice: newNotice };
 }
 
-async function createRequestAction(values: z.infer<typeof requestSchema>) {
-    // TODO: Implement database logic and notifications
-    console.log("Creating request with values:", values);
-    // Simulate API delay
+async function createBuildingAction(values: z.infer<typeof buildingSchema>) {
+    console.log("Creating building with values:", values);
     await new Promise(resolve => setTimeout(resolve, 1000));
-    // For now, we'll just return a success message.
-    return { success: true, message: "Pedido creado exitosamente." };
+    const newBuilding = {
+        id: Math.random(), // Use a better ID in a real app
+        address: values.address,
+        neighborhood: values.neighborhood,
+        notices: [{ type: "Sin Novedades", text: "Aún no hay avisos para este edificio. ¡Creá el primero!" }]
+    };
+    return { success: true, message: "Edificio añadido exitosamente.", building: newBuilding };
 }
 
-function CreateRequestDialog() {
+function CreateBuildingDialog({ onBuildingCreated }: { onBuildingCreated: (building: any) => void }) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const form = useForm<z.infer<typeof requestSchema>>({
-    resolver: zodResolver(requestSchema),
+  const form = useForm<z.infer<typeof buildingSchema>>({
+    resolver: zodResolver(buildingSchema),
     defaultValues: {
-      zone: "",
-      details: "",
+      address: "",
+      neighborhood: "",
     },
   });
 
-  async function onSubmit(values: z.infer<typeof requestSchema>) {
+  async function onSubmit(values: z.infer<typeof buildingSchema>) {
     setIsSubmitting(true);
-    const result = await createRequestAction(values);
+    const result = await createBuildingAction(values);
     setIsSubmitting(false);
 
-    if (result.success) {
+    if (result.success && result.building) {
       toast({
         title: "¡Éxito!",
         description: result.message,
       });
+      onBuildingCreated(result.building);
       setOpen(false);
       form.reset();
     } else {
       toast({
         variant: "destructive",
         title: "Error",
-        description: "No se pudo crear el pedido. Por favor, intentá de nuevo.",
+        description: "No se pudo añadir el edificio.",
       });
     }
   }
@@ -114,68 +117,47 @@ function CreateRequestDialog() {
      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
             <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Publicar aviso
+              <PlusCircle className="mr-2 h-4 w-4" /> Añadir Edificio
             </Button>
         </DialogTrigger>
         <DialogContent>
             <DialogHeader>
-            <DialogTitle>Publicar un nuevo aviso</DialogTitle>
-            <DialogDescription>
-                Describí qué oportunidad detectaste para que los asesores la vean.
-            </DialogDescription>
+              <DialogTitle>Añadir un nuevo edificio a tu lista</DialogTitle>
+              <DialogDescription>
+                  Ingresá la dirección y el barrio del edificio que administrás.
+              </DialogDescription>
             </DialogHeader>
             <Form {...form}>
                  <form onSubmit={form.handleSubmit(onSubmit)} className="grid gap-4 py-4">
                     <FormField
                       control={form.control}
-                      name="type"
-                      render={({ field }) => (
-                        <FormItem className="grid grid-cols-4 items-center gap-4">
-                          <FormLabel className="text-right">Tipo</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="col-span-3">
-                                  <SelectValue placeholder="Seleccionar tipo"/>
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                                <SelectItem value="venta">Oportunidad de Venta</SelectItem>
-                                <SelectItem value="compra">Oportunidad de Compra</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage className="col-span-4 text-right" />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="zone"
+                      name="address"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right">Zona</FormLabel>
+                            <FormLabel className="text-right">Dirección</FormLabel>
                             <FormControl>
-                                <Input {...field} placeholder="Ej: Palermo, Caballito" className="col-span-3" />
+                                <Input {...field} placeholder="Ej: Av. Corrientes 1234" className="col-span-3" />
                             </FormControl>
                              <FormMessage className="col-span-4 text-right" />
                         </FormItem>
                       )}
                     />
-                    <FormField
+                     <FormField
                       control={form.control}
-                      name="details"
+                      name="neighborhood"
                       render={({ field }) => (
                          <FormItem className="grid grid-cols-4 items-center gap-4">
-                            <FormLabel className="text-right">Detalles</FormLabel>
-                             <FormControl>
-                                <Textarea {...field} placeholder="Ej: 2 ambientes, piso alto, balcón" className="col-span-3" />
-                             </FormControl>
-                              <FormMessage className="col-span-4 text-right" />
+                            <FormLabel className="text-right">Barrio</FormLabel>
+                            <FormControl>
+                                <Input {...field} placeholder="Ej: Palermo" className="col-span-3" />
+                            </FormControl>
+                             <FormMessage className="col-span-4 text-right" />
                         </FormItem>
                       )}
                     />
                     <DialogFooter>
                         <Button type="submit" disabled={isSubmitting} className="bg-primary hover:bg-primary/90 text-primary-foreground">
-                            {isSubmitting ? "Guardando..." : "Guardar Aviso"}
+                            {isSubmitting ? "Guardando..." : "Guardar Edificio"}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -318,7 +300,6 @@ export default function ManagerDashboard() {
     setBuildings(currentBuildings => 
       currentBuildings.map(building => {
         if (building.id === buildingId) {
-          // Si el primer aviso es "Sin Novedades", lo reemplazamos. Si no, agregamos el nuevo.
           const newNotices = building.notices.length === 1 && building.notices[0].type === "Sin Novedades"
             ? [notice]
             : [...building.notices, notice];
@@ -327,6 +308,10 @@ export default function ManagerDashboard() {
         return building;
       })
     );
+  };
+
+  const handleBuildingCreated = (building: any) => {
+    setBuildings(currentBuildings => [...currentBuildings, building]);
   };
 
   return (
@@ -338,7 +323,7 @@ export default function ManagerDashboard() {
             <p className="text-muted-foreground">Gestioná tus edificios y comunicá oportunidades.</p>
           </div>
           <div className="flex gap-2">
-            {/* El botón de publicar aviso está ahora en el footer de cada card */}
+            <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
           </div>
         </div>
       </Card>
@@ -348,7 +333,7 @@ export default function ManagerDashboard() {
         <div className="flex-1">
             <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
             <AlertDescription>
-              ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
+              Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b> de arriba.
             </AlertDescription>
         </div>
       </Alert>
