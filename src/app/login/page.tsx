@@ -38,10 +38,16 @@ function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const role = searchParams.get("role");
+  const role = searchParams.get("role") || 'asesor'; // Default to 'asesor'
   const message = searchParams.get("message");
   
   const handleSuccess = () => {
+    // --- Role-based access control ---
+    if (typeof window !== "undefined") {
+      localStorage.setItem('userRole', role);
+    }
+    // --- End role-based access control ---
+
     toast({
         title: "¡Bienvenido/a de nuevo!",
         description: "Has iniciado sesión correctamente.",

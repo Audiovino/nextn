@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import React, { useState, useEffect } from "react";
 import { NoticeCard } from "@/components/notice-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useRouter } from "next/navigation";
 
 const allNotices = [
   { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
@@ -194,6 +195,19 @@ export default function AsesorDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
+  const router = useRouter();
+
+  // --- Role-based access control ---
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const userRole = localStorage.getItem('userRole');
+      if (userRole !== 'asesor') {
+        router.push('/login');
+      }
+    }
+  }, [router]);
+  // --- End role-based access control ---
+
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();

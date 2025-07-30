@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Smartphone, MessageSquare } from "lucide-react";
@@ -296,6 +297,18 @@ function CreateNoticeDialog({
 
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState(buildingsForThisManager);
+  const router = useRouter();
+
+  // --- Role-based access control ---
+  React.useEffect(() => {
+    if (typeof window !== "undefined") {
+      const userRole = localStorage.getItem('userRole');
+      if (userRole !== 'encargado') {
+        router.push('/login');
+      }
+    }
+  }, [router]);
+  // --- End role-based access control ---
 
   const handleNoticeCreated = (buildingId: number, notice: any) => {
     setBuildings(currentBuildings => 
