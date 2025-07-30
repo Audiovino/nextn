@@ -342,6 +342,16 @@ export default function ManagerDashboard() {
           </div>
         </div>
       </Card>
+      
+      <Alert className="flex items-start gap-4 p-4">
+        <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-1" />
+        <div className="flex-1">
+            <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
+            <AlertDescription>
+              ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
+            </AlertDescription>
+        </div>
+      </Alert>
 
       <Alert className="flex items-center gap-4">
         <Smartphone className="h-8 w-8 text-primary shrink-0" />
@@ -408,15 +418,6 @@ export default function ManagerDashboard() {
           </Card>
         ))}
       </div>
-       <Alert className="flex items-start gap-4 p-4">
-        <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-1" />
-        <div className="flex-1">
-            <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
-            <AlertDescription>
-              ¿Ves tu edificio con “aún no hay avisos”? Tocá <b>Anotar Charla</b> y dejá tu aviso. ¿Querés agregar otro edificio a tu lista? Andá a Ajustes.
-            </AlertDescription>
-        </div>
-      </Alert>
     </div>
   )
 }
