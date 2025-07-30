@@ -333,7 +333,6 @@ export default function ManagerDashboard() {
        <Card className="p-6">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Panel de Encargado</h1>
             <p className="text-muted-foreground">Gestioná tus edificios y comunicá oportunidades.</p>
           </div>
           <div className="flex gap-2">
