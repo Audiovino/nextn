@@ -3,15 +3,15 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Home } from "lucide-react";
+import React, { Suspense } from "react";
 import { useToast } from "@/hooks/use-toast";
-import React from "react";
 
 // --- Mock Functions ---
 async function handleRegistration(role: string) {
@@ -28,12 +28,11 @@ async function signInWithGoogle(role: string) {
 }
 
 // --- Inner Component ---
-function RegisterForm({ searchParams }: { searchParams: { role?: string } }) {
+function RegisterForm({ role }: { role: string }) {
     const router = useRouter();
     const { toast } = useToast();
     
-    // Determine the default tab from URL params, defaulting to 'asesor'
-    const defaultRole = searchParams.role === "encargado" ? "encargado" : "asesor";
+    const defaultRole = role === "encargado" ? "encargado" : "asesor";
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -61,6 +60,9 @@ function RegisterForm({ searchParams }: { searchParams: { role?: string } }) {
                 title: "¡Registro exitoso!",
                 description: "Bienvenido/a a EncaProp. Ya estás listo/a para conectar.",
             });
+             if (typeof window !== "undefined") {
+              localStorage.setItem('userRole', defaultRole);
+            }
             // Redirect directly to dashboard based on role
             const redirectPath = defaultRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
             router.push(redirectPath);
@@ -138,6 +140,16 @@ function RegisterForm({ searchParams }: { searchParams: { role?: string } }) {
     );
 }
 
-export default function RegisterPage({ searchParams }: { searchParams: { role?: string } }) {
-  return <RegisterForm searchParams={searchParams} />;
+function RegisterPageContent() {
+    const searchParams = useSearchParams();
+    const role = searchParams.get("role") || 'asesor';
+    return <RegisterForm role={role} />;
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center">Cargando...</div>}>
+      <RegisterPageContent />
+    </Suspense>
+  );
 }

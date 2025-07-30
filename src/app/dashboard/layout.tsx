@@ -70,48 +70,56 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard" exact={true}>
                     {(isActive) => (
-                        <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild>
-                            <Link href="/dashboard" onClick={closeSidebar}>
-                            <Home />
-                            <span>Panel Asesor</span>
-                            </Link>
+                      <Link href="/dashboard" passHref legacyBehavior>
+                        <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild onClick={closeSidebar}>
+                            <a>
+                              <Home />
+                              <span>Panel Asesor</span>
+                            </a>
                         </SidebarMenuButton>
+                      </Link>
                     )}
               </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/manager">
                     {(isActive) => (
-                        <SidebarMenuButton tooltip="Encargado" isActive={isActive} asChild>
-                            <Link href="/dashboard/manager" onClick={closeSidebar}>
-                            <Users />
-                            <span>Panel Encargado</span>
-                            </Link>
+                      <Link href="/dashboard/manager" passHref legacyBehavior>
+                        <SidebarMenuButton tooltip="Encargado" isActive={isActive} asChild onClick={closeSidebar}>
+                            <a>
+                              <Users />
+                              <span>Panel Encargado</span>
+                            </a>
                         </SidebarMenuButton>
+                      </Link>
                     )}
                 </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/chat">
                     {(isActive) => (
-                        <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild>
-                            <Link href="/dashboard/chat" onClick={closeSidebar}>
+                      <Link href="/dashboard/chat" passHref legacyBehavior>
+                        <SidebarMenuButton tooltip="Chats" isActive={isActive} asChild onClick={closeSidebar}>
+                           <a>
                             <MessageSquare />
                             <span>Mis Chats</span>
-                            </Link>
+                           </a>
                         </SidebarMenuButton>
+                      </Link>
                     )}
                 </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <IsActiveProvider path="/dashboard/settings">
                 {(isActive) => (
-                    <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild>
-                        <Link href="/dashboard/settings" onClick={closeSidebar}>
-                        <Settings />
-                        <span>Ajustes</span>
-                        </Link>
+                  <Link href="/dashboard/settings" passHref legacyBehavior>
+                    <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild onClick={closeSidebar}>
+                        <a>
+                          <Settings />
+                          <span>Ajustes</span>
+                        </a>
                     </SidebarMenuButton>
+                  </Link>
                 )}
               </IsActiveProvider>
             </SidebarMenuItem>
@@ -120,30 +128,34 @@ function DashboardLayoutContent({
         <SidebarFooter className="hidden md:flex">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton tooltip="Cerrar Sesión" asChild>
-                <Link href="/login" onClick={closeSidebar}>
-                  <LogOut />
-                  <span>Cerrar Sesión</span>
-                </Link>
-              </SidebarMenuButton>
+              <Link href="/login" passHref legacyBehavior>
+                  <SidebarMenuButton tooltip="Cerrar Sesión" asChild onClick={closeSidebar}>
+                    <a>
+                      <LogOut />
+                      <span>Cerrar Sesión</span>
+                    </a>
+                  </SidebarMenuButton>
+              </Link>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/settings">
                     {(isActive) => (
-                      <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild>
-                        <Link href="/dashboard/settings" onClick={closeSidebar}>
-                          <Avatar className="size-8">
-                            <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person portrait" />
-                            <AvatarFallback>U</AvatarFallback>
-                          </Avatar>
-                          <div className="flex w-full flex-col items-start text-left">
-                            <span className="font-medium">Usuario</span>
-                            <span className="text-xs text-sidebar-foreground/70">
-                              asesor@demo.com
-                            </span>
-                          </div>
-                        </Link>
-                      </SidebarMenuButton>
+                      <Link href="/dashboard/settings" passHref legacyBehavior>
+                        <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild onClick={closeSidebar}>
+                          <a>
+                            <Avatar className="size-8">
+                              <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person portrait" />
+                              <AvatarFallback>U</AvatarFallback>
+                            </Avatar>
+                            <div className="flex w-full flex-col items-start text-left">
+                              <span className="font-medium">Usuario</span>
+                              <span className="text-xs text-sidebar-foreground/70">
+                                asesor@demo.com
+                              </span>
+                            </div>
+                          </a>
+                        </SidebarMenuButton>
+                      </Link>
                     )}
                 </IsActiveProvider>
             </SidebarMenuItem>
