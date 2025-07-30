@@ -154,9 +154,11 @@ function PriorityBanner() {
     const [referralLink, setReferralLink] = useState('');
 
     useEffect(() => {
-        const asesorId = 'user123'; 
-        const link = `${window.location.origin}/register?role=encargado&ref=${asesorId}`;
-        setReferralLink(link);
+        if (typeof window !== 'undefined') {
+            const asesorId = 'user123'; 
+            const link = `${window.location.origin}/register?role=encargado&ref=${asesorId}`;
+            setReferralLink(link);
+        }
     }, []);
 
     const copyToClipboard = () => {
@@ -176,7 +178,7 @@ function PriorityBanner() {
                     <Star className="h-5 w-5 text-yellow-400 shrink-0" />
                     <AlertTitle className="font-semibold text-white">Ganá prioridad</AlertTitle>
                 </div>
-                <AlertDescription className="mt-1">
+                <AlertDescription className="mt-1 text-slate-300">
                     Si el encargado de tu edificio se suma, sos el único asesor recomendado para él.
                 </AlertDescription>
             </div>
@@ -215,7 +217,7 @@ export default function AsesorDashboard() {
       <Card className="text-center">
         <CardHeader className="p-4 md:p-6">
             <CardTitle className="text-2xl font-bold text-white">Panel de Asesor</CardTitle>
-            <CardDescription className="mt-2 max-w-2xl mx-auto text-lg">
+            <CardDescription className="mt-2 max-w-2xl mx-auto text-lg text-slate-300">
                 Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
             </CardDescription>
             <div className="pt-4">
