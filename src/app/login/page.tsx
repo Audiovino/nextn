@@ -100,9 +100,13 @@ function LoginContent() {
                  <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={180} height={40} className="object-contain" />
             </Link>
           </div>
-          <CardTitle className="text-2xl text-center text-white">Iniciar Sesión</CardTitle>
+          <CardTitle className="text-2xl text-center text-white">
+            {role === 'encargado' ? 'Acceso de Encargado' : 'Iniciar Sesión'}
+          </CardTitle>
           <CardDescription className="text-center text-slate-200">
-            {role === 'encargado' ? 'Accedé a tu panel de encargado.' : 'Accedé a tu cuenta para continuar.'}
+             {role === 'encargado'
+              ? 'Ingresá con tu cuenta, registrate con Google o creá una nueva cuenta para empezar.'
+              : 'Accedé a tu cuenta para continuar.'}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -136,14 +140,14 @@ function LoginContent() {
               </div>
               <div className="relative flex justify-center text-xs uppercase">
                 <span className="bg-card px-2 text-slate-400 backdrop-blur-sm">
-                  O CONTINUAR CON
+                  O
                 </span>
               </div>
             </div>
 
           <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn}>
             <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-            Ingresar con Google
+            Continuar con Google
           </Button>
 
            <div className="mt-4 text-center text-sm text-slate-300">
