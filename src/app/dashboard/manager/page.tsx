@@ -330,31 +330,23 @@ export default function ManagerDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-       <Card className="p-6">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div>
-            <p className="text-muted-foreground">Gestioná tus edificios y comunicá oportunidades.</p>
-          </div>
-          <div className="flex gap-2">
-            <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
-          </div>
-        </div>
-      </Card>
-      
       <Alert className="flex items-start gap-4 p-4">
         <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-1" />
         <div className="flex-1">
           <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
           <AlertDescription className="space-y-2 mt-2">
-            <p>Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b> de arriba.</p>
-            <p>Si un asesor se interesa por tu aviso, te contactará por un chat privado. En <b>Mis Chats</b> podrás ver si algún asesor te escribe para consultar sobre tu edificio.</p>
-            <Link href="/dashboard/chat">
-                <Button asChild variant="outline" className="mt-2">
-                    <a>
-                        <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
-                    </a>
-                </Button>
-            </Link>
+            <p>Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b>.</p>
+            <p>En <b>Mis Chats</b> podrás ver si algún asesor te escribe para consultar sobre tu edificio.</p>
+            <div className="flex gap-2 mt-2">
+                <Link href="/dashboard/chat" passHref>
+                    <Button asChild variant="outline">
+                        <a>
+                            <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
+                        </a>
+                    </Button>
+                </Link>
+                <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
+            </div>
           </AlertDescription>
         </div>
       </Alert>
@@ -417,5 +409,3 @@ export default function ManagerDashboard() {
     </div>
   )
 }
-
-    
