@@ -344,16 +344,6 @@ export default function ManagerDashboard() {
           </AlertDescription>
         </div>
       </Alert>
-
-      <Alert className="flex items-center gap-4">
-        <Smartphone className="h-8 w-8 text-primary shrink-0" />
-        <div>
-            <AlertTitle className="font-semibold text-white">¡Llevá EncaProp en tu Celular!</AlertTitle>
-            <AlertDescription>
-              Instalá la aplicación en tu teléfono para un acceso más rápido. Es muy fácil.
-            </AlertDescription>
-        </div>
-      </Alert>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {buildings.map(building => (
