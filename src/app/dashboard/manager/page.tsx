@@ -4,7 +4,7 @@
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Smartphone } from "lucide-react";
+import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Smartphone, MessageSquare } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -12,6 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Link from "next/link";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -331,10 +332,16 @@ export default function ManagerDashboard() {
       <Alert className="flex items-start gap-4 p-4">
         <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-1" />
         <div className="flex-1">
-            <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
-            <AlertDescription>
-              Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b> de arriba.
-            </AlertDescription>
+          <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
+          <AlertDescription className="space-y-2 mt-2">
+            <p>Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b> de arriba.</p>
+            <p>Si un asesor se interesa por tu aviso, te contactará por un chat privado. Puedes ver todas tus conversaciones en <b>Mis Chats</b>.</p>
+            <Button asChild variant="outline" className="mt-2">
+                <Link href="/dashboard/chat">
+                    <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
+                </Link>
+            </Button>
+          </AlertDescription>
         </div>
       </Alert>
 
@@ -406,5 +413,3 @@ export default function ManagerDashboard() {
     </div>
   )
 }
-
-    
