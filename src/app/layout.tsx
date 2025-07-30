@@ -30,16 +30,17 @@ export default function RootLayout({
       >
         {children}
         <Toaster />
-        <Link href="/" passHref>
-          <Button
-            variant="default"
-            size="icon"
-            className="fixed bottom-6 right-6 h-12 w-12 rounded-full shadow-2xl bg-accent hover:bg-accent/90 text-accent-foreground z-50"
-          >
+        <Button
+          asChild
+          variant="default"
+          size="icon"
+          className="fixed bottom-6 right-6 h-12 w-12 rounded-full shadow-2xl bg-accent hover:bg-accent/90 text-accent-foreground z-50"
+        >
+          <Link href="/" passHref>
             <Home className="h-6 w-6" />
             <span className="sr-only">Volver al Inicio</span>
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </body>
     </html>
   );
