@@ -98,15 +98,14 @@ function RegisterForm() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Tabs defaultValue={defaultRole} className="w-full" onValueChange={setSelectedRole}>
-                        <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border-slate-700 text-slate-300">
-                            <TabsTrigger value="asesor" className="data-[state=active]:bg-slate-700/50 data-[state=active]:text-white">Soy Asesor</TabsTrigger>
-                            <TabsTrigger value="encargado" className="data-[state=active]:bg-slate-700/50 data-[state=active]:text-white">Soy Encargado</TabsTrigger>
-                        </TabsList>
-                        <form onSubmit={handleSubmit}>
+                    <form onSubmit={handleSubmit}>
+                        <Tabs defaultValue={defaultRole} className="w-full" onValueChange={setSelectedRole}>
+                            <TabsList className="grid w-full grid-cols-2 bg-slate-800/50 border-slate-700 text-slate-300">
+                                <TabsTrigger value="asesor" className="data-[state=active]:bg-slate-700/50 data-[state=active]:text-white">Soy Asesor</TabsTrigger>
+                                <TabsTrigger value="encargado" className="data-[state=active]:bg-slate-700/50 data-[state=active]:text-white">Soy Encargado</TabsTrigger>
+                            </TabsList>
                             <TabsContent value="asesor">
                                 <div className="grid gap-4 mt-4">
-                                    {/* Asesor Fields */}
                                     <div className="grid gap-2">
                                         <Label htmlFor="email-asesor" className="text-slate-100">Email</Label>
                                         <Input id="email-asesor" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" />
@@ -124,7 +123,6 @@ function RegisterForm() {
                             </TabsContent>
                             <TabsContent value="encargado">
                                 <div className="grid gap-4 mt-4">
-                                    {/* Encargado Fields */}
                                     <div className="grid gap-2">
                                         <Label htmlFor="email-encargado" className="text-slate-100">Email</Label>
                                         <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300"/>
@@ -136,19 +134,20 @@ function RegisterForm() {
                                     </div>
                                 </div>
                             </TabsContent>
-                            
-                            <div className="items-top flex space-x-2 mt-4">
-                                <Checkbox id="tos" required />
-                                <div className="grid gap-1.5 leading-none">
-                                    <label htmlFor="tos" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"> Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.</label>
-                                </div>
+                        </Tabs>
+                        
+                        <div className="items-top flex space-x-2 mt-4">
+                            <Checkbox id="tos" required />
+                            <div className="grid gap-1.5 leading-none">
+                                <label htmlFor="tos" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"> Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.</label>
                             </div>
-                            
-                            <div className="mt-6 text-center">
-                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Crear cuenta</Button>
-                            </div>
-                        </form>
-                    </Tabs>
+                        </div>
+                        
+                        <div className="mt-6 text-center">
+                            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">Crear cuenta</Button>
+                        </div>
+                    </form>
+
                     <div className="relative my-4">
                         <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
                         <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O REGISTRARSE CON</span></div>
@@ -178,5 +177,3 @@ export default function RegisterPage() {
     </Suspense>
   )
 }
-
-    
