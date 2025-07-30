@@ -373,7 +373,7 @@ export default function ManagerDashboard() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-1">
               <Separator className="mb-4" />
               {building.notices.length > 0 ? (
                 <ul className="space-y-3">
