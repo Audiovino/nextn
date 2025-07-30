@@ -118,7 +118,7 @@ function CreateBuildingDialog({ onBuildingCreated }: { onBuildingCreated: (build
   return (
      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-            <Button>
+            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
               <PlusCircle className="mr-2 h-4 w-4" /> Añadir Edificio
             </Button>
         </DialogTrigger>
@@ -214,7 +214,7 @@ function CreateNoticeDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-          <Button variant="outline" className="w-full">
+          <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
               <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla
           </Button>
       </DialogTrigger>
@@ -338,11 +338,9 @@ export default function ManagerDashboard() {
             <p>Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b>.</p>
             <p>En <b>Mis Chats</b> podrás ver si algún asesor te escribe para consultar sobre tu edificio.</p>
             <div className="flex gap-2 mt-2">
-                <Link href="/dashboard/chat" passHref>
-                    <Button asChild variant="outline">
-                        <a>
-                            <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
-                        </a>
+                <Link href="/dashboard/chat">
+                    <Button variant="outline">
+                      <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
                     </Button>
                 </Link>
                 <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
