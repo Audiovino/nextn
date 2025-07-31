@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Copy, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import QRCode from "qrcode.react";
+import { default as QRCode } from "qrcode.react";
 import { toPng } from 'html-to-image';
 
 export default function InvitePage() {
