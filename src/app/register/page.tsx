@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link"
@@ -86,7 +85,6 @@ function RegisterForm({ role }: { role: string }) {
             </div>
             <Card className="mx-auto max-w-md w-full z-10 bg-black/20 backdrop-blur-sm border border-white/10 text-white">
                 <CardHeader>
-                    <CardTitle className="text-3xl text-center text-white">Crear Cuenta de Asesor</CardTitle>
                     <CardDescription className="text-center text-slate-200">
                        Ingresá tus datos para empezar a conectar.
                     </CardDescription>
