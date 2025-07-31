@@ -2,18 +2,17 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { QRCode } from "@/components/qr-code";
 import { Copy, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { toPng } from 'html-to-image';
 
 export default function InvitePage() {
   const [inviteLink, setInviteLink] = React.useState("");
-  const qrCodeRef = React.useRef<HTMLDivElement>(null);
+  const qrImageUrl = "https://i.ibb.co/dG9fLg8/qr-code-instagram.png"; 
   const { toast } = useToast();
 
   React.useEffect(() => {
@@ -38,28 +37,14 @@ export default function InvitePage() {
     });
   };
 
-  const handleDownloadQR = React.useCallback(() => {
-    if (qrCodeRef.current === null) {
-      return;
-    }
-
-    toPng(qrCodeRef.current, { cacheBust: true, backgroundColor: '#ffffff' })
-      .then((dataUrl) => {
-        const link = document.createElement('a');
-        link.download = 'encaprop-invitacion-qr.png';
-        link.href = dataUrl;
-        link.click();
-      })
-      .catch((err) => {
-        console.error(err);
-        toast({
-            variant: "destructive",
-            title: "Error al descargar",
-            description: "No se pudo generar la imagen del QR.",
-        });
-      });
-  }, [qrCodeRef, toast]);
-
+  const handleDownloadQR = () => {
+    const link = document.createElement('a');
+    link.href = qrImageUrl;
+    link.download = 'encaprop-invitacion-instagram-qr.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const handleShareOnWhatsApp = () => {
     if (!inviteLink) return;
@@ -77,12 +62,14 @@ export default function InvitePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row items-center gap-6">
-          <div ref={qrCodeRef} className="p-4 border rounded-lg bg-card">
-            {inviteLink ? (
-              <QRCode value={inviteLink} size={160} />
-            ) : (
-              <div className="w-[160px] h-[160px] bg-muted rounded-md animate-pulse" />
-            )}
+          <div className="p-4 border rounded-lg bg-card">
+              <Image 
+                src={qrImageUrl} 
+                alt="Código QR de Instagram"
+                width={160}
+                height={160}
+                className="rounded-md"
+              />
           </div>
           <div className="flex-1 text-center md:text-left">
             <h3 className="font-semibold text-lg">Tu QR Personal</h3>

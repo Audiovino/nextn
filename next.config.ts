@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  images: { // <-- Sección de imágenes (única)
+  images: { 
     remotePatterns: [
       {
         protocol: 'https',
@@ -17,17 +17,15 @@ const nextConfig: NextConfig = {
         port: '',
         pathname: '/**',
       },
-      { // <-- Patrón para i.ibb.co
+      { 
         protocol: 'https',
         hostname: 'i.ibb.co',
         port: '',
         pathname: '/**',
       },
-
-      // <-- ¡Este bloque ya no está comentado y está activo!
       {
         protocol: 'https',
-        hostname: 'firebasestorage.googleapis.com', // <--- Este hostname ahora será leído por Next.js
+        hostname: 'firebasestorage.googleapis.com', 
         port: '',
         pathname: '/**',
       },
@@ -36,6 +34,6 @@ const nextConfig: NextConfig = {
   experimental: {
   },
 
-}; // <-- Asegúrate de que la llave de cierre del objeto nextConfig esté aquí
+}; 
 
 export default nextConfig;
