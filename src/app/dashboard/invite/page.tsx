@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Copy, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { default as QRCode } from "qrcode.react";
+import { QRCodeCanvas } from "qrcode.react";
 import { toPng } from 'html-to-image';
 
 export default function InvitePage() {
@@ -75,7 +75,7 @@ export default function InvitePage() {
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row items-center gap-6">
           <div ref={qrCodeRef} className="bg-white p-2 rounded-lg">
-             <QRCode value={qrUrl} size={144} />
+             <QRCodeCanvas value={qrUrl} size={144} />
           </div>
           <div className="flex-1 text-center md:text-left">
             <h3 className="font-semibold text-lg">Tu QR Personal</h3>
