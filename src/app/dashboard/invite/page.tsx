@@ -62,13 +62,12 @@ export default function InvitePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row items-center gap-6">
-          <div className="p-4 border rounded-lg bg-card">
+          <div className="relative w-40 h-40 p-4 border rounded-lg bg-card">
               <Image 
                 src={qrImageUrl} 
                 alt="Código QR de Instagram"
-                width={160}
-                height={160}
-                className="rounded-md"
+                fill
+                className="rounded-md object-contain"
               />
           </div>
           <div className="flex-1 text-center md:text-left">
