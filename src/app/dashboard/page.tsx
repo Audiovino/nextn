@@ -230,18 +230,18 @@ export default function AsesorDashboard() {
   return (
     <div className="flex flex-col h-full gap-6 text-white">
       <Card>
-        <CardHeader className="text-center p-4 md:p-6">
-            <CardTitle className="text-2xl font-bold text-white">Panel de Asesor</CardTitle>
-             <Alert className="border-0 p-0 mt-4 text-left">
+        <CardHeader className="p-4 md:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+                <CardTitle className="text-2xl font-bold text-white">Panel de Asesor</CardTitle>
+                <CreateRequestDialog />
+            </div>
+             <Alert className="border-0 p-0 text-left">
                 <AlertDescription className="space-y-3">
                     <p className="flex items-start"><Search className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Buscá Oportunidades:</b> Usá la barra de búsqueda y los filtros para encontrar avisos en tu zona de interés.</span></p>
                     <p className="flex items-start"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Creá Pedidos:</b> Hacéle saber a los encargados qué tipo de propiedades estás buscando para tus clientes.</span></p>
                     <p className="flex items-start"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Contactá Encargados:</b> Iniciá un chat privado y seguro para obtener más detalles sobre una oportunidad.</span></p>
                 </AlertDescription>
             </Alert>
-            <div className="pt-6">
-                <CreateRequestDialog />
-            </div>
         </CardHeader>
       </Card>
       
