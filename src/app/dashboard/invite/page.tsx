@@ -2,23 +2,26 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Copy, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import QRCode from "qrcode.react";
+import { toPng } from 'html-to-image';
 
 export default function InvitePage() {
   const [inviteLink, setInviteLink] = React.useState("");
-  const qrImageUrl = "https://i.ibb.co/dG9fLg8/qr-code-instagram.png"; 
+  const qrCodeRef = React.useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
+  const qrUrl = "https://6000-firebase-studio-1753201281851.cluster-duylic2g3fbzerqpzxxbw6helm.cloudworkstations.dev/register";
+
   React.useEffect(() => {
-    const link = `${window.location.origin}/register`;
-    setInviteLink(link);
-  }, []);
+    // This effect now only sets the text input value, as the QR code has a static URL.
+    setInviteLink(qrUrl);
+  }, [qrUrl]);
 
   const handleCopyToClipboard = () => {
     if (!inviteLink) return;
@@ -37,13 +40,22 @@ export default function InvitePage() {
     });
   };
 
-  const handleDownloadQR = () => {
-    const link = document.createElement('a');
-    link.href = qrImageUrl;
-    link.download = 'encaprop-invitacion-instagram-qr.png';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const handleDownloadQR = async () => {
+    if (!qrCodeRef.current) {
+        toast({ variant: "destructive", title: "Error", description: "No se pudo encontrar el código QR para descargar." });
+        return;
+    }
+
+    try {
+        const dataUrl = await toPng(qrCodeRef.current, { cacheBust: true });
+        const link = document.createElement('a');
+        link.download = 'encaprop-invitacion-qr.png';
+        link.href = dataUrl;
+        link.click();
+    } catch (err) {
+        console.error('Failed to download QR code: ', err);
+        toast({ variant: "destructive", title: "Error", description: "No se pudo descargar el código QR." });
+    }
   };
 
   const handleShareOnWhatsApp = () => {
@@ -62,13 +74,8 @@ export default function InvitePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row items-center gap-6">
-          <div className="relative w-40 h-40 p-4 border rounded-lg bg-card">
-              <Image 
-                src={qrImageUrl} 
-                alt="Código QR de Instagram"
-                fill
-                className="rounded-md object-contain"
-              />
+          <div ref={qrCodeRef} className="bg-white p-2 rounded-lg">
+             <QRCode value={qrUrl} size={144} />
           </div>
           <div className="flex-1 text-center md:text-left">
             <h3 className="font-semibold text-lg">Tu QR Personal</h3>
