@@ -332,7 +332,7 @@ export default function ManagerDashboard() {
     <div className="flex flex-col gap-6">
       <Alert className="flex items-start gap-4 p-4">
         <AlertTriangle className="h-5 w-5 text-amber-400 shrink-0 mt-1" />
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <AlertTitle className="font-semibold text-white">¿Cómo usar este panel?</AlertTitle>
           <AlertDescription className="space-y-2 mt-2">
             <p>Usá <b>Anotar Charla</b> en una tarjeta para registrar una novedad en ese edificio. Para añadir un nuevo edificio a tu lista, usá el botón <b>+ Añadir Edificio</b>.</p>
