@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, PlusCircle, Star, Copy } from "lucide-react";
+import { Search, PlusCircle, Star, Copy, MessageSquare, Building } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -229,13 +229,17 @@ export default function AsesorDashboard() {
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
-      <Card className="text-center">
-        <CardHeader className="p-4 md:p-6">
+      <Card>
+        <CardHeader className="text-center p-4 md:p-6">
             <CardTitle className="text-2xl font-bold text-white">Panel de Asesor</CardTitle>
-            <CardDescription className="mt-2 max-w-2xl mx-auto text-lg text-slate-300">
-                Este es tu centro de operaciones. Buscá oportunidades por zona, filtrá por tipo de operación y creá pedidos personalizados para que los encargados sepan qué estás buscando.
-            </CardDescription>
-            <div className="pt-4">
+             <Alert className="border-0 p-0 mt-4 text-left">
+                <AlertDescription className="space-y-3">
+                    <p className="flex items-start"><Search className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Buscá Oportunidades:</b> Usá la barra de búsqueda y los filtros para encontrar avisos en tu zona de interés.</span></p>
+                    <p className="flex items-start"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Creá Pedidos:</b> Hacéle saber a los encargados qué tipo de propiedades estás buscando para tus clientes.</span></p>
+                    <p className="flex items-start"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Contactá Encargados:</b> Iniciá un chat privado y seguro para obtener más detalles sobre una oportunidad.</span></p>
+                </AlertDescription>
+            </Alert>
+            <div className="pt-6">
                 <CreateRequestDialog />
             </div>
         </CardHeader>
@@ -277,3 +281,4 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+ 
