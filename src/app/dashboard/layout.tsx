@@ -71,7 +71,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard" exact={true}>
                     {(isActive) => (
                       <SidebarMenuButton asChild tooltip="Panel Asesor" isActive={isActive} onClick={closeSidebar}>
-                        <Link href="/dashboard">
+                        <Link href="/dashboard" className="flex items-center gap-2">
                           <Home />
                           <span>Panel Asesor</span>
                         </Link>
@@ -83,7 +83,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard/manager">
                     {(isActive) => (
                       <SidebarMenuButton asChild tooltip="Panel Encargado" isActive={isActive} onClick={closeSidebar}>
-                        <Link href="/dashboard/manager">
+                        <Link href="/dashboard/manager" className="flex items-center gap-2">
                           <Users />
                           <span>Panel Encargado</span>
                         </Link>
@@ -95,7 +95,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard/chat">
                     {(isActive) => (
                        <SidebarMenuButton asChild tooltip="Mis Chats" isActive={isActive} onClick={closeSidebar}>
-                          <Link href="/dashboard/chat">
+                          <Link href="/dashboard/chat" className="flex items-center gap-2">
                             <MessageSquare />
                             <span>Mis Chats</span>
                           </Link>
@@ -107,7 +107,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard/videotutorials">
                   {(isActive) => (
                     <SidebarMenuButton asChild tooltip="Videotutoriales" isActive={isActive} onClick={closeSidebar}>
-                      <Link href="/dashboard/videotutorials">
+                      <Link href="/dashboard/videotutorials" className="flex items-center gap-2">
                           <Video />
                           <span>Videotutoriales</span>
                       </Link>
@@ -119,7 +119,7 @@ function DashboardLayoutContent({
               <IsActiveProvider path="/dashboard/settings">
                 {(isActive) => (
                   <SidebarMenuButton asChild tooltip="Ajustes" isActive={isActive} onClick={closeSidebar}>
-                    <Link href="/dashboard/settings">
+                    <Link href="/dashboard/settings" className="flex items-center gap-2">
                         <Settings />
                         <span>Ajustes</span>
                     </Link>
@@ -129,7 +129,7 @@ function DashboardLayoutContent({
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Cerrar Sesión" onClick={closeSidebar}>
-                  <Link href="/login">
+                  <Link href="/login" className="flex items-center gap-2">
                       <LogOut />
                       <span>Cerrar Sesión</span>
                   </Link>
@@ -143,7 +143,7 @@ function DashboardLayoutContent({
                 <IsActiveProvider path="/dashboard/settings">
                     {(isActive) => (
                         <SidebarMenuButton asChild variant="outline" size="lg" isActive={isActive} onClick={closeSidebar}>
-                          <Link href="/dashboard/settings">
+                          <Link href="/dashboard/settings" className="flex items-center gap-2">
                             <Avatar className="size-8">
                               <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person portrait" />
                               <AvatarFallback>U</AvatarFallback>
