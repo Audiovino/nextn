@@ -70,12 +70,10 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard" exact={true}>
                     {(isActive) => (
-                      <Link href="/dashboard" passHref>
-                        <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} asChild onClick={closeSidebar}>
-                            <a>
-                              <Home />
-                              <span>Panel Asesor</span>
-                            </a>
+                      <Link href="/dashboard" passHref asChild>
+                        <SidebarMenuButton tooltip="Panel Asesor" isActive={isActive} onClick={closeSidebar}>
+                            <Home />
+                            <span>Panel Asesor</span>
                         </SidebarMenuButton>
                       </Link>
                     )}
@@ -84,12 +82,10 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/manager">
                     {(isActive) => (
-                      <Link href="/dashboard/manager" passHref>
-                        <SidebarMenuButton tooltip="Panel Encargado" isActive={isActive} asChild onClick={closeSidebar}>
-                            <a>
-                              <Users />
-                              <span>Panel Encargado</span>
-                            </a>
+                      <Link href="/dashboard/manager" passHref asChild>
+                        <SidebarMenuButton tooltip="Panel Encargado" isActive={isActive} onClick={closeSidebar}>
+                            <Users />
+                            <span>Panel Encargado</span>
                         </SidebarMenuButton>
                       </Link>
                     )}
@@ -98,12 +94,10 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/chat">
                     {(isActive) => (
-                      <Link href="/dashboard/chat" passHref>
-                        <SidebarMenuButton tooltip="Mis Chats" isActive={isActive} asChild onClick={closeSidebar}>
-                           <a>
+                      <Link href="/dashboard/chat" passHref asChild>
+                        <SidebarMenuButton tooltip="Mis Chats" isActive={isActive} onClick={closeSidebar}>
                             <MessageSquare />
                             <span>Mis Chats</span>
-                           </a>
                         </SidebarMenuButton>
                       </Link>
                     )}
@@ -112,24 +106,20 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
               <IsActiveProvider path="/dashboard/settings">
                 {(isActive) => (
-                  <Link href="/dashboard/settings" passHref>
-                    <SidebarMenuButton tooltip="Ajustes" isActive={isActive} asChild onClick={closeSidebar}>
-                        <a>
-                          <Settings />
-                          <span>Ajustes</span>
-                        </a>
+                  <Link href="/dashboard/settings" passHref asChild>
+                    <SidebarMenuButton tooltip="Ajustes" isActive={isActive} onClick={closeSidebar}>
+                        <Settings />
+                        <span>Ajustes</span>
                     </SidebarMenuButton>
                   </Link>
                 )}
               </IsActiveProvider>
             </SidebarMenuItem>
              <SidebarMenuItem>
-              <Link href="/login" passHref>
-                  <SidebarMenuButton tooltip="Cerrar Sesión" asChild onClick={closeSidebar}>
-                    <a>
+              <Link href="/login" passHref asChild>
+                  <SidebarMenuButton tooltip="Cerrar Sesión" onClick={closeSidebar}>
                       <LogOut />
                       <span>Cerrar Sesión</span>
-                    </a>
                   </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -140,9 +130,8 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/settings">
                     {(isActive) => (
-                      <Link href="/dashboard/settings" passHref>
-                        <SidebarMenuButton variant="outline" size="lg" isActive={isActive} asChild onClick={closeSidebar}>
-                          <a>
+                      <Link href="/dashboard/settings" passHref asChild>
+                        <SidebarMenuButton variant="outline" size="lg" isActive={isActive} onClick={closeSidebar}>
                             <Avatar className="size-8">
                               <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person portrait" />
                               <AvatarFallback>U</AvatarFallback>
@@ -153,7 +142,6 @@ function DashboardLayoutContent({
                                 asesor@demo.com
                               </span>
                             </div>
-                          </a>
                         </SidebarMenuButton>
                       </Link>
                     )}
