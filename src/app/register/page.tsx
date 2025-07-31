@@ -3,7 +3,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -42,8 +42,8 @@ function RegisterForm({ role }: { role: string }) {
                 title: "¡Registro exitoso!",
                 description: "Te hemos redirigido para que inicies sesión.",
             });
-            // Redirect to login page with role pre-filled for correct redirection after login
-            router.push(`/login?role=${defaultRole}&message=¡Registro completo! Ahora podés ingresar.`);
+            // Redirect to a unified login page
+            router.push(`/login?message=¡Registro completo! Ahora podés ingresar.`);
         } else {
              toast({
                 variant: "destructive",
@@ -130,7 +130,7 @@ function RegisterForm({ role }: { role: string }) {
                     </Button>
                     <div className="mt-4 text-center text-sm text-slate-300">
                         ¿Ya tenés una cuenta?{" "}
-                        <Link href={`/login?role=${defaultRole}`} className="underline hover:text-primary">
+                        <Link href="/login" className="underline hover:text-primary">
                             Ingresar
                         </Link>
                     </div>
@@ -141,15 +141,18 @@ function RegisterForm({ role }: { role: string }) {
 }
 
 function RegisterPageContent() {
-    const searchParams = useSearchParams();
-    const role = searchParams.get("role") || 'asesor';
+    const router = useRouter();
+    // This component no longer needs to read searchParams directly for rendering logic.
+    // We can assume if the user is on this page, they are trying to register.
+    // The link from the homepage for "Soy Asesor" will bring them here.
+    // We can default the role to "asesor" for now or make it more robust if an "encargado" registration form is needed later.
+    const role = 'asesor'; // Simplified: this page is now dedicated to 'asesor' registration
     return <RegisterForm role={role} />;
 }
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center">Cargando...</div>}>
-      <RegisterPageContent />
-    </Suspense>
+    // No Suspense needed if we're not using useSearchParams directly in the child
+    <RegisterPageContent />
   );
 }

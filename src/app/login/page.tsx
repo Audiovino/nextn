@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -18,49 +18,61 @@ import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import React, { Suspense } from "react";
 
-// Función simulada de sign-in (podés mejorarla después)
+// --- Simulated Functions ---
+// In a real app, you'd fetch the user's role from your database after authentication.
+async function getRoleFromDatabase(email: string): Promise<'asesor' | 'encargado'> {
+    console.log(`Fetching role for ${email}...`);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    if (email.toLowerCase() === 'asesor@demo.com') {
+        return 'asesor';
+    }
+    // Default to 'encargado' for any other user in this simulation
+    return 'encargado';
+}
+
 async function signInWithGoogle() {
   console.log("Signing in with Google...");
-  // En una app real, aquí iría la lógica de Firebase Auth
-  return { success: true };
+  // Simulate successful Google sign-in
+  return { success: true, user: { email: 'user.google@example.com' } };
 }
 
-async function signInWithEmail() {
-    console.log("Signing in with Email...");
-    // En una app real, aquí iría la lógica de Firebase Auth
-    return { success: true };
+async function signInWithEmail(email: string) {
+    console.log(`Signing in with ${email}...`);
+    // Simulate successful email sign-in
+    return { success: true, user: { email } };
 }
+// --- End Simulated Functions ---
 
 
-// Componente separado que usa useSearchParams
 function LoginContent() {
-  const searchParams = useSearchParams();
   const router = useRouter();
   const { toast } = useToast();
+  const [email, setEmail] = React.useState("");
 
-  const role = searchParams.get("role") || 'asesor'; // Default to 'asesor'
-  const message = searchParams.get("message");
-  
-  const handleSuccess = () => {
-    // --- Role-based access control ---
+  const handleSuccess = async (userEmail: string) => {
+    // 1. Get user role from DB (simulated)
+    const role = await getRoleFromDatabase(userEmail);
+    
+    // 2. Save role to localStorage
     if (typeof window !== "undefined") {
       localStorage.setItem('userRole', role);
     }
-    // --- End role-based access control ---
-
+    
+    // 3. Redirect to the correct dashboard
+    const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+    
     toast({
         title: "¡Bienvenido/a de nuevo!",
         description: "Has iniciado sesión correctamente.",
     });
-    // Redirigir basado en el rol
-    const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+
     router.push(redirectPath);
   }
 
   const handleGoogleSignIn = async () => {
     const result = await signInWithGoogle();
-    if (result.success) {
-      handleSuccess();
+    if (result.success && result.user) {
+      await handleSuccess(result.user.email);
     } else {
        toast({
         variant: "destructive",
@@ -72,9 +84,9 @@ function LoginContent() {
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await signInWithEmail();
-     if (result.success) {
-      handleSuccess();
+    const result = await signInWithEmail(email);
+     if (result.success && result.user) {
+      await handleSuccess(result.user.email);
     } else {
        toast({
         variant: "destructive",
@@ -101,24 +113,25 @@ function LoginContent() {
             </Link>
           </div>
           <CardTitle className="text-2xl text-center text-white">
-            {role === 'encargado' ? 'Acceso de Encargado' : 'Iniciar Sesión'}
+            Iniciar Sesión
           </CardTitle>
           <CardDescription className="text-center text-slate-200">
-             {role === 'encargado'
-              ? 'Ingresá con tu cuenta, registrate con Google o creá una nueva cuenta para empezar.'
-              : 'Accedé a tu cuenta para continuar.'}
+             Accedé a tu cuenta para continuar.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {message && (
-            <div className="bg-green-500/20 border border-green-500/50 text-green-200 text-sm rounded-md p-3 text-center mb-4">
-                {message}
-            </div>
-          )}
           <form onSubmit={handleEmailSignIn} className="space-y-4">
             <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" />
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="tu@email.com" 
+                  required 
+                  className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" 
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
             </div>
              <div className="grid gap-2">
                 <div className="flex items-center">
@@ -152,7 +165,7 @@ function LoginContent() {
 
            <div className="mt-4 text-center text-sm text-slate-300">
             ¿No tenés una cuenta?{" "}
-            <Link href={`/register${role ? `?role=${role}` : ''}`} className="underline hover:text-primary">
+            <Link href="/register" className="underline hover:text-primary">
               Crear cuenta
             </Link>
           </div>
@@ -162,7 +175,6 @@ function LoginContent() {
   );
 }
 
-// Componente principal con Suspense
 export default function LoginPage() {
   return (
     <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center">Cargando...</div>}>
