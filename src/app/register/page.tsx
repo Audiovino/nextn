@@ -3,14 +3,14 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Home } from "lucide-react";
-import React, { Suspense } from "react";
+import React from "react";
 import { useToast } from "@/hooks/use-toast";
 
 // --- Mock Functions ---
@@ -43,7 +43,7 @@ function RegisterForm({ role }: { role: string }) {
                 description: "Te hemos redirigido para que inicies sesión.",
             });
             // Redirect to a unified login page
-            router.push(`/login?message=¡Registro completo! Ahora podés ingresar.`);
+            router.push(`/login`);
         } else {
              toast({
                 variant: "destructive",
@@ -111,7 +111,12 @@ function RegisterForm({ role }: { role: string }) {
                         <div className="items-top flex space-x-2 mt-4">
                             <Checkbox id="tos" required />
                             <div className="grid gap-1.5 leading-none">
-                                <label htmlFor="tos" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"> Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.</label>
+                                <label
+                                htmlFor="tos"
+                                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100"
+                                >
+                                Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
+                                </label>
                             </div>
                         </div>
                         <div className="mt-6 text-center">
@@ -140,19 +145,18 @@ function RegisterForm({ role }: { role: string }) {
     );
 }
 
+
 function RegisterPageContent() {
-    const router = useRouter();
-    // This component no longer needs to read searchParams directly for rendering logic.
-    // We can assume if the user is on this page, they are trying to register.
-    // The link from the homepage for "Soy Asesor" will bring them here.
-    // We can default the role to "asesor" for now or make it more robust if an "encargado" registration form is needed later.
-    const role = 'asesor'; // Simplified: this page is now dedicated to 'asesor' registration
+    const searchParams = useSearchParams();
+    const role = searchParams.get('role') || 'asesor';
     return <RegisterForm role={role} />;
 }
 
+
 export default function RegisterPage() {
   return (
-    // No Suspense needed if we're not using useSearchParams directly in the child
-    <RegisterPageContent />
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center">Cargando...</div>}>
+      <RegisterPageContent />
+    </Suspense>
   );
 }
