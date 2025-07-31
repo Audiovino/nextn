@@ -1,4 +1,3 @@
-
 "use client"
 import Link from "next/link"
 import Image from "next/image"
@@ -8,7 +7,8 @@ import {
   MessageSquare,
   Settings,
   LogOut,
-  Gift
+  Gift,
+  Video
 } from "lucide-react"
 import {
   Sidebar,
@@ -70,24 +70,24 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard" exact={true}>
                     {(isActive) => (
-                        <SidebarMenuButton asChild tooltip="Panel Asesor" isActive={isActive} onClick={closeSidebar}>
-                          <Link href="/dashboard">
-                            <Home />
-                            <span>Panel Asesor</span>
-                          </Link>
-                        </SidebarMenuButton>
+                      <SidebarMenuButton asChild tooltip="Panel Asesor" isActive={isActive} onClick={closeSidebar}>
+                        <Link href="/dashboard">
+                          <Home />
+                          <span>Panel Asesor</span>
+                        </Link>
+                      </SidebarMenuButton>
                     )}
               </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/manager">
                     {(isActive) => (
-                        <SidebarMenuButton asChild tooltip="Panel Encargado" isActive={isActive} onClick={closeSidebar}>
-                          <Link href="/dashboard/manager">
-                            <Users />
-                            <span>Panel Encargado</span>
-                          </Link>
-                        </SidebarMenuButton>
+                      <SidebarMenuButton asChild tooltip="Panel Encargado" isActive={isActive} onClick={closeSidebar}>
+                        <Link href="/dashboard/manager">
+                          <Users />
+                          <span>Panel Encargado</span>
+                        </Link>
+                      </SidebarMenuButton>
                     )}
                 </IsActiveProvider>
             </SidebarMenuItem>
@@ -101,6 +101,18 @@ function DashboardLayoutContent({
                           </Link>
                         </SidebarMenuButton>
                     )}
+                </IsActiveProvider>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <IsActiveProvider path="/dashboard/videotutorials">
+                  {(isActive) => (
+                    <SidebarMenuButton asChild tooltip="Videotutoriales" isActive={isActive} onClick={closeSidebar}>
+                      <Link href="/dashboard/videotutorials">
+                          <Video />
+                          <span>Videotutoriales</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  )}
                 </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>

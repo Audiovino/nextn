@@ -25,6 +25,9 @@ function getTitleFromPathname(pathname: string) {
              if (lastSegment === 'chat') {
                 currentTitle = 'Mis Chats';
             }
+             if (lastSegment === 'videotutorials') {
+                currentTitle = 'Videotutoriales';
+            }
         }
     }
     
