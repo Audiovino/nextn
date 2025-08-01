@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from 'react';
@@ -20,7 +21,6 @@ const slides = [
             website: "www.encaprop.com"
         }
     },
-    // You can add more slides here as objects
     {
         title: "Cómo Funciona",
         subtitle: "Un Proceso Sencillo en 3 Pasos",
@@ -109,7 +109,7 @@ const Slide = ({ slideData, isActive }: { slideData: typeof slides[0], isActive:
 );
 
 
-export function Slideshow() {
+export function Slideshow({ children }: { children?: React.ReactNode }) {
     const [currentSlide, setCurrentSlide] = useState(0);
 
     const nextSlide = () => {
@@ -121,6 +121,7 @@ export function Slideshow() {
     };
 
     return (
+      <div>
         <div className="relative w-full aspect-video overflow-hidden rounded-lg shadow-2xl">
             <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
             <UrbanBg />
@@ -162,7 +163,9 @@ export function Slideshow() {
                 <ChevronRight className="h-6 w-6" />
                 <span className="sr-only">Next Slide</span>
             </Button>
-
         </div>
+        {children && <div className="mt-6">{children}</div>}
+      </div>
     );
 }
+
