@@ -314,10 +314,7 @@ export default function ManagerDashboard() {
     setBuildings(currentBuildings => 
       currentBuildings.map(building => {
         if (building.id === buildingId) {
-          // Si el primer aviso es "Sin Novedades", lo reemplazamos. Si no, añadimos el nuevo.
-          const newNotices = building.notices.length === 1 && building.notices[0].type === "Sin Novedades"
-            ? [notice]
-            : [...building.notices, notice];
+          const newNotices = [...building.notices, notice];
           return { ...building, notices: newNotices };
         }
         return building;
@@ -333,20 +330,26 @@ export default function ManagerDashboard() {
     <div className="flex flex-col gap-6">
        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <Alert className="flex flex-col items-start gap-4 p-4">
-                <div className="flex-1 min-w-0">
-                <AlertTitle className="font-semibold text-white text-lg">Guía Rápida para Encargados</AlertTitle>
-                <AlertDescription className="space-y-3 mt-3 text-base">
-                    <p className="flex items-start"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás. Solo podés gestionar uno.</span></p>
-                    <p className="flex items-start"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Usá "Anotar Charla" para registrar novedades (venta, compra, etc.). Podés añadir múltiples avisos para tu edificio.</span></p>
-                    <p className="flex items-start"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Gestionar Chats:</b> Si un asesor se interesa por un aviso, te contactará. Verás los mensajes en "Mis Chats".</span></p>
-                </AlertDescription>
-                </div>
-                 <Button asChild variant="outline" className="w-full mt-2">
-                    <Link href="/dashboard/chat" className="flex items-center gap-2">
-                        <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
-                    </Link>
-                </Button>
+              <AlertTitle className="font-semibold text-white text-lg">Guía Rápida para Encargados</AlertTitle>
+              <AlertDescription className="w-full space-y-4 text-base">
+                  <div className="flex justify-between items-center">
+                      <p className="flex items-start flex-1"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás.</span></p>
+                  </div>
+                   <div className="flex justify-between items-center">
+                      <p className="flex items-start flex-1"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Registrá novedades (venta, compra, etc.).</span></p>
+                       <Button variant="outline" size="sm" disabled={buildings.length === 0}>
+                         Anotar Charla
+                       </Button>
+                  </div>
+                  <div className="flex justify-between items-center">
+                       <p className="flex items-start flex-1"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Gestionar Chats:</b> Respondé a los asesores interesados.</span></p>
+                       <Button asChild variant="outline" size="sm">
+                          <Link href="/dashboard/chat">Ir a Chats</Link>
+                      </Button>
+                  </div>
+              </AlertDescription>
             </Alert>
+
             {buildings.length === 0 && (
                 <Card className="flex flex-col items-center justify-center text-center p-8">
                     <CardTitle>¡Bienvenido!</CardTitle>
@@ -425,3 +428,6 @@ export default function ManagerDashboard() {
     
 
 
+
+
+    
