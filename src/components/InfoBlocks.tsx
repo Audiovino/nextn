@@ -7,7 +7,7 @@ import { Video } from "lucide-react";
 const InfoCard = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <div className="bg-black/20 backdrop-blur-sm border border-white/10 rounded-2xl shadow-lg p-8 h-full flex flex-col">
     <h3 className="text-2xl font-bold text-white mb-4">{title}</h3>
-    <div className="space-y-3 text-slate-200 flex-grow">
+    <div className="space-y-3 text-white flex-grow">
       {children}
     </div>
   </div>
@@ -20,7 +20,7 @@ export function InfoBlocks() {
         <p>
           EncaProp es solo el <strong>primer contacto</strong>. La exclusiva y la gestión siguen siendo tuyas. El encargado no firma nada ni habla de precios.
         </p>
-        <p className="text-sm italic">
+        <p className="text-sm italic text-slate-300">
           *EncaProp no intermedia ni sustituye a las inmobiliarias.
         </p>
       </InfoCard>
@@ -29,7 +29,7 @@ export function InfoBlocks() {
           <p>
             Toca "Publicar aviso", elige piso alto / medio / bajo y listo: <strong>sin nombre, sin precio, sin drama.</strong>
           </p>
-          <p className="text-sm italic">
+          <p className="text-sm italic text-slate-300">
             Se borra automáticamente a los 7 días si no pasa nada.
           </p>
           <div className="mt-4 pt-4 border-t border-white/10">
