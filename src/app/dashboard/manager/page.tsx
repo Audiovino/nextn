@@ -126,7 +126,7 @@ function CreateBuildingDialog({ onBuildingCreated }: { onBuildingCreated: (build
             <DialogHeader>
               <DialogTitle>Añadir tu edificio a la lista</DialogTitle>
               <DialogDescription>
-                  Ingresá la dirección y el barrio del edificio que administrás. Solo podés gestionar un edificio.
+                  Ingresá la dirección completa (Calle y Número) y el barrio del edificio que administrás. Solo podés gestionar un edificio.
               </DialogDescription>
             </DialogHeader>
             <Form {...form}>
@@ -331,28 +331,34 @@ export default function ManagerDashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Alert className="flex flex-col items-start gap-4 p-4">
-        <div className="flex-1 min-w-0">
-          <AlertTitle className="font-semibold text-white text-lg">Guía Rápida para Encargados</AlertTitle>
-          <AlertDescription className="space-y-3 mt-3 text-base">
-            <p className="flex items-start"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Usá "Anotar Charla" para registrar novedades (venta, compra, etc.). Podés añadir múltiples avisos para tu edificio.</span></p>
-            <p className="flex items-start"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás. Solo podés gestionar uno.</span></p>
-            <p className="flex items-start"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Gestionar Chats:</b> Si un asesor se interesa por un aviso, te contactará. Verás los mensajes en "Mis Chats".</span></p>
-          </AlertDescription>
-        </div>
-        <div className="flex flex-col sm:flex-row gap-2 mt-2 w-full">
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/dashboard/chat" className="flex items-center gap-2">
-                <MessageSquare className="mr-2 h-4 w-4" /> <span className="hidden sm:inline">Ir a Mis Chats</span><span className="sm:hidden">Mis Chats</span>
-              </Link>
-            </Button>
-             {buildings.length === 0 && (
-                <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Alert className="flex flex-col items-start gap-4 p-4">
+                <div className="flex-1 min-w-0">
+                <AlertTitle className="font-semibold text-white text-lg">Guía Rápida para Encargados</AlertTitle>
+                <AlertDescription className="space-y-3 mt-3 text-base">
+                    <p className="flex items-start"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás. Solo podés gestionar uno.</span></p>
+                    <p className="flex items-start"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Usá "Anotar Charla" para registrar novedades (venta, compra, etc.). Podés añadir múltiples avisos para tu edificio.</span></p>
+                    <p className="flex items-start"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Gestionar Chats:</b> Si un asesor se interesa por un aviso, te contactará. Verás los mensajes en "Mis Chats".</span></p>
+                </AlertDescription>
+                </div>
+                 <Button asChild variant="outline" className="w-full mt-2">
+                    <Link href="/dashboard/chat" className="flex items-center gap-2">
+                        <MessageSquare className="mr-2 h-4 w-4" /> Ir a Mis Chats
+                    </Link>
+                </Button>
+            </Alert>
+            {buildings.length === 0 && (
+                <Card className="flex flex-col items-center justify-center text-center p-8">
+                    <CardTitle>¡Bienvenido!</CardTitle>
+                    <CardDescription className="mt-2 mb-4">
+                        Si aún no registraste tu edificio, haz clic en el botón para empezar a recibir oportunidades.
+                    </CardDescription>
+                    <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
+                </Card>
             )}
-        </div>
-      </Alert>
+       </div>
       
-       {buildings.length > 0 ? (
+       {buildings.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {buildings.map(building => (
             <Card key={building.id} className="flex flex-col">
@@ -408,15 +414,6 @@ export default function ManagerDashboard() {
             </Card>
             ))}
         </div>
-        ) : (
-             <Card className="text-center p-8">
-                <CardTitle>¡Bienvenido!</CardTitle>
-                <CardDescription className="mt-2 mb-4">
-                    Aún no has añadido tu edificio. <br/>
-                    Haz clic en el botón de abajo para empezar a recibir oportunidades.
-                </CardDescription>
-                <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
-            </Card>
         )}
     </div>
   )
@@ -426,4 +423,5 @@ export default function ManagerDashboard() {
     
 
     
+
 
