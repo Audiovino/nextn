@@ -13,13 +13,12 @@ export default function VideotutorialsPage() {
         </CardHeader>
         <CardContent>
           <div className="aspect-video w-full">
-            <iframe 
-              src="https://www.loom.com/embed/04f515b9f0bb42358c616b6ab1458692?sid=b961bd15-4e2f-4400-8d37-8de85e566c60" 
-              frameBorder="0" 
-              allowFullScreen
+            <video 
+              src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/V%C3%ADdeo%20sin%20t%C3%ADtulo%20%E2%80%90%20Hecho%20con%20Clipchamp.mp4?alt=media&token=eca737f8-db4c-4ed5-bf54-bfd3c123de8d" 
+              controls
               className="w-full h-full rounded-lg"
             >
-            </iframe>
+            </video>
           </div>
         </CardContent>
       </Card>
