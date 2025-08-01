@@ -77,6 +77,18 @@ function CreateBuildingDialog({ onBuildingCreated, disabled = false }: { onBuild
     },
   });
 
+  const handleOpenChange = (isOpen: boolean) => {
+    if (disabled && isOpen) {
+      toast({
+        variant: "destructive",
+        title: "Acción no permitida",
+        description: "Ya has añadido un edificio. Solo se permite uno.",
+      });
+      return;
+    }
+    setOpen(isOpen);
+  };
+
   async function onSubmit(values: z.infer<typeof buildingSchema>) {
     setIsSubmitting(true);
     const result = await createBuildingAction(values);
@@ -100,9 +112,9 @@ function CreateBuildingDialog({ onBuildingCreated, disabled = false }: { onBuild
   }
 
   return (
-     <Dialog open={open} onOpenChange={setOpen}>
+     <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
-            <Button className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground" disabled={disabled}>
+            <Button className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
               <PlusCircle className="mr-2 h-4 w-4" />
               Añadir Mi Edificio
             </Button>
@@ -176,6 +188,18 @@ function CreateNoticeDialog({
     },
   });
 
+  const handleOpenChange = (isOpen: boolean) => {
+    if (disabled && isOpen) {
+      toast({
+        variant: "destructive",
+        title: "Acción no permitida",
+        description: "Primero debés añadir un edificio para poder crear un aviso.",
+      });
+      return;
+    }
+    setOpen(isOpen);
+  };
+  
   async function onSubmit(values: z.infer<typeof noticeSchema>) {
     setIsSubmitting(true);
     const result = await createNoticeAction(values);
@@ -199,9 +223,9 @@ function CreateNoticeDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-          <Button className="w-full sm:w-auto" disabled={disabled}>
+          <Button className="w-full sm:w-auto">
               <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla
           </Button>
       </DialogTrigger>
@@ -301,7 +325,7 @@ export default function ManagerDashboard() {
       }
     }
   }, [router]);
-
+  
   const handleNoticeCreated = (buildingId: number, notice: any) => {
     setBuildings(currentBuildings => {
       const updatedBuildings = currentBuildings.map(building => {
@@ -326,24 +350,6 @@ export default function ManagerDashboard() {
      }
   };
   
-  if (buildings.length === 0) {
-     return (
-        <div className="flex flex-col gap-6 items-center justify-center h-full text-center">
-            <Card className="max-w-lg">
-                <CardHeader>
-                    <CardTitle className="text-2xl">Tu Privacidad es Prioridad</CardTitle>
-                    <CardDescription>
-                         Si estás listo para empezar, añadí el edificio que administrás.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
-                </CardContent>
-            </Card>
-        </div>
-    );
-  }
-  
   return (
     <div className="flex flex-col gap-6">
         <Card>
@@ -351,18 +357,25 @@ export default function ManagerDashboard() {
                 <CardTitle>Panel de Encargado</CardTitle>
                 <CardDescription>Gestioná tu edificio y las novedades para los asesores.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
                 <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
                     <div className="flex items-center gap-3">
                         <PlusCircle className="h-5 w-5 text-primary"/>
-                        <span>Añadí tu edificio a la lista (solo se permite uno).</span>
+                        <div>
+                            <p className="font-medium">Añadí tu edificio a la lista</p>
+                            <p className="text-xs text-muted-foreground">(solo se permite uno)</p>
+                        </div>
                     </div>
                     <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} disabled={buildings.length > 0} />
                 </div>
+                 <Separator />
                 <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
                     <div className="flex items-center gap-3">
                         <MessageCircle className="h-5 w-5 text-primary"/>
-                        <span>Anotar una nueva charla o rumor.</span>
+                         <div>
+                            <p className="font-medium">Anotar una nueva charla o rumor</p>
+                            <p className="text-xs text-muted-foreground">Creá un aviso para los asesores</p>
+                        </div>
                     </div>
                     <CreateNoticeDialog 
                         buildingId={buildings[0]?.id} 
@@ -371,10 +384,14 @@ export default function ManagerDashboard() {
                         disabled={buildings.length === 0}
                     />
                 </div>
+                 <Separator />
                 <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
                     <div className="flex items-center gap-3">
                         <MessageCircle className="h-5 w-5 text-primary"/>
-                        <span>Ver tus conversaciones con asesores.</span>
+                        <div>
+                            <p className="font-medium">Ver tus conversaciones</p>
+                            <p className="text-xs text-muted-foreground">Accedé a tus chats con asesores</p>
+                        </div>
                     </div>
                     <Button asChild>
                         <Link href="/dashboard/chat">Ir a Mis Chats</Link>
@@ -433,3 +450,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
