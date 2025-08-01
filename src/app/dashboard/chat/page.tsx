@@ -8,20 +8,25 @@ import { Search } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 
+// Simulating a logged-in user ID. In a real app, this would come from an auth context.
+const currentAsesorId = 'asesor_1';
+
 const allChats = [
-  { id: 1, name: "Don José", building: "Avellaneda 1200", lastMessage: "Hola Lucía, tengo un 2 amb...", time: "10:42 AM", unread: 2, online: true },
-  { id: 2, name: "Carlos", building: "Uriarte 2100", lastMessage: "Perfecto, te aviso cualquier cosa.", time: "Ayer", unread: 0, online: false },
-  { id: 3, name: "Ana", building: "Av. Cabildo 800", lastMessage: "Gracias por la información, muy amable.", time: "2d atrás", unread: 0, online: true },
-  { id: 4, name: "Roberto", building: "Av. Corrientes 5200", lastMessage: "Ok, quedamos así entonces.", time: "1w atrás", unread: 0, online: false },
+  { id: 1, name: "Don José", building: "Avellaneda 1200", lastMessage: "Hola Lucía, tengo un 2 amb...", time: "10:42 AM", unread: 2, online: true, asesorId: "asesor_1" },
+  { id: 2, name: "Carlos", building: "Uriarte 2100", lastMessage: "Perfecto, te aviso cualquier cosa.", time: "Ayer", unread: 0, online: false, asesorId: "asesor_2" },
+  { id: 3, name: "Ana", building: "Av. Cabildo 800", lastMessage: "Gracias por la información, muy amable.", time: "2d atrás", unread: 0, online: true, asesorId: "asesor_1" },
+  { id: 4, name: "Roberto", building: "Av. Corrientes 5200", lastMessage: "Ok, quedamos así entonces.", time: "1w atrás", unread: 0, online: false, asesorId: "asesor_3" },
 ]
 
 export default function ChatListPage() {
-  const [chats, setChats] = React.useState(allChats);
+  const [chats, setChats] = React.useState(allChats.filter(c => c.asesorId === currentAsesorId));
   const [searchQuery, setSearchQuery] = React.useState("");
 
   React.useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
-    const filtered = allChats.filter(chat => 
+    const filteredByAuth = allChats.filter(c => c.asesorId === currentAsesorId);
+
+    const filtered = filteredByAuth.filter(chat => 
         chat.name.toLowerCase().includes(lowercasedQuery) ||
         chat.building.toLowerCase().includes(lowercasedQuery)
     );
@@ -78,3 +83,5 @@ export default function ChatListPage() {
     </div>
   )
 }
+
+    

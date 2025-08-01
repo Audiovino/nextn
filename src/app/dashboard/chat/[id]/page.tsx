@@ -7,25 +7,44 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Paperclip, SendHorizonal, Shield, Info } from "lucide-react";
+import { ArrowLeft, Paperclip, SendHorizonal, Shield, Info, Ban } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import React from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
+// Simulating a logged-in user ID. In a real app, this would come from an auth context.
+const currentAsesorId = 'asesor_1';
+
 // Mock data - in a real app, this would be fetched based on the [id]
 const allNotices = [
-  { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
-  { id: 3, building: "Uriarte 2100", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true },
-  { id: 4, building: "Av. Cabildo 800", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana" },
-  { id: 5, building: "Av. Corrientes 5200", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto" },
-  { id: 6, building: "Av. Rivadavia 8800", location: "Flores", type: "Venta", details: "Encargado aún sin novedades.", manager: "Marta", noNews: true },
+  { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José", asesorId: "asesor_1" },
+  { id: 3, building: "Uriarte 2100", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true, asesorId: "asesor_2" },
+  { id: 4, building: "Av. Cabildo 800", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana", asesorId: "asesor_1" },
+  { id: 5, building: "Av. Corrientes 5200", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto", asesorId: "asesor_3" },
+  { id: 6, building: "Av. Rivadavia 8800", location: "Flores", type: "Venta", details: "Encargado aún sin novedades.", manager: "Marta", noNews: true, asesorId: "asesor_1" },
 ];
 
 export default function ChatPage() {
   const params = useParams();
   const noticeId = params.id ? parseInt(Array.isArray(params.id) ? params.id[0] : params.id, 10) : null;
   const notice = allNotices.find(n => n.id === noticeId);
+
+  // Authorization Check
+  if (notice && notice.asesorId !== currentAsesorId) {
+    return (
+        <Card className="h-[calc(100vh-10rem)] flex flex-col items-center justify-center">
+            <CardContent className="text-center">
+                <Ban className="h-12 w-12 mx-auto text-destructive mb-4" />
+                <h2 className="text-xl font-semibold mb-2">Acceso Denegado</h2>
+                <p className="text-muted-foreground mb-4">No tenés permiso para ver este chat.</p>
+                <Button asChild>
+                    <Link href="/dashboard/chat">Volver a Mis Chats</Link>
+                </Button>
+            </CardContent>
+        </Card>
+    );
+  }
 
   const initialMessage = notice ? `Hola, te contacto por el aviso en ${notice.building}: "${notice.details}"` : "Hola, ¿cómo estás?";
   
@@ -105,3 +124,5 @@ export default function ChatPage() {
     </Card>
   )
 }
+
+    

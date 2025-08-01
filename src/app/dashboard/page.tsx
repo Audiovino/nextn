@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, PlusCircle, Star, Copy, MessageSquare, Building } from "lucide-react";
+import { Search, PlusCircle, Star, Copy, MessageSquare, Info } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -20,12 +20,15 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+// Simulating a logged-in user ID. In a real app, this would come from an auth context.
+const currentAsesorId = 'asesor_1';
+
 const allNotices = [
-  { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José" },
-  { id: 3, building: "Uriarte 2100", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true },
-  { id: 4, building: "Av. Cabildo 800", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana" },
-  { id: 5, building: "Av. Corrientes 5200", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto" },
-  { id: 6, building: "Av. Rivadavia 8800", location: "Flores", type: "Venta", details: "Encargado aún sin novedades.", manager: "Marta", noNews: true },
+  { id: 1, building: "Avellaneda 1200", location: "Caballito", type: "Venta", details: "Posible 2 ambientes en venta.", manager: "Don José", asesorId: "asesor_1" },
+  { id: 3, building: "Uriarte 2100", location: "Palermo", type: "Venta", details: "Encargado aún sin novedades.", manager: "Carlos", noNews: true, asesorId: "asesor_2" },
+  { id: 4, building: "Av. Cabildo 800", location: "Belgrano", type: "Compra", details: "Escuché que un propietario busca comprar.", manager: "Ana", asesorId: "asesor_1" },
+  { id: 5, building: "Av. Corrientes 5200", location: "Almagro", type: "Venta", details: "Posible venta de departamento en piso alto.", manager: "Roberto", asesorId: "asesor_3" },
+  { id: 6, building: "Av. Rivadavia 8800", location: "Flores", type: "Venta", details: "Encargado aún sin novedades.", manager: "Marta", noNews: true, asesorId: "asesor_1" },
 ];
 
 const formSchema = z.object({
@@ -214,6 +217,11 @@ export default function AsesorDashboard() {
     const lowercasedQuery = searchQuery.toLowerCase();
     
     const filtered = allNotices.filter(notice => {
+      // Filter by the current advisor's ID
+      if (notice.asesorId !== currentAsesorId) {
+        return false;
+      }
+      
       const matchesQuery = lowercasedQuery === '' ||
         notice.building.toLowerCase().includes(lowercasedQuery) ||
         notice.location.toLowerCase().includes(lowercasedQuery);
@@ -273,12 +281,26 @@ export default function AsesorDashboard() {
         </CardContent>
       </Card>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {displayedNotices.map((notice) => (
-          <NoticeCard key={notice.id} notice={notice} />
-        ))}
-      </div>
+       {displayedNotices.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {displayedNotices.map((notice) => (
+                <NoticeCard key={notice.id} notice={notice} />
+            ))}
+        </div>
+        ) : (
+        <Card>
+            <CardContent className="p-6 text-center">
+                <Info className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <h2 className="text-xl font-semibold">No tenés avisos todavía</h2>
+                <p className="text-muted-foreground mt-2">
+                    Creá un pedido para que los encargados puedan enviarte oportunidades que coincidan con tus búsquedas.
+                </p>
+            </CardContent>
+        </Card>
+        )}
     </div>
   )
 }
  
+
+    
