@@ -45,18 +45,16 @@ const slides = [
 
 const StepCard = ({ number, title, description }: { number: number, title: string, description: string }) => (
   <div className="bg-slate-800/50 p-4 rounded-lg flex flex-col h-full">
-    <div className="flex items-center gap-3 mb-2">
+    <div className="flex items-start gap-3 mb-2">
       <div className="flex-shrink-0 bg-primary h-6 w-6 rounded-full flex items-center justify-center text-sm font-bold text-primary-foreground">{number}</div>
-      <h4 className="font-semibold text-white">{title}</h4>
+      <h4 className="font-semibold text-white mt-0.5">{title}</h4>
     </div>
-    <div>
-      <p className="text-slate-300 text-sm ml-9">{description}</p>
-    </div>
+    <p className="text-slate-300 text-sm ml-9">{description}</p>
   </div>
 );
 
 const ActionList = ({ title, steps, icon: Icon }: { title: string, steps: string[], icon: React.ElementType }) => (
-  <div className="bg-slate-800/50 p-4 rounded-lg flex-1 h-full flex flex-col">
+  <div className="bg-slate-800/50 p-4 rounded-lg h-full flex flex-col">
     <h3 className="text-base font-bold text-white flex items-center gap-2 mb-3"><Icon className="h-5 w-5" /> {title}</h3>
     <ul className="space-y-2 flex-1">
       {steps.map((step, index) => (
@@ -89,15 +87,14 @@ const Slide = ({ slideData, isActive }: { slideData: (typeof slides)[0], isActiv
   <div className={cn("absolute inset-0 transition-opacity duration-500 ease-in-out p-6", isActive ? "opacity-100" : "opacity-0 pointer-events-none")}>
     <h2 className="text-xl font-bold text-center text-white mb-4">{slideData.title}</h2>
     {'steps' in slideData ? (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-[calc(100%-2rem)]">
         {(slideData.steps || []).map(step => <StepCard key={step.number} {...step} />)}
       </div>
     ) : (
-      <div className="flex flex-col md:flex-row gap-4 h-full">
+      <div className="flex flex-col md:flex-row gap-4 h-[calc(100%-2rem)]">
          <ActionList title="Iniciar Sesión" steps={slideData.loginSteps || []} icon={LogIn}/>
-         <div className="flex flex-col gap-4 flex-1">
+         <div className="flex flex-col gap-4 flex-1 h-full">
             <ActionList title="Gestionar Comunicaciones" steps={slideData.commsSteps || []} icon={MessageSquare}/>
-            <FakeChat />
         </div>
       </div>
     )}
@@ -113,8 +110,7 @@ export function Slideshow({ children }: { children?: React.ReactNode }) {
     return (
       <div className="w-full">
           <Card className="p-4 bg-slate-900/80 border-slate-700">
-            <div className="flex justify-between items-center mb-4 px-2">
-                <h1 className="text-lg font-bold text-white">Guía Completa: Cómo Usar EncaProp</h1>
+            <div className="flex justify-start items-center mb-4 px-2">
                 <div className="flex items-center gap-2 text-sm">
                     <span className="text-muted-foreground">Paso</span>
                     <span className="font-bold text-white bg-slate-700 rounded-md px-2 py-1">{currentSlide + 1} / {slides.length}</span>
