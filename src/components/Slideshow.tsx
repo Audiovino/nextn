@@ -44,9 +44,9 @@ const slides = [
 ];
 
 const StepCard = ({ number, title, description }: { number: number, title: string, description: string }) => (
-  <div className="bg-slate-800/50 p-4 rounded-lg flex gap-3 items-start">
+  <div className="bg-slate-800/50 p-4 rounded-lg flex gap-3 items-start h-full">
     <div className="flex-shrink-0 bg-primary h-6 w-6 rounded-full flex items-center justify-center text-sm font-bold text-primary-foreground">{number}</div>
-    <div>
+    <div className='flex flex-col'>
       <h4 className="font-semibold text-white">{title}</h4>
       <p className="text-slate-300 text-sm">{description}</p>
     </div>
@@ -54,11 +54,11 @@ const StepCard = ({ number, title, description }: { number: number, title: strin
 );
 
 const ActionList = ({ title, steps, icon: Icon }: { title: string, steps: string[], icon: React.ElementType }) => (
-  <div className="bg-slate-800/50 p-4 rounded-lg flex-1">
+  <div className="bg-slate-800/50 p-4 rounded-lg flex-1 h-full">
     <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-3"><Icon className="h-5 w-5" /> {title}</h3>
     <ul className="space-y-2">
       {steps.map((step, index) => (
-        <li key={index} className="flex items-start gap-2 text-slate-300">
+        <li key={index} className="flex items-start gap-2 text-slate-300 text-sm">
           <span className="font-bold text-primary">{index + 1}.</span>
           <span>{step}</span>
         </li>
@@ -72,11 +72,12 @@ const FakeChat = () => (
         <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-3"><MessageSquare className="h-5 w-5" /> Gestionar Comunicaciones</h3>
         <div className="space-y-2 text-sm">
             <div className="bg-primary text-primary-foreground p-2 rounded-lg rounded-br-none self-end max-w-[80%] ml-auto">
-                <p className="font-bold">Chat EncaProp</p>
-                <p>Hola, soy el encargado del edificio. Tengo información sobre un departamento disponible.</p>
+                <p className="font-bold text-sm">Asesor:</p>
+                <p>¡Hola! Vi el aviso, me interesa.</p>
             </div>
             <div className="bg-slate-700 p-2 rounded-lg rounded-bl-none self-start max-w-[80%]">
-                <p>Buenas tardes! Me interesa conocer más detalles. ¿En qué piso está ubicado?</p>
+                <p className="font-bold text-sm">Encargado:</p>
+                <p>Buenas, te comento más por privado.</p>
             </div>
         </div>
     </div>
@@ -84,7 +85,7 @@ const FakeChat = () => (
 
 const Slide = ({ slideData, isActive }: { slideData: (typeof slides)[0], isActive: boolean }) => (
   <div className={cn("absolute inset-0 transition-opacity duration-500 ease-in-out p-6", isActive ? "opacity-100" : "opacity-0 pointer-events-none")}>
-    <h2 className="text-2xl font-bold text-center text-white mb-4">{slideData.title}</h2>
+    <h2 className="text-2xl font-bold text-center text-white mb-6">{slideData.title}</h2>
     {'steps' in slideData ? (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {(slideData.steps || []).map(step => <StepCard key={step.number} {...step} />)}
@@ -110,7 +111,7 @@ export function Slideshow({ children }: { children?: React.ReactNode }) {
     return (
       <div className="w-full">
           <Card className="p-4 bg-slate-900/80 border-slate-700">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 px-2">
                 <h1 className="text-xl font-bold text-white">Guía Completa: Cómo Usar EncaProp</h1>
                 <div className="flex items-center gap-2 text-sm">
                     <span className="text-muted-foreground">Paso</span>
