@@ -5,15 +5,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Smartphone, MessageSquare } from "lucide-react";
+import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import Link from "next/link";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,16 +19,13 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-
-// Datos de ejemplo para UN SOLO encargado. En una app real, estos datos vendrían de la base de datos
-// filtrados por el ID del usuario logueado.
-const buildingsForThisManager = [
-  { id: 1, address: "Avellaneda 1234", neighborhood: "Caballito", notices: [
-    { type: "Venta", text: "Vecino del 3A quiere vender." },
-    { type: "Compra", text: "Hay una familia buscando comprar 3 ambientes." }
-  ]},
+const buildingsForThisManager: any[] = [
+  // Start with an empty array. A new manager will have no buildings.
+  // { id: 1, address: "Avellaneda 1234", neighborhood: "Caballito", notices: [
+  //   { type: "Venta", text: "Vecino del 3A quiere vender." },
+  //   { type: "Compra", text: "Hay una familia buscando comprar 3 ambientes." }
+  // ]},
 ];
 
 const noticeSchema = z.object({
@@ -45,11 +40,8 @@ const buildingSchema = z.object({
 
 
 async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
-    // TODO: Implement database logic and notifications
     console.log("Creating notice with values:", values);
-    // Simulate API delay
     await new Promise(resolve => setTimeout(resolve, 1000));
-    // For now, we'll just return a success message.
     const typeMapping = {
       sell: "Venta",
       buy: "Compra",
@@ -58,7 +50,7 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
     const noticeText = {
       sell: "Sé que alguien quiere VENDER",
       buy: "Sé que alguien quiere COMPRAR",
-      none: "Aún no hay avisos para este edificio. ¡Creá el primero!",
+      none: "Sin novedades por el momento.",
     }
     const newNotice = {
         type: typeMapping[values.type as keyof typeof typeMapping],
@@ -71,7 +63,7 @@ async function createBuildingAction(values: z.infer<typeof buildingSchema>) {
     console.log("Creating building with values:", values);
     await new Promise(resolve => setTimeout(resolve, 1000));
     const newBuilding = {
-        id: Math.random(), // Use a better ID in a real app
+        id: Math.random(), 
         address: values.address,
         neighborhood: values.neighborhood,
         notices: [{ type: "Sin Novedades", text: "Aún no hay avisos para este edificio. ¡Creá el primero!" }]
@@ -116,10 +108,9 @@ function CreateBuildingDialog({ onBuildingCreated }: { onBuildingCreated: (build
   return (
      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-            <Button className="bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
               <PlusCircle className="mr-2 h-4 w-4" />
-              <span className="hidden sm:inline">Añadir Mi Edificio</span>
-              <span className="sm:hidden">Nuevo Edificio</span>
+              Añadir Mi Edificio
             </Button>
         </DialogTrigger>
         <DialogContent>
@@ -299,7 +290,6 @@ export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState(buildingsForThisManager);
   const router = useRouter();
 
-  // --- Role-based access control ---
   React.useEffect(() => {
     if (typeof window !== "undefined") {
       const userRole = localStorage.getItem('userRole');
@@ -308,13 +298,11 @@ export default function ManagerDashboard() {
       }
     }
   }, [router]);
-  // --- End role-based access control ---
 
   const handleNoticeCreated = (buildingId: number, notice: any) => {
     setBuildings(currentBuildings => 
       currentBuildings.map(building => {
         if (building.id === buildingId) {
-          // Filter out the initial "Sin Novedades" message if it exists
           const existingNotices = building.notices.filter(n => n.type !== 'Sin Novedades');
           const newNotices = [...existingNotices, notice];
           return { ...building, notices: newNotices };
@@ -328,111 +316,79 @@ export default function ManagerDashboard() {
     setBuildings(currentBuildings => [...currentBuildings, building]);
   };
 
+  if (buildings.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Card className="text-center p-8 max-w-lg">
+          <CardHeader>
+            <CardTitle className="text-2xl">¡Bienvenido!</CardTitle>
+            <CardDescription className="mt-2 text-base">
+              Si aún no registraste tu edificio, haz clic en el botón para empezar a recibir oportunidades.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Alert className="flex flex-col items-start gap-4 p-4">
-              <AlertTitle className="font-semibold text-white text-lg">Guía Rápida para Encargados</AlertTitle>
-              <AlertDescription className="w-full space-y-4 text-base">
-                  {buildings.length === 0 && (
-                     <div className="flex justify-between items-center">
-                        <p className="flex items-start flex-1"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás.</span></p>
-                        <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
-                     </div>
-                  )}
-                   <div className="flex justify-between items-center">
-                      <p className="flex items-start flex-1"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Registrá novedades (venta, compra, etc.).</span></p>
-                       <Button variant="outline" size="sm" disabled={buildings.length === 0}>
-                         Anotar Charla
-                       </Button>
-                  </div>
-                  <div className="flex justify-between items-center">
-                       <p className="flex items-start flex-1"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Gestionar Chats:</b> Respondé a los asesores interesados.</span></p>
-                       <Button asChild variant="outline" size="sm">
-                          <Link href="/dashboard/chat">Ir a Chats</Link>
-                      </Button>
-                  </div>
-              </AlertDescription>
-            </Alert>
-
-            {buildings.length === 0 && (
-                <Card className="flex flex-col items-center justify-center text-center p-8">
-                    <CardTitle>¡Bienvenido!</CardTitle>
-                    <CardDescription className="mt-2 mb-4">
-                        Si aún no registraste tu edificio, haz clic en el botón para empezar a recibir oportunidades.
-                    </CardDescription>
-                    <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
-                </Card>
-            )}
-       </div>
-      
-       {buildings.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {buildings.map(building => (
-            <Card key={building.id} className="flex flex-col">
-                <CardHeader className="flex flex-row justify-between items-start">
-                <div>
-                    <CardDescription>{building.neighborhood}</CardDescription>
-                    <CardTitle className="flex items-center gap-2 text-white"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
+       {buildings.map(building => (
+        <Card key={building.id} className="flex flex-col">
+            <CardHeader className="flex flex-row justify-between items-start">
+            <div>
+                <CardDescription>{building.neighborhood}</CardDescription>
+                <CardTitle className="flex items-center gap-2 text-white"><Building className="w-5 h-5 text-primary" /> {building.address}</CardTitle>
+            </div>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="shrink-0">
+                    <MoreVertical className="h-4 w-4" />
+                </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Editar Edificio</DropdownMenuItem>
+                <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10"><Trash2 className="mr-2 h-4 w-4" /> Eliminar Edificio</DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+            </CardHeader>
+            <CardContent className="flex-1">
+            <Separator className="mb-4" />
+            {building.notices.length > 0 ? (
+                <ul className="space-y-3">
+                {building.notices.map((notice, index) => (
+                    <li key={index} className="text-sm flex justify-between items-start group">
+                        <div className="flex-1">
+                            <span className="flex items-center font-medium">
+                                {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500 shrink-0" /> : <MessageCircle className="h-4 w-4 mr-2 text-primary shrink-0" />}
+                                {notice.text}
+                            </span>
+                        </div>
+                        <div className="opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button variant="ghost" size="icon" className="h-7 w-7"><Edit className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/20 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
+                        </div>
+                    </li>
+                ))}
+                </ul>
+            ) : (
+                <div className="text-center text-sm text-muted-foreground py-4">
+                <p>Aún no hay avisos para este edificio. ¡Creá el primero!</p>
                 </div>
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="icon" className="shrink-0">
-                        <MoreVertical className="h-4 w-4" />
-                    </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                    <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Editar Edificio</DropdownMenuItem>
-                    <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10"><Trash2 className="mr-2 h-4 w-4" /> Eliminar Edificio</DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-                </CardHeader>
-                <CardContent className="flex-1">
-                <Separator className="mb-4" />
-                {building.notices.length > 0 ? (
-                    <ul className="space-y-3">
-                    {building.notices.map((notice, index) => (
-                        <li key={index} className="text-sm flex justify-between items-start group">
-                            <div className="flex-1">
-                                <span className="flex items-center font-medium">
-                                    {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500 shrink-0" /> : <MessageCircle className="h-4 w-4 mr-2 text-primary shrink-0" />}
-                                    {notice.text}
-                                </span>
-                            </div>
-                            <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                                <Button variant="ghost" size="icon" className="h-7 w-7"><Edit className="h-4 w-4" /></Button>
-                                <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/20 hover:text-destructive"><Trash2 className="h-4 w-4" /></Button>
-                            </div>
-                        </li>
-                    ))}
-                    </ul>
-                ) : (
-                    <div className="text-center text-sm text-muted-foreground py-4">
-                    <p>Aún no hay avisos para este edificio. ¡Creá el primero!</p>
-                    </div>
-                )}
-                </CardContent>
-                <CardFooter>
-                <CreateNoticeDialog 
-                    buildingId={building.id} 
-                    buildingAddress={building.address} 
-                    onNoticeCreated={handleNoticeCreated} 
-                />
-                </CardFooter>
-            </Card>
-            ))}
-        </div>
-        )}
+            )}
+            </CardContent>
+            <CardFooter>
+            <CreateNoticeDialog 
+                buildingId={building.id} 
+                buildingAddress={building.address} 
+                onNoticeCreated={handleNoticeCreated} 
+            />
+            </CardFooter>
+        </Card>
+        ))}
     </div>
   )
 }
- 
-    
-
-    
-
-
-
-
-    
-

@@ -28,6 +28,9 @@ function getTitleFromPathname(pathname: string) {
              if (lastSegment === 'videotutorials') {
                 currentTitle = 'Videotutoriales';
             }
+             if (lastSegment === 'slideshow') {
+                currentTitle = 'Guía de Uso';
+            }
         }
     }
     

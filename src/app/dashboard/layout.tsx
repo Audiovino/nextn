@@ -8,7 +8,8 @@ import {
   Settings,
   LogOut,
   Gift,
-  Video
+  Video,
+  Presentation
 } from "lucide-react"
 import {
   Sidebar,
@@ -114,6 +115,18 @@ function DashboardLayoutContent({
                     </SidebarMenuButton>
                   )}
                 </IsActiveProvider>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <IsActiveProvider path="/dashboard/slideshow">
+                {(isActive) => (
+                  <SidebarMenuButton asChild tooltip="Guía de Uso" isActive={isActive} onClick={closeSidebar}>
+                    <Link href="/dashboard/slideshow" className="flex items-center gap-2">
+                        <Presentation />
+                        <span>Guía de Uso</span>
+                    </Link>
+                  </SidebarMenuButton>
+                )}
+              </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <IsActiveProvider path="/dashboard/settings">
