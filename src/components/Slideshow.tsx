@@ -4,168 +4,147 @@
 import React, { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, UserPlus, LogIn, Search, MessageSquare } from 'lucide-react';
+import { Card } from './ui/card';
 
 const slides = [
-    {
-        title: "EncaProp para Encargados de Edificio",
-        subtitle: "Guía Completa de Uso",
-        mainText: "La plataforma que conecta de manera simple, privada y eficiente a los encargados de edificio con asesores inmobiliarios",
-        icons: [
-            { icon: "fas fa-shield-alt", text: "Privacidad y Control" },
-            { icon: "fas fa-lightbulb", text: "Oportunidades Valiosas" },
-            { icon: "fas fa-rocket", text: "Simple y Eficiente" }
-        ],
-        footer: {
-            date: "01 de Agosto, 2025",
-            website: "www.encaprop.com"
-        }
-    },
-    {
-        title: "Cómo Funciona",
-        subtitle: "Un Proceso Sencillo en 3 Pasos",
-        mainText: "Desde la detección de una oportunidad hasta el contacto inicial, todo está diseñado para ser rápido y seguro.",
-        icons: [
-            { icon: "fas fa-ear-listen", text: "1. Escuchás un rumor" },
-            { icon: "fas fa-bullhorn", text: "2. Creás un aviso anónimo" },
-            { icon: "fas fa-comments", text: "3. Recibís un chat privado" }
-        ],
-        footer: {
-            date: "Paso a Paso",
-            website: "www.encaprop.com"
-        }
-    },
-    {
-        title: "Tu Privacidad es Prioridad",
-        subtitle: "Control Absoluto de tu Información",
-        mainText: "Nunca compartimos tus datos personales ni los de tus vecinos. Tú decides con quién hablar y qué información compartir.",
-        icons: [
-            { icon: "fas fa-user-secret", text: "Identidad Protegida" },
-            { icon: "fas fa-comment-slash", text: "Chats Seguros y Privados" },
-            { icon: "fas fa-user-shield", text: "Tú Tienes el Control" }
-        ],
-        footer: {
-            date: "Seguridad y Confianza",
-            website: "www.encaprop.com"
-        }
-    }
+  {
+    title: "Proceso de Creación de Cuenta",
+    steps: [
+      { number: 1, title: "Visite el sitio web", description: "Ingrese a www.encaprop.com desde su navegador" },
+      { number: 2, title: "Haga clic en \"Crear Cuenta\"", description: "Busque el botón en la esquina superior derecha" },
+      { number: 3, title: "Seleccione su rol", description: "Presione el botón \"Soy Encargado\"" },
+      { number: 4, title: "Complete el formulario", description: "Ingrese email, contraseña y acepte términos" }
+    ]
+  },
+  {
+    title: "Informar una Oportunidad",
+    steps: [
+      { number: 1, title: "Acceda a su cuenta", description: "Inicie sesión con sus credenciales de encargado" },
+      { number: 2, title: "Crear nuevo aviso", description: "Localice el botón para \"anotar una charla\"" },
+      { number: 3, title: "Complete el formulario", description: "Indique de forma anónima la disponibilidad" },
+      { number: 4, title: "Publique el aviso", description: "La plataforma notificará a los asesores relevantes" }
+    ]
+  },
+  {
+    title: "Iniciar Sesión y Gestionar Comunicaciones",
+    loginSteps: [
+      "Visite www.encaprop.com",
+      "Haga clic en \"Ingresar\"",
+      "Introduzca su email y contraseña",
+      "Pulse el botón \"Ingresar\""
+    ],
+    commsSteps: [
+      "Esté atento a notificaciones",
+      "Abra el chat privado",
+      "Controle la información compartida",
+      "Finalice cuando desee"
+    ]
+  }
 ];
 
-
-const UrbanBg = () => (
-    <div className="absolute inset-0 bg-[#0a2540] -z-10">
-        <svg xmlns='http://www.w3.org/2000/svg' width='100%' height='100%'>
-            <defs>
-                <pattern id='pattern' width='60' height='60' patternUnits='userSpaceOnUse' patternTransform='rotate(10)'>
-                    <rect id='pattern-bg' width='100%' height='100%' fill='#0a2540'></rect>
-                    <path fill='#13385c' d='M0 0h5v5H0zM10 0h5v5h-5zM20 0h5v5h-5zM30 0h5v5h-5zM40 0h5v5h-5zM50 0h5v5h-5zM0 10h5v5H0zM10 10h5v5h-5zM20 10h5v5h-5zM30 10h5v5h-5zM40 10h5v5h-5zM50 10h5v5h-5zM0 20h5v5H0zM10 20h5v5h-5zM20 20h5v5h-5zM30 20h5v5h-5zM40 20h5v5h-5zM50 20h5v5h-5zM0 30h5v5H0zM10 30h5v5h-5zM20 30h5v5h-5zM30 30h5v5h-5zM40 30h5v5h-5zM50 30h5v5h-5zM0 40h5v5H0zM10 40h5v5h-5zM20 40h5v5h-5zM30 40h5v5h-5zM40 40h5v5h-5zM50 40h5v5h-5zM0 50h5v5H0zM10 50h5v5h-5zM20 50h5v5h-5zM30 50h5v5h-5zM40 50h5v5h-5zM50 50h5v5h-5z'></path>
-                </pattern>
-            </defs>
-            <rect fill='url(#pattern)' height='100%' width='100%'></rect>
-        </svg>
+const StepCard = ({ number, title, description }: { number: number, title: string, description: string }) => (
+  <div className="bg-slate-800/50 p-4 rounded-lg flex gap-3 items-start">
+    <div className="flex-shrink-0 bg-primary h-6 w-6 rounded-full flex items-center justify-center text-sm font-bold text-primary-foreground">{number}</div>
+    <div>
+      <h4 className="font-semibold text-white">{title}</h4>
+      <p className="text-slate-300 text-sm">{description}</p>
     </div>
+  </div>
 );
 
-const IconDisplay = ({ icon, text }: { icon: string, text: string }) => (
-    <div className="group flex flex-col items-center transition-transform duration-300 ease-in-out hover:-translate-y-2">
-        <div className="bg-blue-900 bg-opacity-50 rounded-full p-4 md:p-5 mb-3 md:mb-5">
-            <i className={cn(icon, "text-4xl md:text-6xl text-blue-300")}></i>
+const ActionList = ({ title, steps, icon: Icon }: { title: string, steps: string[], icon: React.ElementType }) => (
+  <div className="bg-slate-800/50 p-4 rounded-lg flex-1">
+    <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-3"><Icon className="h-5 w-5" /> {title}</h3>
+    <ul className="space-y-2">
+      {steps.map((step, index) => (
+        <li key={index} className="flex items-start gap-2 text-slate-300">
+          <span className="font-bold text-primary">{index + 1}.</span>
+          <span>{step}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const FakeChat = () => (
+    <div className="bg-slate-800/50 p-4 rounded-lg flex-1">
+        <h3 className="text-lg font-bold text-white flex items-center gap-2 mb-3"><MessageSquare className="h-5 w-5" /> Gestionar Comunicaciones</h3>
+        <div className="space-y-2 text-sm">
+            <div className="bg-primary text-primary-foreground p-2 rounded-lg rounded-br-none self-end max-w-[80%] ml-auto">
+                <p className="font-bold">Chat EncaProp</p>
+                <p>Hola, soy el encargado del edificio. Tengo información sobre un departamento disponible.</p>
+            </div>
+            <div className="bg-slate-700 p-2 rounded-lg rounded-bl-none self-start max-w-[80%]">
+                <p>Buenas tardes! Me interesa conocer más detalles. ¿En qué piso está ubicado?</p>
+            </div>
         </div>
-        <p className="text-lg md:text-2xl text-center text-blue-100">{text}</p>
     </div>
+)
+
+const Slide = ({ slideData, isActive }: { slideData: (typeof slides)[0], isActive: boolean }) => (
+  <div className={cn("absolute inset-0 transition-opacity duration-500 ease-in-out p-6", isActive ? "opacity-100" : "opacity-0 pointer-events-none")}>
+    <h2 className="text-2xl font-bold text-center text-white mb-4">{slideData.title}</h2>
+    {'steps' in slideData ? (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {(slideData.steps || []).map(step => <StepCard key={step.number} {...step} />)}
+      </div>
+    ) : (
+      <div className="flex flex-col md:flex-row gap-4 h-full">
+         <ActionList title="Iniciar Sesión" steps={slideData.loginSteps || []} icon={LogIn}/>
+         <div className="flex flex-col gap-4 flex-1">
+            <ActionList title="Gestionar Comunicaciones" steps={slideData.commsSteps || []} icon={MessageSquare}/>
+            <FakeChat />
+        </div>
+      </div>
+    )}
+  </div>
 );
-
-const Slide = ({ slideData, isActive }: { slideData: typeof slides[0], isActive: boolean }) => (
-    <div className={cn("absolute inset-0 flex flex-col items-center justify-between text-white transition-opacity duration-700 ease-in-out", isActive ? "opacity-100" : "opacity-0 pointer-events-none")}>
-        <header className="w-full pt-8 md:pt-14 pb-4 md:pb-6 px-4 md:px-20 text-center">
-            <h1 className="text-4xl md:text-6xl font-bold leading-tight tracking-wide text-blue-200">
-                {slideData.title}
-            </h1>
-            <h2 className="text-2xl md:text-4xl font-medium mt-3 md:mt-5 text-blue-100">
-                {slideData.subtitle}
-            </h2>
-        </header>
-
-        <main className="flex flex-col items-center justify-center py-5 md:py-10 w-full px-4 md:px-16">
-            <p className="text-xl md:text-3xl text-center mb-8 md:mb-12 max-w-4xl text-blue-100">
-                {slideData.mainText}
-            </p>
-            <div className="flex justify-center flex-wrap gap-8 md:gap-28 mt-4 md:mt-8">
-                {slideData.icons.map((iconData, index) => (
-                    <IconDisplay key={index} {...iconData} />
-                ))}
-            </div>
-        </main>
-
-        <footer className="w-full py-4 md:py-6 px-4 md:px-16 flex justify-between items-center">
-            <div className="text-lg md:text-2xl font-light text-blue-200 flex items-center gap-2">
-                <i className="fas fa-calendar-alt"></i> {slideData.footer.date}
-            </div>
-            <div className="text-lg md:text-2xl font-light text-blue-200">
-                {slideData.footer.website}
-            </div>
-        </footer>
-    </div>
-);
-
 
 export function Slideshow({ children }: { children?: React.ReactNode }) {
     const [currentSlide, setCurrentSlide] = useState(0);
 
-    const nextSlide = () => {
-        setCurrentSlide((prev) => (prev + 1) % slides.length);
-    };
-
-    const prevSlide = () => {
-        setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
-    };
+    const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
+    const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
 
     return (
-      <div>
-        <div className="relative w-full aspect-video overflow-hidden rounded-lg shadow-2xl">
-            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
-            <UrbanBg />
-            
-            {slides.map((slideData, index) => (
-                <Slide key={index} slideData={slideData} isActive={index === currentSlide} />
-            ))}
-
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex space-x-2 z-10">
-                {slides.map((_, index) => (
-                    <button
-                        key={index}
-                        onClick={() => setCurrentSlide(index)}
-                        className={cn(
-                            "w-3 h-3 rounded-full transition-colors",
-                            currentSlide === index ? 'bg-blue-300' : 'bg-blue-800/50'
-                        )}
-                        aria-label={`Go to slide ${index + 1}`}
-                    />
+      <div className="w-full">
+          <Card className="p-4 bg-slate-900/80 border-slate-700">
+            <div className="flex justify-between items-center mb-4">
+                <h1 className="text-xl font-bold text-white">Guía Completa: Cómo Usar EncaProp</h1>
+                <div className="flex items-center gap-2 text-sm">
+                    <span className="text-muted-foreground">Paso</span>
+                    <span className="font-bold text-white bg-slate-700 rounded-md px-2 py-1">{currentSlide + 1} / {slides.length}</span>
+                </div>
+            </div>
+            <div className="relative w-full aspect-video md:aspect-[2.4/1] bg-slate-900 overflow-hidden rounded-lg shadow-inner">
+                {slides.map((slideData, index) => (
+                    <Slide key={index} slideData={slideData} isActive={index === currentSlide} />
                 ))}
             </div>
-            
-            <Button
-                variant="outline"
-                size="icon"
-                onClick={prevSlide}
-                className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/10 hover:bg-white/20 border-white/20 text-white"
-            >
-                <ChevronLeft className="h-6 w-6" />
-                <span className="sr-only">Previous Slide</span>
-            </Button>
-            
-            <Button
-                variant="outline"
-                size="icon"
-                onClick={nextSlide}
-                className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/10 hover:bg-white/20 border-white/20 text-white"
-            >
-                <ChevronRight className="h-6 w-6" />
-                <span className="sr-only">Next Slide</span>
-            </Button>
-        </div>
+            <div className="flex justify-center items-center gap-4 mt-4">
+                <Button variant="outline" size="icon" onClick={prevSlide}>
+                    <ChevronLeft className="h-6 w-6" />
+                </Button>
+                 <div className="flex space-x-2">
+                    {slides.map((_, index) => (
+                        <button
+                            key={index}
+                            onClick={() => setCurrentSlide(index)}
+                            className={cn(
+                                "w-2.5 h-2.5 rounded-full transition-colors",
+                                currentSlide === index ? 'bg-primary' : 'bg-slate-600 hover:bg-slate-500'
+                            )}
+                            aria-label={`Ir a la diapositiva ${index + 1}`}
+                        />
+                    ))}
+                </div>
+                <Button variant="outline" size="icon" onClick={nextSlide}>
+                    <ChevronRight className="h-6 w-6" />
+                </Button>
+            </div>
+          </Card>
         {children && <div className="mt-6">{children}</div>}
       </div>
     );
 }
-
