@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { Slideshow } from "@/components/Slideshow";
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -51,6 +50,7 @@ async function createNoticeAction(values: z.infer<typeof noticeSchema>) {
       none: "Sin novedades por el momento.",
     }
     const newNotice = {
+        id: Math.random(),
         type: typeMapping[values.type as keyof typeof typeMapping],
         text: values.details || noticeText[values.type as keyof typeof noticeText],
     }
@@ -318,12 +318,11 @@ export default function ManagerDashboard() {
   return (
     <div className="flex flex-col gap-6">
        {buildings.length === 0 ? (
-          <Slideshow>
-            <div className="mt-8 text-center">
-              <p className="mb-4 text-lg">Si estás listo para empezar, añadí el edificio que administrás.</p>
+          <div className="flex flex-col items-center justify-center text-center h-[calc(100vh-14rem)]">
+              <h1 className="text-5xl font-bold text-blue-200 leading-tight tracking-wide">Tu Privacidad es Prioridad</h1>
+              <p className="mt-8 mb-6 text-lg">Si estás listo para empezar, añadí el edificio que administrás.</p>
               <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
-            </div>
-          </Slideshow>
+          </div>
         ) : (
         <>
             <Card>
@@ -415,3 +414,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
