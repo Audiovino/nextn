@@ -314,7 +314,9 @@ export default function ManagerDashboard() {
     setBuildings(currentBuildings => 
       currentBuildings.map(building => {
         if (building.id === buildingId) {
-          const newNotices = [...building.notices, notice];
+          // Filter out the initial "Sin Novedades" message if it exists
+          const existingNotices = building.notices.filter(n => n.type !== 'Sin Novedades');
+          const newNotices = [...existingNotices, notice];
           return { ...building, notices: newNotices };
         }
         return building;
@@ -332,9 +334,12 @@ export default function ManagerDashboard() {
             <Alert className="flex flex-col items-start gap-4 p-4">
               <AlertTitle className="font-semibold text-white text-lg">Guía Rápida para Encargados</AlertTitle>
               <AlertDescription className="w-full space-y-4 text-base">
-                  <div className="flex justify-between items-center">
-                      <p className="flex items-start flex-1"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás.</span></p>
-                  </div>
+                  {buildings.length === 0 && (
+                     <div className="flex justify-between items-center">
+                        <p className="flex items-start flex-1"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás.</span></p>
+                        <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
+                     </div>
+                  )}
                    <div className="flex justify-between items-center">
                       <p className="flex items-start flex-1"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Registrá novedades (venta, compra, etc.).</span></p>
                        <Button variant="outline" size="sm" disabled={buildings.length === 0}>
