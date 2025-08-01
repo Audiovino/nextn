@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle } from "lucide-react";
+import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, MessageSquare, Briefcase } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -19,13 +19,19 @@ import { z } from "zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const buildingsForThisManager: any[] = [
-  // Start with an empty array. A new manager will have no buildings.
-  // { id: 1, address: "Avellaneda 1234", neighborhood: "Caballito", notices: [
-  //   { type: "Venta", text: "Vecino del 3A quiere vender." },
-  //   { type: "Compra", text: "Hay una familia buscando comprar 3 ambientes." }
-  // ]},
+    { 
+        id: 1, 
+        address: "Avellaneda 1234", 
+        neighborhood: "Caballito", 
+        notices: [
+            { type: "Venta", text: "Vecino del 3A quiere vender." },
+            { type: "Compra", text: "Hay una familia buscando comprar 3 ambientes." }
+        ]
+    },
 ];
 
 const noticeSchema = z.object({
@@ -163,11 +169,13 @@ function CreateBuildingDialog({ onBuildingCreated }: { onBuildingCreated: (build
 function CreateNoticeDialog({ 
     buildingId, 
     buildingAddress, 
-    onNoticeCreated 
+    onNoticeCreated,
+    disabled = false
 }: { 
     buildingId: number, 
     buildingAddress: string, 
-    onNoticeCreated: (buildingId: number, notice: any) => void 
+    onNoticeCreated: (buildingId: number, notice: any) => void,
+    disabled?: boolean
 }) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
@@ -205,7 +213,7 @@ function CreateNoticeDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-          <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={disabled}>
               <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla
           </Button>
       </DialogTrigger>
@@ -315,27 +323,50 @@ export default function ManagerDashboard() {
   const handleBuildingCreated = (building: any) => {
     setBuildings(currentBuildings => [...currentBuildings, building]);
   };
-
-  if (buildings.length === 0) {
-    return (
-      <div className="flex items-center justify-center h-full">
-        <Card className="text-center p-8 max-w-lg">
-          <CardHeader>
-            <CardTitle className="text-2xl">¡Bienvenido!</CardTitle>
-            <CardDescription className="mt-2 text-base">
-              Si aún no registraste tu edificio, haz clic en el botón para empezar a recibir oportunidades.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
+  
   return (
     <div className="flex flex-col gap-6">
+        <Card>
+            <CardHeader>
+                <CardTitle>¡Bienvenido a tu Panel de Encargado!</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {buildings.length === 0 ? (
+                    <>
+                        <p className="text-muted-foreground">Para empezar, añadí el edificio que administrás.</p>
+                        <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
+                    </>
+                ) : (
+                    <>
+                        <p className="text-muted-foreground">Si ya has registrado tu edificio puedes:</p>
+                        <div className="space-y-3">
+                            <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
+                                <div className="flex items-center gap-3">
+                                    <PlusCircle className="h-5 w-5 text-primary"/>
+                                    <span>Anotar una nueva charla o rumor</span>
+                                </div>
+                                <CreateNoticeDialog 
+                                    buildingId={buildings[0]?.id} 
+                                    buildingAddress={buildings[0]?.address}
+                                    onNoticeCreated={handleNoticeCreated}
+                                    disabled={buildings.length === 0}
+                                />
+                            </div>
+                            <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
+                                <div className="flex items-center gap-3">
+                                    <MessageSquare className="h-5 w-5 text-primary"/>
+                                    <span>Ver tus conversaciones con asesores</span>
+                                </div>
+                                <Button asChild>
+                                    <Link href="/dashboard/chat">Ir a Mis Chats</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </>
+                )}
+            </CardContent>
+        </Card>
+
        {buildings.map(building => (
         <Card key={building.id} className="flex flex-col">
             <CardHeader className="flex flex-row justify-between items-start">
@@ -392,3 +423,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
