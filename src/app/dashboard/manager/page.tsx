@@ -21,10 +21,6 @@ import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
 
-const buildingsForThisManager: any[] = [
-    // Empty by default to show the new user flow
-];
-
 const noticeSchema = z.object({
   type: z.enum(["sell", "buy", "none"], { required_error: "Por favor, seleccioná un tipo de aviso." }),
   details: z.string().optional(),
@@ -287,33 +283,66 @@ function CreateNoticeDialog({
 
 
 export default function ManagerDashboard() {
-  const [buildings, setBuildings] = React.useState(buildingsForThisManager);
+  const [buildings, setBuildings] = React.useState<any[]>([]);
   const router = useRouter();
 
   React.useEffect(() => {
+    // --- Role-based access control ---
     if (typeof window !== "undefined") {
       const userRole = localStorage.getItem('userRole');
       if (userRole !== 'encargado') {
         router.push('/login');
       }
+      
+      // --- Load persistent data ---
+      const savedBuildings = localStorage.getItem('encargadoBuildings');
+      if (savedBuildings) {
+        setBuildings(JSON.parse(savedBuildings));
+      }
     }
   }, [router]);
 
   const handleNoticeCreated = (buildingId: number, notice: any) => {
-    setBuildings(currentBuildings => 
-      currentBuildings.map(building => {
+    setBuildings(currentBuildings => {
+      const updatedBuildings = currentBuildings.map(building => {
         if (building.id === buildingId) {
           const newNotices = [...building.notices, notice];
           return { ...building, notices: newNotices };
         }
         return building;
-      })
-    );
+      });
+      if (typeof window !== "undefined") {
+        localStorage.setItem('encargadoBuildings', JSON.stringify(updatedBuildings));
+      }
+      return updatedBuildings;
+    });
   };
 
   const handleBuildingCreated = (building: any) => {
-    setBuildings(currentBuildings => [...currentBuildings, building]);
+    const newBuildings = [...buildings, building];
+    setBuildings(newBuildings);
+     if (typeof window !== "undefined") {
+        localStorage.setItem('encargadoBuildings', JSON.stringify(newBuildings));
+     }
   };
+  
+  if (buildings.length === 0) {
+     return (
+        <div className="flex flex-col gap-6 items-center justify-center h-full text-center">
+            <Card className="max-w-lg">
+                <CardHeader>
+                    <CardTitle className="text-2xl">Tu Privacidad es Prioridad</CardTitle>
+                    <CardDescription>
+                         Si estás listo para empezar, añadí el edificio que administrás.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} />
+                </CardContent>
+            </Card>
+        </div>
+    );
+  }
   
   return (
     <div className="flex flex-col gap-6">
@@ -380,9 +409,9 @@ export default function ManagerDashboard() {
                 {building.notices.map((notice, index) => (
                     <li key={index} className="text-sm flex justify-between items-start group">
                         <div className="flex-1">
-                            <span className="flex items-center font-medium">
-                                {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500 shrink-0" /> : <MessageCircle className="h-4 w-4 mr-2 text-primary shrink-0" />}
-                                {notice.text}
+                            <span className="flex items-start font-medium">
+                                {notice.type === 'Sin Novedades' ? <AlertTriangle className="h-4 w-4 mr-2 text-amber-500 shrink-0 mt-0.5" /> : <MessageCircle className="h-4 w-4 mr-2 text-primary shrink-0 mt-0.5" />}
+                                <span>{notice.text}</span>
                             </span>
                         </div>
                         <div className="opacity-0 group-hover:opacity-100 transition-opacity">
@@ -404,5 +433,3 @@ export default function ManagerDashboard() {
     </div>
   )
 }
-
-    
