@@ -27,12 +27,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 // Datos de ejemplo para UN SOLO encargado. En una app real, estos datos vendrían de la base de datos
 // filtrados por el ID del usuario logueado.
 const buildingsForThisManager = [
-  { id: 1, address: "Avellaneda 1200", neighborhood: "Caballito", notices: [
-    { type: "Venta", text: "Alguien quiere vender" }
+  { id: 1, address: "Avellaneda 1234", neighborhood: "Caballito", notices: [
+    { type: "Venta", text: "Vecino del 3A quiere vender." },
+    { type: "Compra", text: "Hay una familia buscando comprar 3 ambientes." }
   ]},
-  // { id: 2, address: "Rivadavia 4900", neighborhood: "Caballito", notices: [
-  //   { type: "Sin Novedades", text: "Aún no hay avisos para este edificio. ¡Creá el primero!" }
-  // ]},
 ];
 
 const noticeSchema = z.object({
@@ -316,6 +314,7 @@ export default function ManagerDashboard() {
     setBuildings(currentBuildings => 
       currentBuildings.map(building => {
         if (building.id === buildingId) {
+          // Si el primer aviso es "Sin Novedades", lo reemplazamos. Si no, añadimos el nuevo.
           const newNotices = building.notices.length === 1 && building.notices[0].type === "Sin Novedades"
             ? [notice]
             : [...building.notices, notice];
@@ -336,9 +335,9 @@ export default function ManagerDashboard() {
         <div className="flex-1 min-w-0">
           <AlertTitle className="font-semibold text-white text-lg">Guía Rápida para Encargados</AlertTitle>
           <AlertDescription className="space-y-3 mt-3 text-base">
-            <p className="flex items-start"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Usá el botón "Anotar Charla" para registrar una novedad (venta, compra, etc.). Tus datos y los de los vecinos son 100% anónimos.</span></p>
-            <p className="flex items-start"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si aún no lo hiciste, añadí el edificio que administrás. Solo podés gestionar un único edificio.</span></p>
-            <p className="flex items-start"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Gestionar Chats:</b> Si un asesor se interesa por tu aviso, te contactará por chat. Podrás ver sus mensajes en la sección "Mis Chats".</span></p>
+            <p className="flex items-start"><PlusCircle className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Crear un Aviso:</b> Usá "Anotar Charla" para registrar novedades (venta, compra, etc.). Podés añadir múltiples avisos para tu edificio.</span></p>
+            <p className="flex items-start"><Building className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Añadir tu Edificio:</b> Si no lo hiciste, añadí el edificio que administrás. Solo podés gestionar uno.</span></p>
+            <p className="flex items-start"><MessageSquare className="h-5 w-5 text-primary shrink-0 mt-1 mr-2" /><span><b>Gestionar Chats:</b> Si un asesor se interesa por un aviso, te contactará. Verás los mensajes en "Mis Chats".</span></p>
           </AlertDescription>
         </div>
         <div className="flex flex-col sm:flex-row gap-2 mt-2 w-full">
@@ -427,3 +426,4 @@ export default function ManagerDashboard() {
     
 
     
+
