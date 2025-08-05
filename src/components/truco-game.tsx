@@ -32,8 +32,6 @@ if (!getApps().length) {
 }
 const db = getFirestore(app);
 
-
-// --- Components ---
 const TrucoCard = ({ card, onPlay, isPlayable }: { card: CardType, onPlay: () => void, isPlayable: boolean }) => {
     const suitSymbols: Record<string, string> = { 'espada': '🗡️', 'basto': '♣️', 'oro': '🟡', 'copa': '🍷' };
     
@@ -42,75 +40,81 @@ const TrucoCard = ({ card, onPlay, isPlayable }: { card: CardType, onPlay: () =>
             onClick={isPlayable ? onPlay : undefined}
             className={cn(
                 "w-24 h-36 bg-white rounded-lg shadow-lg flex flex-col justify-between items-center p-2 border-2 transition-all duration-200 transform",
-                isPlayable ? "cursor-pointer hover:scale-105 hover:-translate-y-2 border-primary" : "opacity-80 bg-gray-200"
+                isPlayable ? "cursor-pointer hover:scale-105 hover:-translate-y-2 border-primary" : "opacity-80 bg-gray-200 text-black"
             )}
         >
-            <span className="text-xl font-bold text-black self-start">{card.number}</span>
+            <span className="text-xl font-bold self-start">{card.number}</span>
             <span className="text-4xl">{suitSymbols[card.suit]}</span>
-            <span className="text-xl font-bold text-black self-end transform rotate-180">{card.number}</span>
+            <span className="text-xl font-bold self-end transform rotate-180">{card.number}</span>
         </div>
     );
 };
 
-const GameBoard = ({ gameState, user, onPlayCard }: { gameState: GameState, user: { uid: string }, onPlayCard: (card: CardType) => void }) => {
+
+const GameBoard = ({ gameState, user, onPlayCard }: { gameState: GameState, user: { uid: string, name: string }, onPlayCard: (card: CardType) => void }) => {
     const me = gameState.players.find(p => p.uid === user.uid);
-    const teamAPlayers = gameState.players.filter(p => p.team === 'A');
-    const teamBPlayers = gameState.players.filter(p => p.team === 'B');
+    const myTeam = me?.team;
+    const opponents = gameState.players.filter(p => p.team !== myTeam);
+    const teammates = gameState.players.filter(p => p.team === myTeam && p.uid !== user.uid);
 
     return (
-        <div className="w-full h-[600px] bg-green-800/50 border-4 border-yellow-700 rounded-lg p-4 flex flex-col justify-between relative">
-            {/* Opponent's Hand (Top) */}
-            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-4">
-                 {teamBPlayers.map(player => (
+        <div className="w-full min-h-[600px] bg-green-800/80 border-4 border-yellow-700 rounded-lg p-4 flex flex-col justify-between relative">
+            
+            {/* Opponents */}
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 flex gap-8">
+                {opponents.map(player => (
                     <div key={player.uid} className="text-center">
                         <p className="text-white font-bold">{player.name}</p>
                         <div className="flex">
-                        {player.hand.map((_, index) => (
-                           <div key={index} className="w-16 h-24 bg-blue-900 border-2 border-blue-400 rounded-md mx-1"></div>
-                        ))}
+                            {Array(player.hand.length).fill(0).map((_, index) => (
+                                <div key={index} className="w-16 h-24 bg-blue-900 border-2 border-blue-400 rounded-md mx-1"></div>
+                            ))}
                         </div>
                     </div>
-                 ))}
+                ))}
             </div>
+
+            {/* Teammates */}
+             {teammates.map(player => (
+                <div key={player.uid} className="absolute left-4 top-1/2 -translate-y-1/2 text-center">
+                    <p className="text-white font-bold">{player.name}</p>
+                    <div className="flex flex-col">
+                        {Array(player.hand.length).fill(0).map((_, index) => (
+                            <div key={index} className="w-16 h-24 bg-blue-900 border-2 border-blue-400 rounded-md my-1"></div>
+                        ))}
+                    </div>
+                </div>
+            ))}
             
             {/* Table Center */}
             <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-80 h-48 bg-green-700/80 rounded-full flex items-center justify-center gap-4">
-                    {gameState.table.map(({ card }, index) => (
-                       <TrucoCard key={index} card={card} onPlay={() => {}} isPlayable={false} />
+                <div className="w-96 h-56 bg-green-700/80 rounded-full flex items-center justify-center gap-4 p-4">
+                    {gameState.table.map(({ playerUid, card }, index) => (
+                       <div key={index}>
+                           <TrucoCard card={card} onPlay={() => {}} isPlayable={false} />
+                       </div>
                     ))}
                 </div>
             </div>
 
-             {/* My Team's Hand (Bottom) */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-4">
-                 {teamAPlayers.map(player => (
-                     <div key={player.uid} className="text-center">
-                        <p className="text-white font-bold">{player.name}</p>
-                        {player.uid === user.uid ? (
-                             <div className="flex justify-center items-center gap-2">
-                                {me?.hand?.map((card, index) => (
-                                    <TrucoCard 
-                                        key={index}
-                                        card={card}
-                                        onPlay={() => onPlayCard(card)}
-                                        isPlayable={gameState.turn === user.uid}
-                                    />
-                                ))}
-                            </div>
-                        ) : (
-                            <div className="flex">
-                            {player.hand.map((_, index) => (
-                               <div key={index} className="w-16 h-24 bg-blue-900 border-2 border-blue-400 rounded-md mx-1"></div>
-                            ))}
-                            </div>
-                        )}
-                    </div>
-                 ))}
+            {/* My Hand */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center">
+                <p className="text-white font-bold">{user.name}</p>
+                 <div className="flex justify-center items-end gap-2 mt-2">
+                    {me?.hand?.map((card, index) => (
+                        <TrucoCard 
+                            key={index}
+                            card={card}
+                            onPlay={() => onPlayCard(card)}
+                            isPlayable={gameState.turn === user.uid}
+                        />
+                    ))}
+                </div>
             </div>
         </div>
     );
-}
+};
+
 
 // --- Main Game Component ---
 export function TrucoGame() {
@@ -124,9 +128,10 @@ export function TrucoGame() {
     useEffect(() => {
         if (typeof window !== "undefined") {
             const userRole = localStorage.getItem('userRole');
-            const userEmail = "usuario@demo.com"; // Simulated email
+            // Simulating email for demo purposes, replace with real auth data
+            const userEmail = "usuario@demo.com"; 
             if (userRole && userEmail) {
-                const uid = userEmail.split('@')[0].replace('.', '_');
+                const uid = userEmail.split('@')[0].replace(/[.@]/g, '_');
                 const name = userRole.charAt(0).toUpperCase() + userRole.slice(1);
                 setUser({ uid, name });
                 setView('lobby');
@@ -159,12 +164,11 @@ export function TrucoGame() {
         const unsub = onSnapshot(doc(db, 'trucoRooms', currentRoomId), (doc) => {
             if (doc.exists()) {
                 setCurrentRoom({ id: doc.id, ...doc.data() } as GameState);
-                setView('mesa');
             } else {
                 setCurrentRoomId(null);
                 setCurrentRoom(null);
                 setView('lobby');
-                toast({ title: "La sala fue cerrada." });
+                toast({ title: "La sala fue cerrada por el anfitrión." });
             }
         });
         return () => unsub();
@@ -188,6 +192,7 @@ export function TrucoGame() {
         };
         await setDoc(doc(db, 'trucoRooms', roomId), newRoom);
         setCurrentRoomId(roomId);
+        setView('mesa');
     };
 
     const handleJoinRoom = async (roomId: string) => {
@@ -197,29 +202,34 @@ export function TrucoGame() {
 
         if (roomSnap.exists()) {
             const roomData = roomSnap.data() as GameState;
+            
             const isAlreadyInRoom = roomData.players.some(p => p.uid === user.uid);
+            if (isAlreadyInRoom) {
+                 toast({ variant: 'destructive', title: "Ya estás en la sala", description: "No puedes unirte a la misma sala dos veces." });
+                 return;
+            }
 
             if (roomData.players.length >= 4) {
-                 toast({ variant: 'destructive', title: "No se puede unir", description: "La sala está llena." });
-                 return;
-            }
-             if (isAlreadyInRoom) {
-                 toast({ variant: 'destructive', title: "Ya estás en la sala", description: "No puedes unirte a una sala en la que ya estás." });
+                 toast({ variant: 'destructive', title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
                  return;
             }
 
-            const team = roomData.players.length % 2 === 0 ? 'A' : 'B';
+            const teamA_count = roomData.players.filter(p => p.team === 'A').length;
+            const team = teamA_count < 2 ? 'A' : 'B';
             const newPlayer: Player = { uid: user.uid, name: user.name, team, hand: [] };
+
             await updateDoc(roomRef, { players: arrayUnion(newPlayer) });
             setCurrentRoomId(roomId);
             setView('mesa');
 
+        } else {
+             toast({ variant: 'destructive', title: "Error", description: "La sala no existe o fue eliminada." });
         }
     };
     
     const handleStartGame = async () => {
         if (!currentRoomId || !currentRoom || !user || currentRoom.hostId !== user.uid) return;
-        if (currentRoom.players.length < 2) {
+        if (currentRoom.players.length < 2) { // Changed to 2 for 1v1 testing
              toast({ variant: 'destructive', title: "Faltan jugadores", description: "Se necesitan al menos 2 jugadores para empezar." });
              return;
         }
@@ -227,7 +237,7 @@ export function TrucoGame() {
         const hands = dealCards(currentRoom.players);
         const updatedPlayers = currentRoom.players.map(p => ({
             ...p,
-            hand: hands[p.uid]
+            hand: hands[p.uid] || []
         }));
         
         await updateDoc(doc(db, 'trucoRooms', currentRoomId), {
@@ -245,8 +255,8 @@ export function TrucoGame() {
         if (playerIndex === -1) return;
 
         const me = currentRoom.players[playerIndex];
-
         const newHand = me.hand.filter(c => c.suit !== card.suit || c.number !== card.number);
+        
         const newTable = [...currentRoom.table, { playerUid: user.uid, card }];
         
         const updatedPlayers = [...currentRoom.players];
@@ -261,25 +271,44 @@ export function TrucoGame() {
         });
     };
 
-    if (view === 'loading') return <p>Cargando EncaTruco...</p>;
-    if (view === 'needs_login') return <Alert><LogIn className="h-4 w-4" /><AlertTitle>Se requiere iniciar sesión</AlertTitle><AlertDescription>Para jugar, primero necesitás <Button variant="link" asChild><Link href="/login">iniciar sesión</Link></Button>.</AlertDescription></Alert>;
+    if (view === 'loading') {
+        return <p className="text-center text-muted-foreground">Cargando EncaTruco...</p>;
+    }
+    
+    if (view === 'needs_login') {
+        return (
+            <Alert>
+                <LogIn className="h-4 w-4" />
+                <AlertTitle>Se requiere iniciar sesión</AlertTitle>
+                <AlertDescription>
+                    Para poder jugar, primero necesitás <Button variant="link" asChild><Link href="/login">iniciar sesión</Link></Button> en la plataforma.
+                </AlertDescription>
+            </Alert>
+        );
+    }
 
     if (view === 'lobby') {
         return (
             <div className="space-y-4">
-                <Button onClick={handleCreateRoom} className="w-full"><UserPlus className="mr-2"/> Crear Sala</Button>
+                <h3 className="text-lg font-semibold text-center">¡Hola, {user?.name}!</h3>
+                <Button onClick={handleCreateRoom} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                    <UserPlus className="mr-2 h-4 w-4"/> Crear Sala
+                </Button>
                 <UICard>
-                    <CardHeader><CardTitle>Salas Disponibles</CardTitle></CardHeader>
+                    <CardHeader>
+                        <CardTitle>Salas Disponibles</CardTitle>
+                        <CardDescription>Unite a una partida existente.</CardDescription>
+                    </CardHeader>
                     <CardContent className="space-y-2">
                         {gameRooms.length > 0 ? gameRooms.map(room => (
-                            <div key={room.id} className="flex justify-between items-center p-2 border rounded-md">
+                            <div key={room.id} className="flex justify-between items-center p-3 border rounded-lg bg-background/50">
                                 <div>
                                     <p className="font-semibold">Sala de {room.players[0]?.name}</p>
                                     <p className="text-sm text-muted-foreground">{room.players.length}/4 jugadores</p>
                                 </div>
                                 <Button size="sm" onClick={() => handleJoinRoom(room.id)} disabled={room.status !== 'waiting' || room.players.length >= 4}>Unirse</Button>
                             </div>
-                        )) : <p className="text-muted-foreground text-center">No hay salas abiertas. ¡Creá una!</p>}
+                        )) : <p className="text-muted-foreground text-center py-4">No hay salas abiertas. ¡Creá la primera!</p>}
                     </CardContent>
                 </UICard>
             </div>
@@ -287,41 +316,39 @@ export function TrucoGame() {
     }
     
     if (view === 'mesa' && currentRoom && user) {
-         return (
-            <UICard>
+        if (currentRoom.status === 'playing') {
+            return <GameBoard gameState={currentRoom} user={user} onPlayCard={handlePlayCard} />;
+        }
+        
+        // Waiting view
+        return (
+            <UICard className="text-center">
                 <CardHeader>
-                    <CardTitle>Sala de Truco: {currentRoom.id}</CardTitle>
-                    <CardDescription className="text-lg font-bold">
-                        Equipo A: {currentRoom.score.A} vs Equipo B: {currentRoom.score.B}
-                    </CardDescription>
+                    <CardTitle>Sala de Espera: {currentRoom.id}</CardTitle>
+                    <CardDescription>Esperando a que el anfitrión inicie el juego.</CardDescription>
                 </CardHeader>
-                <CardContent>
-                     {currentRoom.status === 'playing' ? (
-                       <GameBoard gameState={currentRoom} user={user} onPlayCard={handlePlayCard} />
-                    ) : (
-                         <div className="text-center space-y-4">
-                             <h4 className="font-semibold">Esperando para empezar...</h4>
-                             <div className="grid grid-cols-2 gap-4">
-                                <div>
-                                    <h5 className="font-bold">Equipo A</h5>
-                                    <ul className="list-disc list-inside">
-                                        {currentRoom.players.filter(p=>p.team === 'A').map(p => <li key={p.uid}>{p.name}</li>)}
-                                    </ul>
-                                </div>
-                                 <div>
-                                    <h5 className="font-bold">Equipo B</h5>
-                                    <ul className="list-disc list-inside">
-                                        {currentRoom.players.filter(p=>p.team === 'B').map(p => <li key={p.uid}>{p.name}</li>)}
-                                    </ul>
-                                </div>
-                             </div>
-                             {user?.uid === currentRoom.hostId && (
-                                <Button onClick={handleStartGame} className="w-full mt-4" disabled={currentRoom.players.length < 2}>
-                                    <Gamepad2 className="mr-2" />
-                                    Empezar Juego
-                                </Button>
-                            )}
-                         </div>
+                <CardContent className="space-y-4">
+                     <div className="grid grid-cols-2 gap-4 text-left">
+                        <div>
+                            <h5 className="font-bold flex items-center gap-2"><Users className="text-primary"/>Equipo A</h5>
+                            <ul className="list-disc list-inside mt-2 text-muted-foreground">
+                                {currentRoom.players.filter(p=>p.team === 'A').map(p => <li key={p.uid}>{p.name}</li>)}
+                                {Array(2 - currentRoom.players.filter(p=>p.team === 'A').length).fill(0).map((_,i) => <li key={`empty-a-${i}`}>Esperando...</li>)}
+                            </ul>
+                        </div>
+                         <div>
+                            <h5 className="font-bold flex items-center gap-2"><Users className="text-primary"/>Equipo B</h5>
+                             <ul className="list-disc list-inside mt-2 text-muted-foreground">
+                                {currentRoom.players.filter(p=>p.team === 'B').map(p => <li key={p.uid}>{p.name}</li>)}
+                                 {Array(2 - currentRoom.players.filter(p=>p.team === 'B').length).fill(0).map((_,i) => <li key={`empty-b-${i}`}>Esperando...</li>)}
+                            </ul>
+                        </div>
+                     </div>
+                     {user?.uid === currentRoom.hostId && (
+                        <Button onClick={handleStartGame} className="w-full mt-4" disabled={currentRoom.players.length < 2}>
+                            <Gamepad2 className="mr-2" />
+                            Empezar Juego ({currentRoom.players.length}/2)
+                        </Button>
                     )}
                 </CardContent>
             </UICard>
@@ -329,8 +356,10 @@ export function TrucoGame() {
     }
     
     return (
-        <div className="text-center">
-            <p>Cargando sala...</p>
+        <div className="text-center p-8">
+            <p className="text-muted-foreground">Cargando sala...</p>
         </div>
     );
 }
+
+    
