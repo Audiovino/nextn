@@ -1,3 +1,4 @@
+
 "use client"
 import Link from "next/link"
 import Image from "next/image"
@@ -194,14 +195,12 @@ function DashboardLayoutContent({
             <SidebarTrigger />
             <HeaderTitle />
           </div>
-          <Link href="/dashboard/invite">
-            <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
-              <a>
-                <Gift className="mr-2 h-4 w-4" />
-                Invitar
-              </a>
-            </Button>
-          </Link>
+          <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg shadow-primary/20 transition-transform duration-300 hover:scale-105">
+            <Link href="/dashboard/invite">
+              <Gift className="mr-2 h-4 w-4" />
+              Invitar
+            </Link>
+          </Button>
         </header>
         
         <main className="flex-1 p-6 bg-transparent overflow-auto">
@@ -223,3 +222,5 @@ export default function DashboardLayout({
     </SidebarProvider>
   )
 }
+
+    
