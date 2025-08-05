@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getFirestore, doc, onSnapshot, setDoc, updateDoc, collection, getDocs, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { getFirestore, doc, onSnapshot, setDoc, updateDoc, collection, getDocs, writeBatch, deleteDoc, serverTimestamp, getDoc, arrayUnion } from 'firebase/firestore';
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Card as UICard, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
@@ -12,6 +12,7 @@ import { LogIn, Users, Swords, Crown, UserPlus, Gamepad2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from './ui/input';
 import { getTrucoDeck, shuffleDeck, dealCards, getCardValue, type TrucoCard as CardType, type Player, type GameState } from '@/lib/truco-logic';
+import Link from 'next/link';
 
 // --- Firebase Config ---
 const firebaseConfig = {
@@ -96,9 +97,10 @@ const GameBoard = ({ gameState, user, onPlayCard }: { gameState: GameState, user
 
 // --- Main Game Component ---
 export function TrucoGame() {
-    const [view, setView] = useState<'loading' | 'lobby' | 'sala' | 'needs_login'>('loading');
+    const [view, setView] = useState<'loading' | 'lobby' | 'mesa' | 'needs_login'>('loading');
     const [user, setUser] = useState<{ uid: string; name: string } | null>(null);
     const [gameRooms, setGameRooms] = useState<any[]>([]);
+    const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
     const [currentRoom, setCurrentRoom] = useState<GameState | null>(null);
     const { toast } = useToast();
     
@@ -119,6 +121,7 @@ export function TrucoGame() {
     
     // Subscribe to game rooms list
     useEffect(() => {
+        if (view !== 'lobby') return;
         const unsub = onSnapshot(collection(db, 'trucoRooms'), (snap) => {
             const rooms: any[] = [];
             snap.forEach(doc => {
@@ -127,22 +130,27 @@ export function TrucoGame() {
             setGameRooms(rooms);
         });
         return () => unsub();
-    }, []);
+    }, [view]);
 
     // Subscribe to current room state
     useEffect(() => {
-        if (!currentRoom?.id) return;
-        const unsub = onSnapshot(doc(db, 'trucoRooms', currentRoom.id), (doc) => {
+        if (!currentRoomId) {
+            setCurrentRoom(null);
+            return;
+        };
+
+        const unsub = onSnapshot(doc(db, 'trucoRooms', currentRoomId), (doc) => {
             if (doc.exists()) {
-                setCurrentRoom(doc.data() as GameState);
+                setCurrentRoom({ id: doc.id, ...doc.data() } as GameState);
             } else {
                 setCurrentRoom(null);
+                setCurrentRoomId(null);
                 setView('lobby');
                 toast({ title: "La sala fue cerrada." });
             }
         });
         return () => unsub();
-    }, [currentRoom?.id, toast]);
+    }, [currentRoomId, toast]);
 
     const handleCreateRoom = async () => {
         if (!user) return;
@@ -161,8 +169,8 @@ export function TrucoGame() {
             lastChant: null,
         };
         await setDoc(doc(db, 'trucoRooms', roomId), newRoom);
-        setCurrentRoom(newRoom);
-        setView('sala');
+        setCurrentRoomId(roomId);
+        setView('mesa');
     };
 
     const handleJoinRoom = async (roomId: string) => {
@@ -176,8 +184,8 @@ export function TrucoGame() {
                 const team = roomData.players.length % 2 === 0 ? 'A' : 'B';
                 const newPlayer: Player = { uid: user.uid, name: user.name, team, hand: [] };
                 await updateDoc(roomRef, { players: arrayUnion(newPlayer) });
-                setCurrentRoom({ ...roomData, id: roomId }); // Optimistic update
-                setView('sala');
+                setCurrentRoomId(roomId);
+                setView('mesa');
             } else {
                 toast({ variant: 'destructive', title: "No se puede unir", description: "La sala está llena o ya estás en ella." });
             }
@@ -185,7 +193,7 @@ export function TrucoGame() {
     };
     
     const handleStartGame = async () => {
-        if (!currentRoom || !user || currentRoom.hostId !== user.uid) return;
+        if (!currentRoomId || !currentRoom || !user || currentRoom.hostId !== user.uid) return;
         if (currentRoom.players.length < 2) {
              toast({ variant: 'destructive', title: "Faltan jugadores", description: "Se necesitan al menos 2 jugadores para empezar." });
              return;
@@ -197,7 +205,7 @@ export function TrucoGame() {
             hand: hands[p.uid]
         }));
         
-        await updateDoc(doc(db, 'trucoRooms', currentRoom.id), {
+        await updateDoc(doc(db, 'trucoRooms', currentRoomId), {
             status: 'playing',
             players: updatedPlayers,
             turn: currentRoom.players[0].uid
@@ -208,28 +216,27 @@ export function TrucoGame() {
         if (!currentRoom || !user || currentRoom.turn !== user.uid) return;
 
         const playerIndex = currentRoom.players.findIndex(p => p.uid === user.uid);
+        if (playerIndex === -1) return;
+
         const me = currentRoom.players[playerIndex];
 
         const newHand = me.hand.filter(c => c.suit !== card.suit || c.number !== card.number);
         const newTable = [...currentRoom.table, { playerUid: user.uid, card }];
-
-        const batch = writeBatch(db);
-        const roomRef = doc(db, 'trucoRooms', currentRoom.id);
         
-        batch.update(roomRef, {
-            [`players.${playerIndex}.hand`]: newHand,
-            table: newTable
-        });
+        const updatedPlayers = [...currentRoom.players];
+        updatedPlayers[playerIndex].hand = newHand;
 
-        // Simplified turn logic
         const nextPlayerIndex = (playerIndex + 1) % currentRoom.players.length;
-        batch.update(roomRef, { turn: currentRoom.players[nextPlayerIndex].uid });
         
-        await batch.commit();
+        await updateDoc(doc(db, 'trucoRooms', currentRoom.id), {
+            players: updatedPlayers,
+            table: newTable,
+            turn: currentRoom.players[nextPlayerIndex].uid
+        });
     };
 
     if (view === 'loading') return <p>Cargando EncaTruco...</p>;
-    if (view === 'needs_login') return <Alert><LogIn /><AlertTitle>Se requiere iniciar sesión</AlertTitle><AlertDescription>Para jugar, primero necesitás <Button variant="link" asChild><Link href="/login">iniciar sesión</Link></Button>.</AlertDescription></Alert>;
+    if (view === 'needs_login') return <Alert><LogIn className="h-4 w-4" /><AlertTitle>Se requiere iniciar sesión</AlertTitle><AlertDescription>Para jugar, primero necesitás <Button variant="link" asChild><Link href="/login">iniciar sesión</Link></Button>.</AlertDescription></Alert>;
 
     if (view === 'lobby') {
         return (
@@ -240,7 +247,10 @@ export function TrucoGame() {
                     <CardContent className="space-y-2">
                         {gameRooms.length > 0 ? gameRooms.map(room => (
                             <div key={room.id} className="flex justify-between items-center p-2 border rounded-md">
-                                <p>Sala de {room.players[0]?.name} ({room.players.length}/4)</p>
+                                <div>
+                                    <p className="font-semibold">Sala de {room.players[0]?.name}</p>
+                                    <p className="text-sm text-muted-foreground">{room.players.length}/4 jugadores</p>
+                                </div>
                                 <Button size="sm" onClick={() => handleJoinRoom(room.id)} disabled={room.status !== 'waiting' || room.players.length >= 4}>Unirse</Button>
                             </div>
                         )) : <p className="text-muted-foreground text-center">No hay salas abiertas. ¡Creá una!</p>}
@@ -250,27 +260,29 @@ export function TrucoGame() {
         );
     }
     
-    if (view === 'sala' && currentRoom) {
+    if (view === 'mesa' && currentRoom && user) {
          return (
             <UICard>
                 <CardHeader>
-                    <CardTitle>Sala: {currentRoom.id}</CardTitle>
-                    <CardDescription>Esperando jugadores...</CardDescription>
+                    <CardTitle>Sala de Truco: {currentRoom.id}</CardTitle>
+                    <CardDescription>¡Mucha suerte!</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="space-y-2">
+                    <div className="space-y-2 mb-4">
                         <h4 className="font-semibold">Jugadores ({currentRoom.players.length}/4)</h4>
                         <ul className="list-disc list-inside">
-                            {currentRoom.players.map(p => <li key={p.uid}>{p.name} ({p.team})</li>)}
+                            {currentRoom.players.map(p => <li key={p.uid}>{p.name} (Equipo {p.team})</li>)}
                         </ul>
                     </div>
-                    {user?.uid === currentRoom.hostId && (
+
+                    {user?.uid === currentRoom.hostId && currentRoom.status === 'waiting' && (
                         <Button onClick={handleStartGame} className="w-full mt-4" disabled={currentRoom.players.length < 2}>
                             <Gamepad2 className="mr-2" />
-                            {currentRoom.status === 'playing' ? 'En curso...' : 'Empezar Juego'}
+                            Empezar Juego
                         </Button>
                     )}
-                    {currentRoom.status === 'playing' && user &&
+
+                    {currentRoom.status === 'playing' &&
                        <GameBoard gameState={currentRoom} user={user} onPlayCard={handlePlayCard} />
                     }
                 </CardContent>
@@ -278,5 +290,11 @@ export function TrucoGame() {
         );
     }
     
-    return null;
+    return (
+        <div className="text-center">
+            <p>Cargando sala...</p>
+        </div>
+    );
 }
+
+    
