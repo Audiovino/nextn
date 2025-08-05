@@ -22,6 +22,9 @@ function getTitleFromPathname(pathname: string) {
             if (lastSegment === 'manager') {
                 currentTitle = 'Panel Encargado';
             }
+             if (lastSegment === 'truco') {
+                currentTitle = 'EncaTruco';
+            }
              if (lastSegment === 'chat') {
                 currentTitle = 'Mis Chats';
             }

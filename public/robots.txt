@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://studio--encaprop.us-central1.hosted.app/sitemap.xml
