@@ -49,7 +49,8 @@ export function TrucoGame() {
       const userEmail = "usuario@demo.com"; // In real app, get from auth state
 
       if (userRole && userEmail) {
-        const uid = userEmail;
+        // Use a consistent part of the email for UID if available, otherwise use a placeholder
+        const uid = userEmail.split('@')[0].replace('.','_');
         const name = userRole.charAt(0).toUpperCase() + userRole.slice(1);
         setUser({ uid, name });
         setView('lobby');
@@ -66,10 +67,10 @@ export function TrucoGame() {
     try {
       await setDoc(doc(db, 'salasTruco', id), {
         id,
-        jugadores: [user.uid],
-        nombres: [user.name],
+        jugadores: [user],
         puntos: { A: 0, B: 0 },
-        mensajes: []
+        mensajes: [],
+        estado: 'esperando',
       });
       toast({ title: "Sala creada", description: `Te uniste a la sala ${id}.` });
       handleUnirse(id);
@@ -89,14 +90,16 @@ export function TrucoGame() {
         return;
       }
       const sala = salaDoc.data();
-      if (sala.jugadores.length >= 4) {
+      
+      const yaEstaEnSala = sala.jugadores.some((j: {uid:string}) => j.uid === user.uid);
+
+      if (sala.jugadores.length >= 4 && !yaEstaEnSala) {
         toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
         return;
       }
-      if (!sala.jugadores.includes(user.uid)) {
+      if (!yaEstaEnSala) {
         await updateDoc(ref, {
-          jugadores: arrayUnion(user.uid),
-          nombres: arrayUnion(user.name)
+          jugadores: arrayUnion(user)
         });
       }
       setCurrentSalaId(id);
@@ -113,7 +116,10 @@ export function TrucoGame() {
     const unsub = onSnapshot(collection(db, 'salasTruco'), snap => {
       const salasData: DocumentData[] = [];
       snap.forEach(d => {
-        salasData.push(d.data());
+        // Only show rooms that are not full
+        if (d.data().jugadores.length < 4) {
+          salasData.push(d.data());
+        }
       });
       setSalas(salasData);
     });
@@ -138,6 +144,11 @@ export function TrucoGame() {
       if (unsub) unsub();
     };
   }, [view, currentSalaId, toast]);
+  
+  const handleAction = (action: string) => {
+    toast({ title: `Gritaste: "${action}!"`});
+    // In a real game, this would update the game state in Firestore
+  }
 
   if (view === 'loading') {
       return <div className="text-center text-muted-foreground">Cargando juego...</div>;
@@ -174,8 +185,11 @@ export function TrucoGame() {
                 <ul className="space-y-2">
                     {salas.map(sala => (
                     <li key={sala.id} className="flex justify-between items-center p-2 rounded-md border">
-                        <span>Sala de {sala.nombres[0]} ({sala.jugadores.length}/4)</span>
-                        <Button size="sm" onClick={() => handleUnirse(sala.id)} disabled={sala.jugadores.length >= 4}>
+                        <div>
+                            <p>Sala de {sala.jugadores[0]?.name || 'N/A'}</p>
+                            <p className="text-xs text-muted-foreground">{sala.jugadores.length}/4 jugadores</p>
+                        </div>
+                        <Button size="sm" onClick={() => handleUnirse(sala.id)}>
                             Unirse
                         </Button>
                     </li>
@@ -189,25 +203,42 @@ export function TrucoGame() {
   }
 
   if (view === 'mesa' && currentSala) {
+    const nombres = currentSala.jugadores.map((j: {name: string}) => j.name).join(', ')
     return (
       <div className="space-y-4">
         <div className="text-center font-bold text-lg">
             Equipo A: {currentSala.puntos.A} – Equipo B: {currentSala.puntos.B}
         </div>
-        <div className="text-sm">Jugadores: {currentSala.nombres.join(', ')}</div>
         <Card className="min-h-[150px]">
-            <CardContent className="p-4 flex flex-wrap justify-center items-center gap-2">
-                <p className="text-muted-foreground">Área de juego. Lógica de cartas no implementada.</p>
+            <CardContent className="p-4 flex flex-col justify-center items-center gap-2">
+                <p className="text-sm text-muted-foreground">Jugadores: {nombres}</p>
+                <div className="flex flex-wrap justify-center items-center gap-2 py-4">
+                    {/* Placeholder for cards */}
+                    <div className="w-12 h-20 bg-card border rounded-md shadow-md flex items-center justify-center text-xl">7♠️</div>
+                    <div className="w-12 h-20 bg-card border rounded-md shadow-md flex items-center justify-center text-xl">1♦️</div>
+                    <div className="w-12 h-20 bg-card border rounded-md shadow-md flex items-center justify-center text-xl">3♣️</div>
+                </div>
+                 <div className="flex gap-2">
+                    <Button variant="secondary" onClick={() => handleAction('Quiero')}>Quiero</Button>
+                    <Button variant="destructive" onClick={() => handleAction('No Quiero')}>No quiero</Button>
+                    <Button onClick={() => handleAction('Truco')}>Truco</Button>
+                 </div>
             </CardContent>
         </Card>
         <div className="flex gap-2">
             <Input placeholder="Chat no implementado" disabled/>
             <Button disabled>Enviar</Button>
         </div>
-        <Button variant="outline" onClick={() => setView('lobby')}>Salir de la mesa</Button>
+        <Button variant="outline" onClick={() => {
+            setView('lobby');
+            setCurrentSalaId(null);
+            setCurrentSala(null);
+        }}>Salir de la mesa</Button>
       </div>
     );
   }
 
   return null;
 }
+
+    
