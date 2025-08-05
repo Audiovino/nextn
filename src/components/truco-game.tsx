@@ -8,7 +8,7 @@ import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Card as UICard, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { LogIn, Users, Swords, Crown, UserPlus, Gamepad2 } from 'lucide-react';
+import { LogIn, Users, Swords, Crown, UserPlus, Gamepad2, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from './ui/input';
 import { getTrucoDeck, shuffleDeck, dealCards, getCardValue, type TrucoCard as CardType, type Player, type GameState } from '@/lib/truco-logic';
@@ -142,9 +142,11 @@ export function TrucoGame() {
         const unsub = onSnapshot(doc(db, 'trucoRooms', currentRoomId), (doc) => {
             if (doc.exists()) {
                 setCurrentRoom({ id: doc.id, ...doc.data() } as GameState);
+                 // If we are in a room, we should be on the 'mesa' view
+                setView('mesa');
             } else {
-                setCurrentRoom(null);
                 setCurrentRoomId(null);
+                setCurrentRoom(null);
                 setView('lobby');
                 toast({ title: "La sala fue cerrada." });
             }
@@ -170,7 +172,6 @@ export function TrucoGame() {
         };
         await setDoc(doc(db, 'trucoRooms', roomId), newRoom);
         setCurrentRoomId(roomId);
-        setView('mesa');
     };
 
     const handleJoinRoom = async (roomId: string) => {
@@ -180,7 +181,9 @@ export function TrucoGame() {
 
         if (roomSnap.exists()) {
             const roomData = roomSnap.data() as GameState;
-            if (roomData.players.length < 4 && !roomData.players.some(p => p.uid === user.uid)) {
+            const isAlreadyInRoom = roomData.players.some(p => p.uid === user.uid);
+
+            if (roomData.players.length < 4 && !isAlreadyInRoom) {
                 const team = roomData.players.length % 2 === 0 ? 'A' : 'B';
                 const newPlayer: Player = { uid: user.uid, name: user.name, team, hand: [] };
                 await updateDoc(roomRef, { players: arrayUnion(newPlayer) });
@@ -296,5 +299,3 @@ export function TrucoGame() {
         </div>
     );
 }
-
-    
