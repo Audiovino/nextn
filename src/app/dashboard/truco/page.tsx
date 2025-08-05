@@ -1,20 +1,21 @@
 
+"use client";
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { TrucoGame } from "@/components/truco-game";
 
 export default function TrucoPage() {
   return (
     <div className="max-w-4xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>EncaTruco</CardTitle>
+          <CardTitle>🃏 EncaTruco</CardTitle>
           <CardDescription>
-            Sección en construcción. ¡Vuelve pronto para descubrir nuevas estrategias!
+            Un juego de truco simple para conectar con otros colegas. Ingresá tu clave de encargado para empezar.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-center justify-center h-64 border-2 border-dashed rounded-lg">
-            <p className="text-muted-foreground">Próximamente...</p>
-          </div>
+          <TrucoGame />
         </CardContent>
       </Card>
     </div>
