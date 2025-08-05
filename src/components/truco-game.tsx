@@ -8,7 +8,10 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent } from './ui/card';
-import { List, ListItem } from './ui/list'; // Assuming a List component exists for simplicity
+import Link from 'next/link';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { LogIn } from 'lucide-react';
+
 
 // --- Firebase Config (move to a shared lib in a real app) ---
 const firebaseConfig = {
@@ -31,26 +34,31 @@ const db = getFirestore(app);
 
 // --- Component ---
 export function TrucoGame() {
-  const [view, setView] = useState<'login' | 'lobby' | 'mesa'>('login');
-  const [clave, setClave] = useState('');
+  const [view, setView] = useState<'loading' | 'lobby' | 'mesa' | 'needs_login'>('loading');
   const [user, setUser] = useState<{ uid: string; name: string } | null>(null);
   const [salas, setSalas] = useState<DocumentData[]>([]);
   const [currentSala, setCurrentSala] = useState<DocumentData | null>(null);
   const [currentSalaId, setCurrentSalaId] = useState<string | null>(null);
   
   const { toast } = useToast();
+  
+  useEffect(() => {
+    // Check for user session from localStorage
+    if (typeof window !== "undefined") {
+      const userRole = localStorage.getItem('userRole');
+      const userEmail = "usuario@demo.com"; // In real app, get from auth state
 
-  const handleLogin = () => {
-    if (clave.trim().length < 4) {
-      toast({ variant: "destructive", title: "Clave inválida", description: "La clave debe tener al menos 4 caracteres." });
-      return;
+      if (userRole && userEmail) {
+        const uid = userEmail;
+        const name = userRole.charAt(0).toUpperCase() + userRole.slice(1);
+        setUser({ uid, name });
+        setView('lobby');
+      } else {
+        setView('needs_login');
+      }
     }
-    const name = 'Encargado ' + clave.slice(-3);
-    const uid = clave;
-    setUser({ uid, name });
-    setView('lobby');
-    toast({ title: `¡Hola, ${name}!`, description: "Bienvenido al lobby de EncaTruco." });
-  };
+  }, []);
+
 
   const handleCrearSala = async () => {
     if (!user) return;
@@ -131,17 +139,22 @@ export function TrucoGame() {
     };
   }, [view, currentSalaId, toast]);
 
-  if (view === 'login') {
+  if (view === 'loading') {
+      return <div className="text-center text-muted-foreground">Cargando juego...</div>;
+  }
+
+  if (view === 'needs_login') {
     return (
-      <div className="space-y-4">
-        <Input 
-          value={clave} 
-          onChange={(e) => setClave(e.target.value)} 
-          placeholder="Ingresá tu clave de encargado" 
-          onKeyUp={(e) => e.key === 'Enter' && handleLogin()}
-        />
-        <Button onClick={handleLogin} className="w-full">Entrar</Button>
-      </div>
+      <Alert>
+        <LogIn className="h-4 w-4" />
+        <AlertTitle>Se requiere iniciar sesión</AlertTitle>
+        <AlertDescription className="flex flex-col items-start gap-4">
+          <p>Para poder jugar a EncaTruco, primero necesitás iniciar sesión en la plataforma.</p>
+           <Button asChild>
+                <Link href="/login">Ir a Iniciar Sesión</Link>
+           </Button>
+        </AlertDescription>
+      </Alert>
     );
   }
 

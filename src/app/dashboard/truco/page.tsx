@@ -11,7 +11,7 @@ export default function TrucoPage() {
         <CardHeader>
           <CardTitle>🃏 EncaTruco</CardTitle>
           <CardDescription>
-            Un juego de truco simple para conectar con otros colegas. Ingresá tu clave de encargado para empezar.
+            Un juego de truco simple para conectar con otros colegas. Si ya iniciaste sesión, ¡estás listo para jugar!
           </CardDescription>
         </CardHeader>
         <CardContent>
