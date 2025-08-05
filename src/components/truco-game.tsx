@@ -39,8 +39,8 @@ const TrucoCard = ({ card, onPlay, isPlayable }: { card: CardType, onPlay: () =>
         <div 
             onClick={isPlayable ? onPlay : undefined}
             className={cn(
-                "w-24 h-36 bg-white rounded-lg shadow-lg flex flex-col justify-between items-center p-2 border-2 transition-all duration-200 transform",
-                isPlayable ? "cursor-pointer hover:scale-105 hover:-translate-y-2 border-primary" : "opacity-80 bg-gray-200 text-black"
+                "w-24 h-36 bg-white rounded-lg shadow-lg flex flex-col justify-between items-center p-2 border-2 transition-all duration-200 transform text-black",
+                isPlayable ? "cursor-pointer hover:scale-105 hover:-translate-y-2 border-primary" : "opacity-80 bg-gray-200"
             )}
         >
             <span className="text-xl font-bold self-start">{card.number}</span>
@@ -66,7 +66,7 @@ const GameBoard = ({ gameState, user, onPlayCard }: { gameState: GameState, user
                     <div key={player.uid} className="text-center">
                         <p className="text-white font-bold">{player.name}</p>
                         <div className="flex">
-                            {Array(player.hand.length).fill(0).map((_, index) => (
+                            {Array(player.hand?.length || 0).fill(0).map((_, index) => (
                                 <div key={index} className="w-16 h-24 bg-blue-900 border-2 border-blue-400 rounded-md mx-1"></div>
                             ))}
                         </div>
@@ -79,7 +79,7 @@ const GameBoard = ({ gameState, user, onPlayCard }: { gameState: GameState, user
                 <div key={player.uid} className="absolute left-4 top-1/2 -translate-y-1/2 text-center">
                     <p className="text-white font-bold">{player.name}</p>
                     <div className="flex flex-col">
-                        {Array(player.hand.length).fill(0).map((_, index) => (
+                        {Array(player.hand?.length || 0).fill(0).map((_, index) => (
                             <div key={index} className="w-16 h-24 bg-blue-900 border-2 border-blue-400 rounded-md my-1"></div>
                         ))}
                     </div>
@@ -99,7 +99,7 @@ const GameBoard = ({ gameState, user, onPlayCard }: { gameState: GameState, user
 
             {/* My Hand */}
             <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center">
-                <p className="text-white font-bold">{user.name}</p>
+                <p className="text-white font-bold">{me?.name}</p>
                  <div className="flex justify-center items-end gap-2 mt-2">
                     {me?.hand?.map((card, index) => (
                         <TrucoCard 
@@ -128,7 +128,6 @@ export function TrucoGame() {
     useEffect(() => {
         if (typeof window !== "undefined") {
             const userRole = localStorage.getItem('userRole');
-            // Simulating email for demo purposes, replace with real auth data
             const userEmail = "usuario@demo.com"; 
             if (userRole && userEmail) {
                 const uid = userEmail.split('@')[0].replace(/[.@]/g, '_');
@@ -141,7 +140,6 @@ export function TrucoGame() {
         }
     }, []);
     
-    // Subscribe to game rooms list
     useEffect(() => {
         if (view !== 'lobby') return;
         const unsub = onSnapshot(collection(db, 'trucoRooms'), (snap) => {
@@ -154,7 +152,6 @@ export function TrucoGame() {
         return () => unsub();
     }, [view]);
 
-    // Subscribe to current room state
     useEffect(() => {
         if (!currentRoomId) {
             setCurrentRoom(null);
@@ -195,6 +192,11 @@ export function TrucoGame() {
         setView('mesa');
     };
 
+    const handleEnterRoom = (roomId: string) => {
+        setCurrentRoomId(roomId);
+        setView('mesa');
+    }
+
     const handleJoinRoom = async (roomId: string) => {
         if (!user) return;
         const roomRef = doc(db, 'trucoRooms', roomId);
@@ -204,8 +206,13 @@ export function TrucoGame() {
             const roomData = roomSnap.data() as GameState;
             
             const isAlreadyInRoom = roomData.players.some(p => p.uid === user.uid);
+
             if (isAlreadyInRoom) {
-                 toast({ variant: 'destructive', title: "Ya estás en la sala", description: "No puedes unirte a la misma sala dos veces." });
+                 toast({ 
+                    variant: 'destructive', 
+                    title: "Ya estás en la sala", 
+                    description: "No puedes unirte a la misma sala dos veces." 
+                });
                  return;
             }
 
@@ -229,7 +236,7 @@ export function TrucoGame() {
     
     const handleStartGame = async () => {
         if (!currentRoomId || !currentRoom || !user || currentRoom.hostId !== user.uid) return;
-        if (currentRoom.players.length < 2) { // Changed to 2 for 1v1 testing
+        if (currentRoom.players.length < 2) { 
              toast({ variant: 'destructive', title: "Faltan jugadores", description: "Se necesitan al menos 2 jugadores para empezar." });
              return;
         }
@@ -300,15 +307,20 @@ export function TrucoGame() {
                         <CardDescription>Unite a una partida existente.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-2">
-                        {gameRooms.length > 0 ? gameRooms.map(room => (
-                            <div key={room.id} className="flex justify-between items-center p-3 border rounded-lg bg-background/50">
-                                <div>
-                                    <p className="font-semibold">Sala de {room.players[0]?.name}</p>
-                                    <p className="text-sm text-muted-foreground">{room.players.length}/4 jugadores</p>
+                        {gameRooms.length > 0 ? gameRooms.map(room => {
+                            const isHost = room.hostId === user?.uid;
+                            return (
+                                <div key={room.id} className="flex justify-between items-center p-3 border rounded-lg bg-background/50">
+                                    <div>
+                                        <p className="font-semibold">Sala de {room.players[0]?.name}</p>
+                                        <p className="text-sm text-muted-foreground">{room.players.length}/4 jugadores</p>
+                                    </div>
+                                    <Button size="sm" onClick={() => isHost ? handleEnterRoom(room.id) : handleJoinRoom(room.id)} disabled={!isHost && (room.status !== 'waiting' || room.players.length >= 4)}>
+                                        {isHost ? "Entrar" : "Unirse"}
+                                    </Button>
                                 </div>
-                                <Button size="sm" onClick={() => handleJoinRoom(room.id)} disabled={room.status !== 'waiting' || room.players.length >= 4}>Unirse</Button>
-                            </div>
-                        )) : <p className="text-muted-foreground text-center py-4">No hay salas abiertas. ¡Creá la primera!</p>}
+                            )
+                        }) : <p className="text-muted-foreground text-center py-4">No hay salas abiertas. ¡Creá la primera!</p>}
                     </CardContent>
                 </UICard>
             </div>
@@ -361,5 +373,3 @@ export function TrucoGame() {
         </div>
     );
 }
-
-    
