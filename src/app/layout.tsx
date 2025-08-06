@@ -7,8 +7,12 @@ import { Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const metadata: Metadata = {
-  title: 'EncaProp',
-  description: 'Conectando encargados y asesores inmobiliarios.',
+  title: 'Encaprop - Conectando Oportunidades Inmobiliarias',
+  description: 'Plataforma para asesores inmobiliarios que buscan propietarios para captar oportunidades en venta. Conectamos edificios, encargados y profesionales del rubro.',
+  keywords: 'mercado inmobiliario, captar propiedades, asesores inmobiliarios, vender propiedad, desarrolladores, encargados de edificio',
+  verification: {
+    google: 'AQUI_TU_CODIGO_DE_VERIFICACION',
+  },
 };
 
 export default function RootLayout({
@@ -19,7 +23,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
-        <meta name="google-site-verification" content="TU_CODIGO_DE_VERIFICACION" />
+        <meta charSet="UTF-8" />
+        <meta name="google-site-verification" content="AQUI_TU_CODIGO_DE_VERIFICACION" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
