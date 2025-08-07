@@ -1,32 +1,23 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { getAuth, type User } from 'firebase/auth';
+import React from 'react';
+import type { User } from 'firebase/auth';
 import { TrucoGame } from '@/components/truco-game';
-import { auth } from '@/lib/firebase'; // Importa la instancia de auth centralizada
+import { auth } from '@/lib/firebase';
 
 export default function TrucoPage() {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        // onAuthStateChanged devuelve una función para darse de baja (unsubscribe)
-        const unsubscribe = auth.onAuthStateChanged(firebaseUser => {
-            setUser(firebaseUser);
-            setLoading(false);
-        });
-
-        // Limpia el listener cuando el componente se desmonta
-        return () => unsubscribe();
-    }, []);
-
-    if (loading) {
-        return <div className="text-center text-muted-foreground py-10">Cargando EncaTruco...</div>;
-    }
+    // Se obtiene el usuario directamente de la instancia de auth ya inicializada.
+    // Esto evita la recarga y la necesidad de onAuthStateChanged aquí.
+    const currentUser: User | null = auth.currentUser;
 
     return (
         <div className="space-y-6">
-            <TrucoGame user={user} />
+            {/* 
+              Se pasa el usuario actual como una prop. 
+              El componente TrucoGame se encargará de mostrar el login si es null, 
+              o el lobby si ya está autenticado.
+            */}
+            <TrucoGame user={currentUser} />
         </div>
     );
 }
