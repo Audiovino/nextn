@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { PlusCircle, Users } from 'lucide-react';
-import { GameBoard } from '@/components/GameBoard'; // Suponiendo que este es el tablero de juego
 
 // --- Configuración de Firebase ---
 const firebaseConfig = {
@@ -111,7 +110,14 @@ export default function TrucoPage() {
     };
 
     if (currentRoomId) {
-        return <GameBoard roomId={currentRoomId} user={user} onExit={() => setCurrentRoomId(null)} />;
+        // Here you would render the GameBoard component, passing roomId and user
+        // For now, let's just show a placeholder
+        return (
+            <div>
+                <h2>Sala de Juego: {currentRoomId}</h2>
+                <Button onClick={() => setCurrentRoomId(null)}>Salir de la sala</Button>
+            </div>
+        );
     }
 
     return (
