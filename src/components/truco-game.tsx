@@ -1,42 +1,192 @@
+
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { type User, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { type User } from 'firebase/auth';
+import { doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp, DocumentData } from 'firebase/firestore';
 
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Card as UICard, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { LogIn, Users, Crown, PlusCircle, Gamepad2, Home } from 'lucide-react';
-import { getTrucoDeck, shuffleDeck, dealCards, getCardValue, type TrucoCard as CardType, type Player, type GameState } from '@/lib/truco-logic';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
+import { Crown, PlusCircle, Gamepad2, Home, Users } from 'lucide-react';
 import Link from 'next/link';
-import { auth, db } from '@/lib/firebase'; // Importar desde el archivo central
+import { auth, db } from '@/lib/firebase';
+import { getTrucoDeck, shuffleDeck, dealCards, getCardValue, type TrucoCard as CardType, type Player, type GameState } from '@/lib/truco-logic';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+
+
+function TrucoCard({ card, onPlay, isPlayable }: { card: CardType, onPlay: () => void, isPlayable: boolean }) {
+    const suitSymbol = {
+        'espada': '⚔️',
+        'basto': '♣️',
+        'oro': '🪙',
+        'copa': '🍷'
+    };
+
+    return (
+        <button
+            onClick={onPlay}
+            disabled={!isPlayable}
+            className="w-20 h-28 bg-white border-2 border-slate-300 rounded-lg shadow-md flex flex-col justify-between items-center p-2 text-black hover:border-primary hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+            <span className="text-xl font-bold self-start">{card.number}</span>
+            <span className="text-3xl">{suitSymbol[card.suit]}</span>
+            <span className="text-xl font-bold self-end transform rotate-180">{card.number}</span>
+        </button>
+    );
+}
+
+
+function GameBoard({ room, user }: { room: GameState, user: User }) {
+    const { toast } = useToast();
+    const isMyTurn = room.turn === user.uid;
+
+    const handlePlayCard = async (cardToPlay: CardType) => {
+        if (!isMyTurn) {
+            toast({ variant: 'destructive', title: "No es tu turno" });
+            return;
+        }
+
+        const playerIndex = room.players.findIndex(p => p.uid === user.uid);
+        const nextPlayerIndex = (playerIndex + 1) % room.players.length;
+        const nextPlayerUid = room.players[nextPlayerIndex].uid;
+
+        const newHand = room.players[playerIndex].hand.filter(c => !(c.suit === cardToPlay.suit && c.number === cardToPlay.number));
+
+        const batch = writeBatch(db);
+        const roomRef = doc(db, 'trucoRooms', room.id);
+
+        batch.update(roomRef, {
+            table: arrayUnion({ playerUid: user.uid, card: cardToPlay }),
+            turn: nextPlayerUid,
+            [`players.${playerIndex}.hand`]: newHand
+        });
+
+        await batch.commit();
+    };
+    
+    // Auto-play for bots
+    useEffect(() => {
+        const currentPlayer = room.players.find(p => p.uid === room.turn);
+        if (currentPlayer && currentPlayer.name.startsWith("Bot ") && currentPlayer.hand.length > 0) {
+            const cardToPlay = currentPlayer.hand[0]; // Simple logic: play the first card
+            
+            const nextPlayerIndex = (room.players.findIndex(p => p.uid === currentPlayer.uid) + 1) % room.players.length;
+            const nextPlayerUid = room.players[nextPlayerIndex].uid;
+            
+            const newHand = currentPlayer.hand.slice(1);
+
+            const roomRef = doc(db, 'trucoRooms', room.id);
+            updateDoc(roomRef, {
+                table: arrayUnion({ playerUid: currentPlayer.uid, card: cardToPlay }),
+                turn: nextPlayerUid,
+                [`players.${room.players.indexOf(currentPlayer)}.hand`]: newHand
+            });
+        }
+    }, [room.turn, room.players, room.id]);
+
+
+    const me = room.players.find(p => p.uid === user.uid);
+    const myTeam = me?.team;
+    const partner = room.players.find(p => p.team === myTeam && p.uid !== user.uid);
+    const opponents = room.players.filter(p => p.team !== myTeam);
+
+    return (
+        <UICard className="w-full max-w-4xl mx-auto bg-green-800/50 border-green-600">
+            <CardHeader className="text-center">
+                <CardTitle>Partida de Truco</CardTitle>
+                <div className="flex justify-around text-xl font-bold">
+                    <span>Equipo A: {room.score.A}</span>
+                    <span>Equipo B: {room.score.B}</span>
+                </div>
+            </CardHeader>
+            <CardContent>
+                <div className="aspect-video bg-green-700 rounded-lg p-4 relative grid grid-cols-3 grid-rows-3 gap-4">
+                    {/* Partner (Top) */}
+                    <div className="col-start-2 flex flex-col items-center justify-center">
+                       {partner && <Avatar><AvatarFallback>{partner.name.charAt(0)}</AvatarFallback></Avatar>}
+                       <p className="text-xs text-center mt-1">{partner?.name}</p>
+                    </div>
+
+                    {/* Opponent 1 (Left) */}
+                    <div className="row-start-2 flex flex-col items-center justify-center">
+                         {opponents[0] && <Avatar><AvatarFallback>{opponents[0].name.charAt(0)}</AvatarFallback></Avatar>}
+                         <p className="text-xs text-center mt-1">{opponents[0]?.name}</p>
+                    </div>
+
+                    {/* Table (Center) */}
+                    <div className="row-start-2 col-start-2 bg-green-900/50 rounded-full flex items-center justify-center gap-2">
+                        {room.table.slice(-4).map((play, index) => (
+                           <div key={index} className="w-12 h-16 bg-white rounded text-black flex flex-col items-center justify-center text-xs p-1">
+                               <span>{play.card.number}</span>
+                               <span>{play.card.suit.charAt(0)}</span>
+                           </div>
+                        ))}
+                    </div>
+
+                    {/* Opponent 2 (Right) */}
+                     <div className="row-start-2 col-start-3 flex flex-col items-center justify-center">
+                         {opponents[1] && <Avatar><AvatarFallback>{opponents[1].name.charAt(0)}</AvatarFallback></Avatar>}
+                         <p className="text-xs text-center mt-1">{opponents[1]?.name}</p>
+                    </div>
+
+                    {/* Player (Bottom) */}
+                    <div className="col-span-3 row-start-3 flex flex-col items-center justify-center">
+                        <div className="flex gap-2">
+                            {me?.hand.map((card, index) => (
+                                <TrucoCard key={index} card={card} onPlay={() => handlePlayCard(card)} isPlayable={isMyTurn} />
+                            ))}
+                        </div>
+                        <div className="flex items-center gap-2 mt-2">
+                            <Avatar><AvatarImage src={user.photoURL || ''} /><AvatarFallback>{me?.name.charAt(0)}</AvatarFallback></Avatar>
+                            <p className="text-sm font-semibold">{me?.name}</p>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </UICard>
+    );
+}
 
 // --- Main Game Component ---
-export function TrucoGame({ user }: { user: User | null }) {
+export function TrucoGame({ user: initialUser }: { user: User | null }) {
+    const [user, setUser] = useState<User | null>(initialUser);
     const [view, setView] = useState<'lobby' | 'mesa'>('lobby');
-    const [gameRooms, setGameRooms] = useState<any[]>([]);
+    const [gameRooms, setGameRooms] = useState<GameState[]>([]);
     const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
     const [currentRoom, setCurrentRoom] = useState<GameState | null>(null);
     const { toast } = useToast();
-    
+
     useEffect(() => {
-        if (!user) return; // No hacer nada si el usuario no está autenticado
-        setView('lobby');
+        const unsubscribe = auth.onAuthStateChanged(firebaseUser => {
+            setUser(firebaseUser);
+        });
+        return () => unsubscribe();
+    }, []);
+
+    useEffect(() => {
+        if (!user) return;
         const q = collection(db, 'trucoRooms');
         const unsubscribe = onSnapshot(q, (snapshot) => {
-            const rooms = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            const rooms = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as GameState));
             setGameRooms(rooms);
         });
         return () => unsubscribe();
     }, [user]);
 
      useEffect(() => {
-        if (!currentRoomId) return;
+        if (!currentRoomId) {
+            setCurrentRoom(null);
+            return;
+        };
         const roomRef = doc(db, 'trucoRooms', currentRoomId);
         const unsubscribe = onSnapshot(roomRef, (docSnap) => {
             if (docSnap.exists()) {
-                setCurrentRoom({ id: docSnap.id, ...docSnap.data() } as GameState);
+                const roomData = { id: docSnap.id, ...docSnap.data() } as GameState;
+                setCurrentRoom(roomData);
+                if (roomData.status === 'playing') {
+                    setView('mesa');
+                }
             } else {
                 setCurrentRoom(null);
                 setCurrentRoomId(null);
@@ -51,7 +201,6 @@ export function TrucoGame({ user }: { user: User | null }) {
     const handleGoogleLogin = async () => {
         const provider = new GoogleAuthProvider();
         try {
-            // Se usa la instancia de `auth` importada
             await signInWithPopup(auth, provider);
         } catch (error) {
             console.error(error);
@@ -74,55 +223,69 @@ export function TrucoGame({ user }: { user: User | null }) {
             score: { A: 0, B: 0 },
             status: 'waiting',
             table: [],
-            turn: user.uid, // The host starts
+            turn: user.uid,
             lastChant: null,
             createdAt: serverTimestamp(),
         };
         const roomDocRef = doc(db, 'trucoRooms', roomId);
         await setDoc(roomDocRef, newRoom);
         setCurrentRoomId(roomId);
-        setView('mesa');
+    };
+
+    const handleStartGame = async (room: GameState) => {
+        if (!user || user.uid !== room.hostId) return;
+
+        const currentPlayers = room.players;
+        const botsToAdd = 4 - currentPlayers.length;
+        
+        for (let i = 0; i < botsToAdd; i++) {
+            const team = currentPlayers.filter(p => p.team === 'A').length < 2 ? 'A' : 'B';
+            currentPlayers.push({
+                uid: `bot_${i}_${Date.now()}`,
+                name: `Bot ${i + 1}`,
+                team: team,
+                hand: []
+            });
+        }
+        
+        const hands = dealCards(currentPlayers);
+        
+        currentPlayers.forEach(p => {
+            p.hand = hands[p.uid];
+        });
+
+        await updateDoc(doc(db, 'trucoRooms', room.id), {
+            players: currentPlayers,
+            status: 'playing'
+        });
     };
     
     const handleJoinRoom = async (roomId: string) => {
-        if (!user) {
-            toast({ variant: 'destructive', title: "Error", description: "Debes iniciar sesión para unirte." });
-            return;
-        }
-
+        if (!user) return;
         const roomRef = doc(db, 'trucoRooms', roomId);
         const roomSnap = await getDoc(roomRef);
 
         if (roomSnap.exists()) {
             const roomData = roomSnap.data() as GameState;
-
-            if (roomData.players.some(p => p.uid === user.uid)) {
-                 toast({ title: "Ya estás en esta sala.", description: "Reingresando a la partida..." });
-                 setCurrentRoomId(roomId);
-                 setView('mesa');
-                 return;
-            }
-
             if (roomData.players.length >= 4) {
                  toast({ variant: 'destructive', title: "Sala llena" });
                  return;
             }
-
-            const teamA_count = roomData.players.filter(p => p.team === 'A').length;
-            const team = teamA_count < 2 ? 'A' : 'B';
+            if (roomData.players.some(p => p.uid === user.uid)) {
+                 toast({ title: "Ya estás en esta sala." });
+                 setCurrentRoomId(roomId);
+                 return;
+            }
+            const team = roomData.players.filter(p => p.team === 'A').length < 2 ? 'A' : 'B';
             const newPlayer: Player = { uid: user.uid, name: user.displayName || 'Jugador', team, hand: [] };
-
             await updateDoc(roomRef, { players: arrayUnion(newPlayer) });
             setCurrentRoomId(roomId);
-            setView('mesa');
-        } else {
-            toast({ variant: 'destructive', title: "Error", description: "La sala ya no existe." });
         }
     };
-
-    if (!user) {
+    
+     if (!user) {
         return (
-            <UICard className="max-w-md mx-auto">
+            <Card className="max-w-md mx-auto">
                 <CardHeader className="text-center">
                     <Gamepad2 className="mx-auto h-12 w-12 mb-2" />
                     <CardTitle>Bienvenido a EncaTruco</CardTitle>
@@ -139,30 +302,17 @@ export function TrucoGame({ user }: { user: User | null }) {
                         </Link>
                     </Button>
                 </CardContent>
-            </UICard>
+            </Card>
         );
     }
     
     if (view === 'mesa' && currentRoom) {
-       // Placeholder for the actual game board
-       return (
-            <div>
-                <h2>Mesa de Juego: {currentRoom.id}</h2>
-                <p>Host: {currentRoom.hostId}</p>
-                <p>Jugadores:</p>
-                <ul>
-                    {currentRoom.players.map(p => (
-                        <li key={p.uid}>{p.name} (Equipo {p.team})</li>
-                    ))}
-                </ul>
-                <Button onClick={() => { setCurrentRoomId(null); setView('lobby'); }}>Salir de la sala</Button>
-            </div>
-       );
+       return <GameBoard room={currentRoom} user={user} />;
     }
 
     return (
         <div className="space-y-4">
-            <UICard>
+            <Card>
                 <CardHeader>
                     <div className="flex justify-between items-center">
                         <div>
@@ -187,13 +337,14 @@ export function TrucoGame({ user }: { user: User | null }) {
                                     {room.players.length}/4 jugadores
                                 </p>
                             </div>
-                             {user && room.hostId === user.uid ? (
-                                <Button size="sm" onClick={() => { setCurrentRoomId(room.id); setView('mesa'); }}>Entrar</Button>
-                            ) : (
-                                <Button size="sm" onClick={() => handleJoinRoom(room.id)} disabled={room.players.length >= 4 && !room.players.some((p: Player) => p.uid === user?.uid)}>
-                                    Unirse
+                             <div className="flex gap-2">
+                               {user && room.hostId === user.uid && room.status === 'waiting' && (
+                                   <Button size="sm" variant="secondary" onClick={() => handleStartGame(room)}>Empezar ahora (con bots)</Button>
+                               )}
+                                <Button size="sm" onClick={() => handleJoinRoom(room.id)} disabled={room.status !== 'waiting' || (room.players.length >= 4 && !room.players.some(p => p.uid === user?.uid))}>
+                                    {room.players.some(p => p.uid === user?.uid) ? 'Entrar' : 'Unirse'}
                                 </Button>
-                            )}
+                            </div>
                         </div>
                     )) : (
                         <div className="text-center py-8 text-muted-foreground">
@@ -202,7 +353,7 @@ export function TrucoGame({ user }: { user: User | null }) {
                         </div>
                     )}
                 </CardContent>
-            </UICard>
+            </Card>
         </div>
     );
 }
