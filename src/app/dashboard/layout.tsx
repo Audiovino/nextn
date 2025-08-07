@@ -30,6 +30,7 @@ import { usePathname } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
 import React from "react"
+import { AuthProvider } from "@/context/AuthContext"
 
 function IsActiveProvider({
   children,
@@ -218,9 +219,9 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+      <AuthProvider>
+        <DashboardLayoutContent>{children}</DashboardLayoutContent>
+      </AuthProvider>
     </SidebarProvider>
   )
 }
-
-    

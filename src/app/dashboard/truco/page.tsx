@@ -1,28 +1,15 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import React from 'react';
+import { type User } from 'firebase/auth';
 import { TrucoGame } from '@/components/truco-game';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/context/AuthContext';
 
 export default function TrucoPage() {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
-
-    useEffect(() => {
-        // onAuthStateChanged is the recommended way to get the current user.
-        // It handles the case where the component loads before auth is initialized.
-        const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-            setUser(firebaseUser);
-            setLoading(false);
-        });
-
-        // Cleanup subscription on unmount
-        return () => unsubscribe();
-    }, []);
+    const { user, loading } = useAuth();
 
     if (loading) {
         return (
@@ -36,8 +23,9 @@ export default function TrucoPage() {
         );
     }
     
-    // Pass the authenticated user to the game component.
-    // The TrucoGame component will handle the logic for login or showing the lobby.
+    // Pasamos el usuario (o null) al componente del juego.
+    // El componente TrucoGame se encargará de la lógica de mostrar
+    // el botón de login o el lobby.
     return (
         <div className="space-y-6">
             <TrucoGame user={user} />
