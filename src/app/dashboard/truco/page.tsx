@@ -34,6 +34,7 @@ const auth = getAuth(app);
 // --- Componente Principal ---
 export default function TrucoPage() {
     const [user, setUser] = useState<User | null>(null);
+    const [isLoadingAuth, setIsLoadingAuth] = useState(true);
     const [rooms, setRooms] = useState<any[]>([]);
     const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
     const { toast } = useToast();
@@ -41,6 +42,7 @@ export default function TrucoPage() {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
+            setIsLoadingAuth(false);
             if (currentUser) {
                 loadRooms();
             }
@@ -91,13 +93,13 @@ export default function TrucoPage() {
 
         if (roomSnap.exists()) {
             const roomData = roomSnap.data();
-            if (roomData.players.length >= 4) {
-                 toast({ variant: "destructive", title: "Sala llena", description: "No puedes unirte, la sala está completa." });
-                 return;
-            }
             if (roomData.players.some((p: any) => p.uid === user.uid)) {
                  toast({ variant: "destructive", title: "Ya estás en la sala" });
-                 setCurrentRoomId(roomId); // Entrar directamente
+                 setCurrentRoomId(roomId); 
+                 return;
+            }
+            if (roomData.players.length >= 4) {
+                 toast({ variant: "destructive", title: "Sala llena", description: "No puedes unirte, la sala está completa." });
                  return;
             }
             
@@ -128,7 +130,7 @@ export default function TrucoPage() {
                     <CardDescription>Crea una sala nueva o únete a una partida existente.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button onClick={handleCreateRoom}>
+                    <Button onClick={handleCreateRoom} disabled={isLoadingAuth}>
                         <PlusCircle className="mr-2 h-4 w-4" /> Crear Sala
                     </Button>
                 </CardContent>
@@ -153,13 +155,19 @@ export default function TrucoPage() {
                              </ul>
                         </CardContent>
                         <div className="p-4 pt-0">
-                           <Button className="w-full" onClick={() => handleJoinRoom(room.id)} disabled={room.status !== 'waiting' || room.players.length >= 4}>
+                           <Button 
+                             className="w-full" 
+                             onClick={() => handleJoinRoom(room.id)} 
+                             disabled={isLoadingAuth || room.status !== 'waiting' || room.players.length >= 4}
+                           >
                              Unirse a la Sala
                            </Button>
                         </div>
                     </Card>
                 )) : (
-                    <p className="text-muted-foreground col-span-full text-center py-8">No hay salas disponibles. ¡Crea la primera!</p>
+                     <p className="text-muted-foreground col-span-full text-center py-8">
+                        {isLoadingAuth ? 'Cargando salas...' : 'No hay salas disponibles. ¡Crea la primera!'}
+                    </p>
                 )}
             </div>
         </div>
