@@ -1,49 +1,35 @@
-
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { type FirebaseApp } from 'firebase/app';
-import { doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { type User, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Card as UICard, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import { LogIn, Users, Swords, Crown, UserPlus, Gamepad2, Home, PlusCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Input } from './ui/input';
-import { TrucoCard } from './TrucoCard';
+import { LogIn, Users, Crown, PlusCircle, Gamepad2, Home } from 'lucide-react';
 import { getTrucoDeck, shuffleDeck, dealCards, getCardValue, type TrucoCard as CardType, type Player, type GameState } from '@/lib/truco-logic';
 import Link from 'next/link';
 import { auth, db } from '@/lib/firebase'; // Importar desde el archivo central
 
 // --- Main Game Component ---
-export function TrucoGame({ user: initialUser }: { user: User | null }) {
-    const [view, setView] = useState<'loading' | 'login' | 'lobby' | 'mesa'>('loading');
-    const [user, setUser] = useState<User | null>(initialUser);
+export function TrucoGame({ user }: { user: User | null }) {
+    const [view, setView] = useState<'lobby' | 'mesa'>('lobby');
     const [gameRooms, setGameRooms] = useState<any[]>([]);
     const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
     const [currentRoom, setCurrentRoom] = useState<GameState | null>(null);
     const { toast } = useToast();
     
     useEffect(() => {
-        if (user) {
-            setView('lobby');
-        } else {
-            setView('login');
-        }
-    }, [user]);
-    
-    useEffect(() => {
-        if (view !== 'lobby') return;
+        if (!user) return; // No hacer nada si el usuario no está autenticado
+        setView('lobby');
         const q = collection(db, 'trucoRooms');
         const unsubscribe = onSnapshot(q, (snapshot) => {
             const rooms = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
             setGameRooms(rooms);
         });
         return () => unsubscribe();
-    }, [view]);
+    }, [user]);
 
      useEffect(() => {
         if (!currentRoomId) return;
@@ -65,8 +51,8 @@ export function TrucoGame({ user: initialUser }: { user: User | null }) {
     const handleGoogleLogin = async () => {
         const provider = new GoogleAuthProvider();
         try {
-            const result = await signInWithPopup(auth, provider);
-            setUser(result.user);
+            // Se usa la instancia de `auth` importada
+            await signInWithPopup(auth, provider);
         } catch (error) {
             console.error(error);
             toast({ variant: 'destructive', title: "Error de Login", description: "No se pudo iniciar sesión con Google." });
@@ -134,11 +120,7 @@ export function TrucoGame({ user: initialUser }: { user: User | null }) {
         }
     };
 
-    if (view === 'loading') {
-        return <p className="text-center text-muted-foreground py-10">Cargando EncaTruco...</p>;
-    }
-    
-    if (view === 'login') {
+    if (!user) {
         return (
             <UICard className="max-w-md mx-auto">
                 <CardHeader className="text-center">
@@ -185,7 +167,7 @@ export function TrucoGame({ user: initialUser }: { user: User | null }) {
                     <div className="flex justify-between items-center">
                         <div>
                             <CardTitle>Salas de Truco</CardTitle>
-                            <CardDescription>¡Hola, {user?.displayName}! Creá una sala o unite a una partida.</CardDescription>
+                            <CardDescription>¡Hola, {user.displayName}! Creá una sala o unite a una partida.</CardDescription>
                         </div>
                         <Button onClick={handleCreateRoom}>
                             <PlusCircle className="mr-2 h-4 w-4"/> Crear Sala
@@ -205,7 +187,7 @@ export function TrucoGame({ user: initialUser }: { user: User | null }) {
                                     {room.players.length}/4 jugadores
                                 </p>
                             </div>
-                            {user && room.hostId === user.uid ? (
+                             {user && room.hostId === user.uid ? (
                                 <Button size="sm" onClick={() => { setCurrentRoomId(room.id); setView('mesa'); }}>Entrar</Button>
                             ) : (
                                 <Button size="sm" onClick={() => handleJoinRoom(room.id)} disabled={room.players.length >= 4 && !room.players.some((p: Player) => p.uid === user?.uid)}>
