@@ -2,17 +2,18 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { type User } from 'firebase/auth';
+import { type User, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'firebase/auth';
 import { doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp, DocumentData } from 'firebase/firestore';
 
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { Crown, PlusCircle, Gamepad2, Home, Users } from 'lucide-react';
+import { Crown, PlusCircle, Gamepad2, Home, Users, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { auth, db } from '@/lib/firebase';
 import { getTrucoDeck, shuffleDeck, dealCards, getCardValue, type TrucoCard as CardType, type Player, type GameState } from '@/lib/truco-logic';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import { Card as UICard } from './ui/card';
 
 
 function TrucoCard({ card, onPlay, isPlayable }: { card: CardType, onPlay: () => void, isPlayable: boolean }) {
@@ -149,8 +150,9 @@ function GameBoard({ room, user }: { room: GameState, user: User }) {
 }
 
 // --- Main Game Component ---
-export function TrucoGame({ user: initialUser }: { user: User | null }) {
-    const [user, setUser] = useState<User | null>(initialUser);
+export function TrucoGame() {
+    const [user, setUser] = useState<User | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
     const [view, setView] = useState<'lobby' | 'mesa'>('lobby');
     const [gameRooms, setGameRooms] = useState<GameState[]>([]);
     const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
@@ -158,8 +160,9 @@ export function TrucoGame({ user: initialUser }: { user: User | null }) {
     const { toast } = useToast();
 
     useEffect(() => {
-        const unsubscribe = auth.onAuthStateChanged(firebaseUser => {
+        const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
             setUser(firebaseUser);
+            setIsLoading(false);
         });
         return () => unsubscribe();
     }, []);
@@ -250,8 +253,11 @@ export function TrucoGame({ user: initialUser }: { user: User | null }) {
         
         const hands = dealCards(currentPlayers);
         
-        currentPlayers.forEach(p => {
-            p.hand = hands[p.uid];
+        currentPlayers.forEach((p, index) => {
+           const playerInGame = currentPlayers[index];
+           if(playerInGame) {
+             playerInGame.hand = hands[playerInGame.uid] || [];
+           }
         });
 
         await updateDoc(doc(db, 'trucoRooms', room.id), {
@@ -282,6 +288,18 @@ export function TrucoGame({ user: initialUser }: { user: User | null }) {
             setCurrentRoomId(roomId);
         }
     };
+
+    if (isLoading) {
+        return (
+             <Card className="max-w-md mx-auto">
+                 <CardHeader className="text-center">
+                    <Loader2 className="mx-auto h-12 w-12 animate-spin" />
+                    <CardTitle>Cargando...</CardTitle>
+                    <CardDescription>Verificando tu sesión.</CardDescription>
+                </CardHeader>
+            </Card>
+        );
+    }
     
      if (!user) {
         return (
