@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { type User, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from 'firebase/auth';
+import { type User, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp, DocumentData } from 'firebase/firestore';
 
 import { Button } from './ui/button';
@@ -150,22 +150,12 @@ function GameBoard({ room, user }: { room: GameState, user: User }) {
 }
 
 // --- Main Game Component ---
-export function TrucoGame() {
-    const [user, setUser] = useState<User | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+export function TrucoGame({ user }: { user: User | null }) {
     const [view, setView] = useState<'lobby' | 'mesa'>('lobby');
     const [gameRooms, setGameRooms] = useState<GameState[]>([]);
     const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
     const [currentRoom, setCurrentRoom] = useState<GameState | null>(null);
     const { toast } = useToast();
-
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-            setUser(firebaseUser);
-            setIsLoading(false);
-        });
-        return () => unsubscribe();
-    }, []);
 
     useEffect(() => {
         if (!user) return;
@@ -288,18 +278,6 @@ export function TrucoGame() {
             setCurrentRoomId(roomId);
         }
     };
-
-    if (isLoading) {
-        return (
-             <Card className="max-w-md mx-auto">
-                 <CardHeader className="text-center">
-                    <Loader2 className="mx-auto h-12 w-12 animate-spin" />
-                    <CardTitle>Cargando...</CardTitle>
-                    <CardDescription>Verificando tu sesión.</CardDescription>
-                </CardHeader>
-            </Card>
-        );
-    }
     
      if (!user) {
         return (
