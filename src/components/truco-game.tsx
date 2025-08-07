@@ -2,9 +2,9 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getFirestore, doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
-import { getAuth, onAuthStateChanged, type User, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { type FirebaseApp } from 'firebase/app';
+import { doc, onSnapshot, setDoc, updateDoc, collection, getDoc, arrayUnion, writeBatch, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { type User, GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -16,27 +16,7 @@ import { Input } from './ui/input';
 import { TrucoCard } from './TrucoCard';
 import { getTrucoDeck, shuffleDeck, dealCards, getCardValue, type TrucoCard as CardType, type Player, type GameState } from '@/lib/truco-logic';
 import Link from 'next/link';
-
-// --- Firebase Config ---
-const firebaseConfig = {
-  apiKey: "AIzaSyDm4us4-QmtyCOCmpIyhtjN7CktM1i35PM",
-  authDomain: "encaprop-49e68.firebaseapp.com",
-  projectId: "encaprop",
-  storageBucket: "encaprop.appspot.com",
-  messagingSenderId: "798701196232",
-  appId: "1:798701196232:web:40e310b1878a10f18be6fd"
-};
-
-// --- Firebase Initialization ---
-let app: FirebaseApp;
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
-} else {
-  app = getApps()[0];
-}
-const db = getFirestore(app);
-const auth = getAuth(app);
-
+import { auth, db } from '@/lib/firebase'; // Importar desde el archivo central
 
 // --- Main Game Component ---
 export function TrucoGame({ user: initialUser }: { user: User | null }) {
