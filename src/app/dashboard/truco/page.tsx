@@ -1,121 +1,810 @@
 
 "use client";
 
-import React from 'react';
-import { useAuth } from '@/context/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Loader2 } from 'lucide-react';
-import { auth } from '@/lib/firebase';
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
-import { useToast } from '@/hooks/use-toast';
+import React, { useState, useEffect } from 'react';
 
-export default function TrucoLobbyPage() {
-  const { user, loading } = useAuth();
-  const { toast } = useToast();
+const TrucoApp = () => {
+  const [user, setUser] = useState(null);
+  const [gameState, setGameState] = useState('lobby'); // 'lobby' | 'game'
+  const [isLoading, setIsLoading] = useState(true);
+  
+  // Simular verificación de sesión existente
+  useEffect(() => {
+    const checkExistingSession = () => {
+      const existingUser = localStorage.getItem('encaprop_user');
+      if (existingUser) {
+        setUser(JSON.parse(existingUser));
+      }
+      setIsLoading(false);
+    };
+    
+    setTimeout(checkExistingSession, 500);
+  }, []);
 
-  const handleLogin = async () => {
-    const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-      toast({
-        title: "¡Sesión iniciada!",
-        description: "Ahora podés jugar al truco.",
-      });
-    } catch (error) {
-      console.error("Error during sign-in:", error);
-      toast({
-        variant: "destructive",
-        title: "Error de autenticación",
-        description: "No se pudo iniciar sesión con Google.",
-      });
+  const handleGoogleLogin = () => {
+    const userData = {
+      name: "Usuario Demo",
+      email: "demo@encaprop.com",
+      avatar: "👤"
+    };
+    setUser(userData);
+    localStorage.setItem('encaprop_user', JSON.stringify(userData));
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setGameState('lobby');
+    localStorage.removeItem('encaprop_user');
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-slate-900">
+        <div className="text-white text-xl">Verificando sesión...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginScreen onLogin={handleGoogleLogin} />;
+  }
+
+  return (
+    <div className="h-screen bg-slate-900 text-white">
+      <Header user={user} onLogout={handleLogout} />
+      {gameState === 'lobby' ? (
+        <GameLobby onStartGame={() => setGameState('game')} />
+      ) : (
+        <TrucoGame />
+      )}
+    </div>
+  );
+};
+
+const LoginScreen = ({ onLogin }) => (
+  <div className="h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4">
+    <div className="bg-white/10 backdrop-blur-lg rounded-xl p-8 w-full max-w-md border border-white/20">
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold text-white mb-2">EncaProp</h1>
+        <p className="text-slate-300">Iniciar Sesión</p>
+        <p className="text-sm text-slate-400 mt-2">Accedé a tu cuenta para continuar.</p>
+      </div>
+      
+      <div className="space-y-4 mb-6">
+        <input 
+          type="email" 
+          placeholder="tu@email.com"
+          className="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400"
+        />
+        <input 
+          type="password" 
+          placeholder="Contraseña"
+          className="w-full p-3 rounded-lg bg-white/10 border border-white/20 text-white placeholder-slate-400"
+        />
+      </div>
+      
+      <button 
+        onClick={onLogin}
+        className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg mb-4 transition-colors"
+      >
+        Ingresar
+      </button>
+      
+      <button 
+        onClick={onLogin}
+        className="w-full bg-white/10 hover:bg-white/20 text-white py-3 rounded-lg flex items-center justify-center gap-2 border border-white/20 transition-colors"
+      >
+        <span>G</span> Continuar con Google
+      </button>
+      
+      <p className="text-center text-sm text-slate-400 mt-4">
+        ¿No tenés una cuenta? <span className="text-blue-400 cursor-pointer">Crear cuenta</span>
+      </p>
+    </div>
+  </div>
+);
+
+const Header = ({ user, onLogout }) => (
+  <div className="bg-slate-800 p-4 flex justify-between items-center border-b border-slate-700">
+    <div className="flex items-center gap-3">
+      <h1 className="text-xl font-bold">EncaProp</h1>
+      <span className="bg-blue-600 px-2 py-1 rounded text-xs">EncaTruco</span>
+    </div>
+    <div className="flex items-center gap-3">
+      <span className="text-sm">{user.name}</span>
+      <button 
+        onClick={onLogout}
+        className="text-xs bg-red-600 hover:bg-red-700 px-2 py-1 rounded transition-colors"
+      >
+        Salir
+      </button>
+    </div>
+  </div>
+);
+
+const GameLobby = ({ onStartGame }) => (
+  <div className="p-4 space-y-6">
+    <div className="bg-green-800 rounded-xl p-6 text-center">
+      <h2 className="text-2xl font-bold mb-4">Sala de Truco</h2>
+      <p className="text-green-100 mb-6">¡Bienvenido! Ya estás conectado.</p>
+      
+      <div className="space-y-4">
+        <button 
+          onClick={onStartGame}
+          className="w-full bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-3 px-6 rounded-lg transition-colors"
+        >
+          🎯 Crear Sala de Juego
+        </button>
+        
+        <button 
+          onClick={onStartGame}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+        >
+          🔍 Unirse a Sala
+        </button>
+        
+        <button 
+          onClick={onStartGame}
+          className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition-colors"
+        >
+          🤖 Demo 2vs2 con Bots
+        </button>
+      </div>
+      
+      <p className="text-xs text-green-200 mt-4">
+        Modalidad: 2 contra 2 por equipos
+      </p>
+    </div>
+  </div>
+);
+
+const TrucoGame = () => {
+  const [gameData, setGameData] = useState({
+    teams: [
+      { id: 1, name: 'Nosotros', players: [1, 3], points: 0, envidoPoints: 0, color: 'blue' },
+      { id: 2, name: 'Ellos', players: [2, 4], points: 0, envidoPoints: 0, color: 'red' }
+    ],
+    players: [
+      { id: 1, name: 'Tú', position: 'bottom', cards: [], originalCards: [], isBot: false, teamId: 1, envidoPoints: 0 },
+      { id: 2, name: 'Ana', position: 'top', cards: [], originalCards: [], isBot: true, teamId: 2, envidoPoints: 0 },
+      { id: 3, name: 'Pedro', position: 'right', cards: [], originalCards: [], isBot: true, teamId: 1, envidoPoints: 0 },
+      { id: 4, name: 'Luis', position: 'left', cards: [], originalCards: [], isBot: true, teamId: 2, envidoPoints: 0 }
+    ],
+    currentTurn: 1,
+    handNumber: 1,
+    trickNumber: 1,
+    playedCards: [], // Cartas de la baza actual
+    allPlayedCards: [], // Todas las cartas jugadas en la mano
+    trump: { suit: 'oro', symbol: '🪙' },
+    gameMessage: 'Tu turno - Selecciona una carta',
+    chatMessages: [
+      { id: 1, player: 'Sistema', message: '¡Juego iniciado! 2vs2', time: '14:30' },
+      { id: 2, player: 'Pedro', message: '¡Vamos equipo!', time: '14:31' }
+    ],
+    showChat: false,
+    // Estados de envido
+    envidoState: {
+      active: false,
+      caller: null,
+      accepted: false,
+      points: 2, // Envido = 2 puntos
+      responses: [], // Respuestas de cada jugador
+      finished: false
+    },
+    // Estados de truco
+    trucoState: {
+      active: false,
+      caller: null,
+      level: 0, // 0=ninguno, 1=truco, 2=retruco, 3=vale4
+      points: 1, // Puntos en juego
+      accepted: false,
+      finished: false
+    },
+    phase: 'envido' // 'envido' | 'truco' | 'playing'
+  });
+
+  const [newMessage, setNewMessage] = useState('');
+
+  const suits = {
+    oro: { symbol: '🪙', color: '#D4AF37', name: 'oro' },
+    copa: { symbol: '🏆', color: '#DC2626', name: 'copa' },
+    espada: { symbol: '⚔️', color: '#1F2937', name: 'espada' },
+    basto: { symbol: '🍀', color: '#059669', name: 'basto' }
+  };
+
+  const cardNames = {
+    1: 'AS', 2: '2', 3: '3', 4: '4', 5: '5', 6: '6', 7: '7',
+    10: 'SOTA', 11: 'CAB', 12: 'REY'
+  };
+
+  const generateDeck = () => {
+    const deck = [];
+    const suitKeys = Object.keys(suits);
+    const values = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+    
+    for (let suit of suitKeys) {
+      for (let value of values) {
+        deck.push({
+          id: `${value}-${suit}`,
+          value,
+          suit,
+          name: cardNames[value],
+          display: `${cardNames[value]} ${suits[suit].symbol}`,
+          envidoValue: value <= 7 ? value : 0, // Para cálculo de envido
+          played: false
+        });
+      }
+    }
+    return deck.sort(() => Math.random() - 0.5);
+  };
+
+  const calculateEnvido = (cards) => {
+    const suitGroups = {};
+    cards.forEach(card => {
+      if (!suitGroups[card.suit]) suitGroups[card.suit] = [];
+      suitGroups[card.suit].push(card.envidoValue);
+    });
+
+    let maxEnvido = 0;
+    for (let suit in suitGroups) {
+      if (suitGroups[suit].length >= 2) {
+        const sorted = suitGroups[suit].sort((a, b) => b - a);
+        maxEnvido = Math.max(maxEnvido, 20 + sorted[0] + sorted[1]);
+      } else if (suitGroups[suit].length === 1) {
+        maxEnvido = Math.max(maxEnvido, suitGroups[suit][0]);
+      }
+    }
+    
+    return maxEnvido;
+  };
+
+  useEffect(() => {
+    const deck = generateDeck();
+    const updatedPlayers = gameData.players.map((player, index) => {
+      const playerCards = deck.slice(index * 3, (index + 1) * 3);
+      return {
+        ...player,
+        cards: playerCards,
+        originalCards: [...playerCards],
+        envidoPoints: calculateEnvido(playerCards)
+      };
+    });
+    
+    setGameData(prev => ({ ...prev, players: updatedPlayers }));
+  }, []);
+
+  const sendMessage = () => {
+    if (!newMessage.trim()) return;
+    
+    const message = {
+      id: Date.now(),
+      player: 'Tú',
+      message: newMessage,
+      time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+    };
+    
+    setGameData(prev => ({
+      ...prev,
+      chatMessages: [...prev.chatMessages, message]
+    }));
+    setNewMessage('');
+    
+    setTimeout(() => {
+      const botResponses = ['¡Bien jugado!', 'Truco!', 'Quiero!', '¡Vamos!', 'Re truco!'];
+      const botMessage = {
+        id: Date.now() + 1,
+        player: 'Pedro',
+        message: botResponses[Math.floor(Math.random() * botResponses.length)],
+        time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+      };
+      
+      setGameData(prev => ({
+        ...prev,
+        chatMessages: [...prev.chatMessages, botMessage]
+      }));
+    }, 1000);
+  };
+
+  const cantarEnvido = () => {
+    if (gameData.envidoState.active) return;
+    
+    setGameData(prev => ({
+      ...prev,
+      envidoState: {
+        active: true,
+        caller: 1,
+        accepted: false,
+        points: 2,
+        responses: [],
+        finished: false
+      },
+      gameMessage: 'Envido cantado - Esperando respuestas...'
+    }));
+
+    // Simular respuestas de bots
+    setTimeout(() => {
+      setGameData(prev => ({
+        ...prev,
+        envidoState: {
+          ...prev.envidoState,
+          accepted: true
+        },
+        gameMessage: 'Envido aceptado - Mostrá tus cartas'
+      }));
+    }, 2000);
+  };
+
+  const cantarRealEnvido = () => {
+    if (!gameData.envidoState.active) return;
+    
+    setGameData(prev => ({
+      ...prev,
+      envidoState: {
+        ...prev.envidoState,
+        points: prev.envidoState.points + 3 // Real envido suma 3 más
+      },
+      gameMessage: 'Real Envido! - Esperando respuestas...'
+    }));
+  };
+
+  const cantarFaltaEnvido = () => {
+    if (!gameData.envidoState.active) return;
+    
+    setGameData(prev => ({
+      ...prev,
+      envidoState: {
+        ...prev.envidoState,
+        points: 30 // Falta envido = lo que falta para ganar
+      },
+      gameMessage: 'Falta Envido! - Esperando respuestas...'
+    }));
+  };
+
+  const cantarTruco = () => {
+    setGameData(prev => ({
+      ...prev,
+      trucoState: {
+        active: true,
+        caller: 1,
+        level: 1,
+        points: 2,
+        accepted: false,
+        finished: false
+      },
+      phase: 'truco',
+      gameMessage: 'Truco cantado - Esperando respuestas...'
+    }));
+
+    // Simular respuesta de bot
+    setTimeout(() => {
+      const responses = ['quiero', 'no_quiero', 'retruco'];
+      const response = responses[Math.floor(Math.random() * responses.length)];
+      
+      if (response === 'quiero') {
+        setGameData(prev => ({
+          ...prev,
+          trucoState: {
+            ...prev.trucoState,
+            accepted: true
+          },
+          gameMessage: 'Truco aceptado - Continuamos jugando por 2 puntos'
+        }));
+      } else if (response === 'retruco') {
+        setGameData(prev => ({
+          ...prev,
+          trucoState: {
+            ...prev.trucoState,
+            level: 2,
+            points: 3
+          },
+          gameMessage: 'Re Truco! - ¿Querés o no querés?'
+        }));
+      }
+    }, 2000);
+  };
+
+  const playCard = (cardId) => {
+    const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
+    if (currentPlayer.isBot || gameData.phase !== 'playing') return;
+
+    const card = currentPlayer.cards.find(c => c.id === cardId);
+    if (!card) return;
+
+    // Marcar carta como jugada pero no eliminarla
+    const updatedPlayers = gameData.players.map(player => 
+      player.id === currentPlayer.id 
+        ? { 
+            ...player, 
+            cards: player.cards.map(c => 
+              c.id === cardId ? { ...c, played: true } : c
+            )
+          }
+        : player
+    );
+
+    const newPlayedCards = [...gameData.playedCards, { ...card, playerId: currentPlayer.id }];
+    const newAllPlayedCards = [...gameData.allPlayedCards, { ...card, playerId: currentPlayer.id }];
+
+    setGameData(prev => ({
+      ...prev,
+      players: updatedPlayers,
+      playedCards: newPlayedCards,
+      allPlayedCards: newAllPlayedCards,
+      currentTurn: prev.currentTurn === 4 ? 1 : prev.currentTurn + 1,
+      gameMessage: 'Esperando otros jugadores...'
+    }));
+
+    setTimeout(() => {
+      simulateBotPlays(newPlayedCards, newAllPlayedCards, updatedPlayers);
+    }, 1000);
+  };
+
+  const simulateBotPlays = (currentPlayedCards, allPlayed, currentPlayers) => {
+    let playedCards = [...currentPlayedCards];
+    let allPlayedCards = [...allPlayed];
+    let players = [...currentPlayers];
+    let turn = gameData.currentTurn;
+
+    const interval = setInterval(() => {
+      if (playedCards.length >= 4) {
+        clearInterval(interval);
+        evaluateTrick(playedCards, allPlayedCards, players);
+        return;
+      }
+
+      const currentPlayer = players.find(p => p.id === turn);
+      if (currentPlayer.isBot) {
+        const availableCards = currentPlayer.cards.filter(c => !c.played);
+        if (availableCards.length > 0) {
+          const randomCard = availableCards[Math.floor(Math.random() * availableCards.length)];
+          playedCards.push({ ...randomCard, playerId: currentPlayer.id });
+          allPlayedCards.push({ ...randomCard, playerId: currentPlayer.id });
+          
+          players = players.map(player => 
+            player.id === currentPlayer.id 
+              ? { 
+                  ...player, 
+                  cards: player.cards.map(c => 
+                    c.id === randomCard.id ? { ...c, played: true } : c
+                  )
+                }
+              : player
+          );
+
+          setGameData(prev => ({
+            ...prev,
+            players,
+            playedCards,
+            allPlayedCards,
+            currentTurn: turn === 4 ? 1 : turn + 1,
+            gameMessage: `${currentPlayer.name} jugó ${randomCard.display}`
+          }));
+        }
+      }
+
+      turn = turn === 4 ? 1 : turn + 1;
+    }, 1500);
+  };
+
+  const evaluateTrick = (playedCards, allPlayed, players) => {
+    const winner = playedCards.reduce((prev, current) => 
+      current.value > prev.value ? current : prev
+    );
+    
+    const winnerPlayer = players.find(p => p.id === winner.playerId);
+    const winnerTeam = gameData.teams.find(team => team.players.includes(winner.playerId));
+
+    setGameData(prev => ({
+      ...prev,
+      players,
+      playedCards: [],
+      currentTurn: winner.playerId,
+      trickNumber: prev.trickNumber + 1,
+      gameMessage: `🏆 ${winnerPlayer.name} (${winnerTeam.name}) ganó la baza`
+    }));
+
+    // Si terminaron las 3 bazas, nueva mano
+    if (allPlayed.length >= 12) {
+      setTimeout(() => {
+        newHand();
+      }, 2000);
+    } else {
+      setTimeout(() => {
+        setGameData(prev => ({
+          ...prev,
+          gameMessage: `Baza ${prev.trickNumber} - Turno de ${winnerPlayer.name}`,
+          phase: 'playing'
+        }));
+      }, 2000);
     }
   };
 
-  const renderContent = () => {
-    if (loading) {
-      return (
-        <div className="flex flex-col items-center justify-center h-full">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
-            <p className="mt-4 text-lg">Cargando tu sesión...</p>
-        </div>
-      );
-    }
+  const newHand = () => {
+    const deck = generateDeck();
+    const updatedPlayers = gameData.players.map((player, index) => {
+      const playerCards = deck.slice(index * 3, (index + 1) * 3);
+      return {
+        ...player,
+        cards: playerCards,
+        originalCards: [...playerCards],
+        envidoPoints: calculateEnvido(playerCards)
+      };
+    });
     
-    if (user) {
-      return (
-        <>
-          <div id="userInfo" className="mb-4 text-lg">
-            Bienvenido, {user.displayName || "Jugador"}
+    const updatedTeams = gameData.teams.map(team => ({
+      ...team,
+      points: team.points + (gameData.trucoState.accepted ? gameData.trucoState.points : 1)
+    }));
+
+    setGameData(prev => ({
+      ...prev,
+      players: updatedPlayers,
+      teams: updatedTeams,
+      handNumber: prev.handNumber + 1,
+      trickNumber: 1,
+      allPlayedCards: [],
+      playedCards: [],
+      envidoState: {
+        active: false,
+        caller: null,
+        accepted: false,
+        points: 2,
+        responses: [],
+        finished: false
+      },
+      trucoState: {
+        active: false,
+        caller: null,
+        level: 0,
+        points: 1,
+        accepted: false,
+        finished: false
+      },
+      phase: 'envido',
+      gameMessage: `Nueva mano ${prev.handNumber + 1} - Podés cantar envido`
+    }));
+  };
+
+  const getPlayerByPosition = (position) => {
+    return gameData.players.find(p => p.position === position);
+  };
+
+  const getPlayedCardForPlayer = (playerId) => {
+    return gameData.playedCards.find(card => card.playerId === playerId);
+  };
+
+  const getPlayerTeam = (playerId) => {
+    return gameData.teams.find(team => team.players.includes(playerId));
+  };
+
+  const CardComponent = ({ card, isBack = false, isPlayable = false, onClick, isPlayed = false }) => (
+    <div 
+      className={`
+        relative w-10 h-14 rounded border-2 cursor-pointer transition-all duration-300 text-xs
+        ${isBack 
+          ? 'bg-gradient-to-br from-red-900 to-red-700 border-red-600' 
+          : `bg-gradient-to-br from-white to-gray-50 border-gray-400 shadow-lg`
+        }
+        ${isPlayed ? 'opacity-50 scale-95' : ''}
+        ${isPlayable && !isPlayed ? 'hover:scale-105 hover:shadow-xl hover:border-yellow-400' : ''}
+        ${gameData.currentTurn === 1 && isPlayable && !isPlayed ? 'ring-1 ring-yellow-400' : ''}
+      `}
+      onClick={!isPlayed ? onClick : undefined}
+    >
+      {isBack ? (
+        <div className="flex items-center justify-center h-full">
+          <span className="text-red-100 text-xs">🃏</span>
+        </div>
+      ) : (
+        <div className="h-full flex flex-col justify-between p-0.5" style={{ color: suits[card.suit]?.color }}>
+          <div className="text-[8px] font-bold leading-none">{card.name}</div>
+          <div className="text-center flex-1 flex items-center justify-center">
+            <div className="text-sm">{suits[card.suit]?.symbol}</div>
           </div>
-          <div id="mesa">
-            <div className="jugador" id="jugador1">Tú</div>
-            <div className="jugador" id="jugador2">Esperando...</div>
-            <div className="jugador" id="jugador3">Esperando...</div>
-            <div className="jugador" id="jugador4">Esperando...</div>
-          </div>
-        </>
-      );
-    }
+          <div className="text-[8px] font-bold transform rotate-180 self-end leading-none">{card.name}</div>
+          {isPlayed && (
+            <div className="absolute inset-0 bg-black/20 rounded flex items-center justify-center">
+              <span className="text-white text-xs">✓</span>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const PlayerSection = ({ player, position }) => {
+    const playedCard = getPlayedCardForPlayer(player.id);
+    const team = getPlayerTeam(player.id);
     
     return (
-       <div className="flex flex-col items-center justify-center h-full">
-         <p className="mb-4 text-lg">Debes iniciar sesión para jugar.</p>
-         <Button onClick={handleLogin}>Iniciar Sesión con Google</Button>
-       </div>
+      <div className={`
+        flex items-center gap-2 p-2 rounded-lg text-xs
+        ${team.color === 'blue' ? 'bg-blue-900/30 border border-blue-700' : 'bg-red-900/30 border border-red-700'}
+        ${gameData.currentTurn === player.id ? 'ring-1 ring-yellow-400' : ''}
+      `}>
+        <div className="flex-1">
+          <div className="flex items-center gap-1 mb-1">
+            <span className="text-xs font-bold">{player.name}</span>
+            {gameData.currentTurn === player.id && <span className="text-yellow-400 text-xs">👑</span>}
+            <span className={`text-xs px-1 rounded ${team.color === 'blue' ? 'bg-blue-600' : 'bg-red-600'}`}>
+              {team.name}
+            </span>
+            {gameData.envidoState.active && (
+              <span className="text-xs bg-yellow-600 px-1 rounded">
+                {player.envidoPoints}
+              </span>
+            )}
+          </div>
+          
+          <div className="flex gap-1">
+            {player.isBot ? (
+              player.originalCards.map((_, i) => (
+                <CardComponent key={i} card={{}} isBack={true} />
+              ))
+            ) : (
+              player.cards.map(card => (
+                <CardComponent 
+                  key={card.id} 
+                  card={card} 
+                  isPlayable={gameData.currentTurn === player.id && gameData.phase === 'playing'}
+                  isPlayed={card.played}
+                  onClick={() => playCard(card.id)}
+                />
+              ))
+            )}
+          </div>
+          
+          {playedCard && (
+            <div className="mt-1">
+              <div className="text-[10px] text-slate-400 mb-1">Jugó:</div>
+              <CardComponent card={playedCard} />
+            </div>
+          )}
+        </div>
+      </div>
     );
   };
 
-  return (
-    <>
-      <style jsx global>{`
-        .truco-lobby-container {
-          background: #0b5d26;
-          color: white;
-          font-family: Arial, sans-serif;
-          text-align: center;
-          margin: 0;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          padding: 10px;
-          border-radius: var(--radius);
-        }
-        #mesa {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          grid-template-rows: 1fr 1fr;
-          gap: 10px;
-          flex-grow: 1;
-          width: 100%;
-          height: 100%;
-        }
-        .jugador {
-          background: #146c2e;
-          border: 2px solid #fff;
-          border-radius: 10px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 1.2em;
-          min-height: 100px;
-        }
-        .truco-lobby-container button {
-          padding: 10px 20px;
-          font-size: 1em;
-          background: #ffcc00;
-          color: #0b5d26;
-          font-weight: bold;
-          border: none;
-          border-radius: 5px;
-          cursor: pointer;
-        }
-      `}</style>
-      <div className="truco-lobby-container">
-        <h1 className="text-2xl font-bold mb-4">Sala de Truco</h1>
-        {renderContent()}
+  const ChatPanel = () => (
+    <div className={`
+      fixed inset-0 bg-black/50 z-50 
+      ${gameData.showChat ? 'block' : 'hidden'}
+    `}>
+      <div className="absolute bottom-0 left-0 right-0 bg-slate-800 h-2/3 rounded-t-xl">
+        <div className="p-4 border-b border-slate-700 flex justify-between items-center">
+          <h3 className="font-bold">Chat del Juego</h3>
+          <button 
+            onClick={() => setGameData(prev => ({ ...prev, showChat: false }))}
+            className="text-red-400 hover:text-red-300"
+          >
+            ✕
+          </button>
+        </div>
+        
+        <div className="flex-1 overflow-y-auto p-4 h-64">
+          {gameData.chatMessages.map(msg => (
+            <div key={msg.id} className="mb-3">
+              <div className="flex items-center gap-2 text-xs text-slate-400">
+                <span className="font-bold text-white">{msg.player}</span>
+                <span>{msg.time}</span>
+              </div>
+              <div className="text-sm text-slate-200 mt-1">{msg.message}</div>
+            </div>
+          ))}
+        </div>
+        
+        <div className="p-4 border-t border-slate-700">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={newMessage}
+              onChange={(e) => setNewMessage(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+              placeholder="Escribe un mensaje..."
+              className="flex-1 bg-slate-700 text-white rounded px-3 py-2 text-sm"
+            />
+            <button 
+              onClick={sendMessage}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm"
+            >
+              Enviar
+            </button>
+          </div>
+        </div>
       </div>
-    </>
+    </div>
   );
-}
+
+  return (
+    <div className="h-screen bg-gradient-to-br from-green-900 to-green-800 overflow-hidden">
+      {/* Header del juego */}
+      <div className="bg-green-800 p-3 border-b border-green-700">
+        <div className="flex justify-between items-center mb-2">
+          <div className="text-sm">
+            Triunfo: <span className="font-bold">{gameData.trump.symbol} {gameData.trump.suit}</span>
+          </div>
+          <div className="text-sm font-bold">Mano {gameData.handNumber} - Baza {gameData.trickNumber}</div>
+        </div>
+        
+        {/* Marcador por equipos */}
+        <div className="flex justify-center gap-4 mb-2">
+          {gameData.teams.map(team => (
+            <div key={team.id} className={`
+              px-3 py-1 rounded text-sm font-bold
+              ${team.color === 'blue' ? 'bg-blue-600' : 'bg-red-600'}
+            `}>
+              {team.name}: {team.points} pts
+            </div>
+          ))}
+        </div>
+        
+        {/* Estados de envido y truco */}
+        <div className="flex justify-center gap-2 mb-2">
+          {gameData.envidoState.active && (
+            <span className="bg-yellow-600 px-2 py-1 rounded text-xs">
+              Envido: {gameData.envidoState.points} pts
+            </span>
+          )}
+          {gameData.trucoState.active && (
+            <span className="bg-red-600 px-2 py-1 rounded text-xs">
+              Truco
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Mensaje de juego */}
+      <div className="text-center py-2 text-sm bg-black/20">
+        {gameData.gameMessage}
+      </div>
+
+      {/* Mesa de juego */}
+      <div className="flex-1 p-2 flex flex-col">
+        {/* Jugador de arriba */}
+        <div className="flex justify-center mb-2">
+          <PlayerSection player={getPlayerByPosition('top')} position="top" />
+        </div>
+        
+        <div className="flex-1 flex justify-between items-center">
+          {/* Jugador de la izquierda */}
+          <PlayerSection player={getPlayerByPosition('left')} position="left" />
+          
+          {/* Centro (mesa) */}
+          <div className="w-48 h-32 bg-green-900/50 rounded-lg border border-green-700 flex items-center justify-center">
+            {/* Aquí se pueden mostrar las cartas jugadas en el centro */}
+          </div>
+          
+          {/* Jugador de la derecha */}
+          <PlayerSection player={getPlayerByPosition('right')} position="right" />
+        </div>
+        
+        {/* Jugador de abajo (tú) */}
+        <div className="flex justify-center mt-2">
+          <PlayerSection player={getPlayerByPosition('bottom')} position="bottom" />
+        </div>
+      </div>
+
+      {/* Acciones del jugador */}
+      <div className="p-3 bg-slate-800/50 border-t border-slate-700 flex justify-around items-center">
+        <button className="bg-blue-600 hover:bg-blue-700 p-2 rounded-lg text-xs" onClick={cantarTruco}>TRUCO</button>
+        <button className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-lg text-xs" onClick={cantarEnvido}>ENVIDO</button>
+        <button className="bg-yellow-600 hover:bg-yellow-700 p-2 rounded-lg text-xs" onClick={cantarRealEnvido}>R.ENVIDO</button>
+        <button className="bg-orange-500 hover:bg-orange-600 p-2 rounded-lg text-xs" onClick={cantarFaltaEnvido}>F.ENVIDO</button>
+        <button 
+          onClick={() => setGameData(prev => ({...prev, showChat: true}))}
+          className="bg-purple-600 hover:bg-purple-700 p-2 rounded-lg text-xs"
+        >
+          CHAT
+        </button>
+      </div>
+
+      {/* Panel de Chat (modal) */}
+      <ChatPanel />
+    </div>
+  );
+};
+
+
+export default TrucoApp;
+
+    
