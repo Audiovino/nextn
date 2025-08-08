@@ -1,93 +1,107 @@
 
-export type TrucoCard = {
-  suit: 'espada' | 'basto' | 'oro' | 'copa';
-  number: number;
-  value: number; // For envido points
-  rank: number; // For truco hierarchy
-};
+// trucoGameLogicFirebase.ts
 
-export type Player = {
-  uid: string;
-  name: string;
-  team: 'A' | 'B';
-  hand: TrucoCard[];
-};
+import { db } from './firebase'; // Asegurate de tener tu config de Firebase aquí
+import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
 
-export type GameState = {
-    id: string;
-    hostId: string;
-    players: Player[];
-    score: { A: number; B: number };
-    status: 'waiting' | 'playing' | 'round_end' | 'game_end';
-    turn: string; // uid of the current player
-    table: { playerUid: string, card: TrucoCard }[];
-    lastChant: { type: string, caller: string } | null;
-    createdAt: any; // Firestore.FieldValue
-};
+const salaId = 'sala123'; // Cambiar según el ID dinámico de la partida
 
-const cardRanks: Record<string, number> = {
-  'espada_1': 14,
-  'basto_1': 13,
-  'espada_7': 12,
-  'oro_7': 11,
-  'espada_3': 10, 'basto_3': 10, 'oro_3': 10, 'copa_3': 10,
-  'espada_2': 9, 'basto_2': 9, 'oro_2': 9, 'copa_2': 9,
-  'oro_1': 8, 'copa_1': 8,
-  'espada_12': 7, 'basto_12': 7, 'oro_12': 7, 'copa_12': 7,
-  'espada_11': 6, 'basto_11': 6, 'oro_11': 6, 'copa_11': 6,
-  'espada_10': 5, 'basto_10': 5, 'oro_10': 5, 'copa_10': 5,
-  'basto_7': 4, 'copa_7': 4,
-  'espada_6': 3, 'basto_6': 3, 'oro_6': 3, 'copa_6': 3,
-  'espada_5': 2, 'basto_5': 2, 'oro_5': 2, 'copa_5': 2,
-  'espada_4': 1, 'basto_4': 1, 'oro_4': 1, 'copa_4': 1,
-};
+// JUGADORES y ESTADO
+const jugadores = ["jugador1", "jugador2", "jugador3", "jugador4"];
+const totalRounds = 3;
 
-export function getCardValue(card: TrucoCard): number {
-  return cardRanks[`${card.suit}_${card.number}`] || 0;
-}
+// JUEGA UNA CARTA
+export async function playCard(jugador: string, carta: string) {
+  const partidaRef = doc(db, 'partidas', salaId);
+  const partidaSnap = await getDoc(partidaRef);
 
-export function getTrucoDeck(): TrucoCard[] {
-  const suits: ('espada' | 'basto' | 'oro' | 'copa')[] = ['espada', 'basto', 'oro', 'copa'];
-  const numbers = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
-  const deck: TrucoCard[] = [];
+  if (!partidaSnap.exists()) {
+      console.error("❌ Sala no encontrada. Creando una nueva...");
+      await endHand(); // Crea una nueva mano si no existe la sala
+      return;
+  }
 
-  for (const suit of suits) {
-    for (const number of numbers) {
-      deck.push({
-        suit,
-        number,
-        value: number < 10 ? number : 0,
-        rank: cardRanks[`${suit}_${number}`] || 0,
-      });
+
+  let data = partidaSnap.data();
+  let currentRound = data.currentRound ?? 0;
+  let jugadas = data.jugadas ?? {};
+
+  if (!jugadas[jugador]) jugadas[jugador] = [];
+
+  // Si ya jugó en esta ronda, no hace nada
+  if (jugadas[jugador].length > currentRound) {
+      console.warn(`${jugador} ya jugó en la ronda ${currentRound + 1}`);
+      return;
+  };
+
+  // Agrega la carta
+  jugadas[jugador].push(carta);
+
+  await updateDoc(partidaRef, {
+    jugadas,
+  });
+
+  // Verifica si todos jugaron esta ronda
+  if (todosJugaronEstaRonda(jugadas, currentRound)) {
+    if (currentRound < totalRounds - 1) {
+      console.log(`✅ Fin de la ronda ${currentRound + 1}`);
+      setTimeout(async () => {
+        await updateDoc(partidaRef, {
+          currentRound: currentRound + 1
+        });
+        console.log(`➡️ Pasando a ronda ${currentRound + 2}`);
+      }, 2000); // Pausa de 2s antes de la siguiente ronda
+    } else {
+        // Si es la última ronda, termina la mano
+        console.log("✅ Fin de la última ronda.");
+        endHand();
     }
   }
-  return deck;
 }
 
-export function shuffleDeck(deck: TrucoCard[]): TrucoCard[] {
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck;
+// FUNCIONES AUXILIARES
+
+function todosJugaronEstaRonda(jugadas: Record<string, string[]>, ronda: number): boolean {
+  return jugadores.every(j =>
+    jugadas[j] && jugadas[j].length === ronda + 1
+  );
 }
 
-export function dealCards(players: Player[]): Record<string, TrucoCard[]> {
-  const deck = shuffleDeck(getTrucoDeck());
-  const hands: Record<string, TrucoCard[]> = {};
+export async function endHand() {
+  console.log("...Calculando puntos y reiniciando mano...");
+  const partidaRef = doc(db, 'partidas', salaId);
   
-  for (const player of players) {
-    hands[player.uid] = [];
-  }
+  // Simular lógica de puntaje, luego reiniciar
+  setTimeout(async () => {
+    let nuevasCartas = repartirCartasSimuladas();
 
-  for (let i = 0; i < 3; i++) {
-    for (const player of players) {
-      const card = deck.pop();
-      if (card) {
-        hands[player.uid].push(card);
-      }
-    }
-  }
+    let nuevoEstado = {
+      currentRound: 0,
+      jugadas: {
+        jugador1: [],
+        jugador2: [],
+        jugador3: [],
+        jugador4: []
+      },
+      cartas: nuevasCartas
+    };
+
+    await setDoc(partidaRef, nuevoEstado);
+    console.log("🃏 Mano reiniciada y nuevas cartas repartidas");
+  }, 2000); // Pausa de 2s antes de reiniciar
+}
+
+function repartirCartasSimuladas(): Record<string, string[]> {
+  // Lógica de reparto simulada y simplificada
+   const suits = ['espadas', 'bastos', 'oros', 'copas'];
+   const numbers = ['1', '2', '3', '4', '5', '6', '7', '10', '11', '12'];
+   const deck = suits.flatMap(suit => numbers.map(num => `${num} de ${suit}`));
+   deck.sort(() => Math.random() - 0.5); // Mezclar
+
+   const hands: Record<string, string[]> = {};
+   jugadores.forEach(jugador => {
+       hands[jugador] = deck.splice(0, 3);
+   });
 
   return hands;
 }
