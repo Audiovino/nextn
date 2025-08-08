@@ -177,8 +177,8 @@ const GameLobby = ({ onStartGame }: { onStartGame: () => void }) => (
 const TrucoGame = () => {
   const [gameData, setGameData] = useState({
     teams: [
-      { id: 1, name: 'Nosotros', players: [1, 3], points: 0, envidoPoints: 0, color: 'blue' },
-      { id: 2, name: 'Ellos', players: [2, 4], points: 0, envidoPoints: 0, color: 'red' }
+      { id: 1, name: 'Nosotros', players: [1, 3], points: 0, color: 'blue' },
+      { id: 2, name: 'Ellos', players: [2, 4], points: 0, color: 'red' }
     ],
     players: [
       { id: 1, name: 'Tú', position: 'bottom', cards: [], originalCards: [], isBot: false, teamId: 1, envidoPoints: 0 },
@@ -189,30 +189,27 @@ const TrucoGame = () => {
     currentTurn: 1,
     handNumber: 1,
     trickNumber: 1,
-    playedCards: [], // Cartas de la baza actual
-    allPlayedCards: [], // Todas las cartas jugadas en la mano
-    trump: { suit: 'oro', symbol: '🪙' },
+    playedCards: [] as any[], // Cartas de la baza actual
+    allPlayedCards: [] as any[], // Todas las cartas jugadas en la mano
     gameMessage: 'Tu turno - Selecciona una carta',
     chatMessages: [
       { id: 1, player: 'Sistema', message: '¡Juego iniciado! 2vs2', time: '14:30' },
       { id: 2, player: 'Pedro', message: '¡Vamos equipo!', time: '14:31' }
     ],
     showChat: false,
-    // Estados de envido
     envidoState: {
       active: false,
-      caller: null,
+      caller: null as number | null,
       accepted: false,
-      points: 2, // Envido = 2 puntos
-      responses: [], // Respuestas de cada jugador
+      points: 2,
+      responses: [] as any[],
       finished: false
     },
-    // Estados de truco
     trucoState: {
       active: false,
-      caller: null,
-      level: 0, // 0=ninguno, 1=truco, 2=retruco, 3=vale4
-      points: 1, // Puntos en juego
+      caller: null as number | null,
+      level: 0,
+      points: 1,
       accepted: false,
       finished: false
     },
@@ -244,7 +241,7 @@ const TrucoGame = () => {
           suit,
           name: cardNames[value],
           display: `${cardNames[value]} ${suits[suit as keyof typeof suits].symbol}`,
-          envidoValue: value <= 7 ? value : 0, // Para cálculo de envido
+          envidoValue: value <= 7 ? value : 0,
           played: false
         });
       }
@@ -261,14 +258,16 @@ const TrucoGame = () => {
 
     let maxEnvido = 0;
     for (let suit in suitGroups) {
-      if (suitGroups[suit].length >= 2) {
-        const sorted = suitGroups[suit].sort((a, b) => b - a);
+      const group = suitGroups[suit];
+      if (group.length >= 2) {
+        const sorted = group.sort((a, b) => b - a);
         maxEnvido = Math.max(maxEnvido, 20 + sorted[0] + sorted[1]);
-      } else if (suitGroups[suit].length === 1) {
-        maxEnvido = Math.max(maxEnvido, suitGroups[suit][0]);
       }
     }
-    
+    // If no pairs of suits, find the highest card
+    if (maxEnvido === 0) {
+        maxEnvido = Math.max(...cards.map(c => c.envidoValue));
+    }
     return maxEnvido;
   };
 
@@ -342,6 +341,7 @@ const TrucoGame = () => {
         responses: [],
         finished: false
       },
+      phase: 'envido',
       gameMessage: 'Envido cantado - Esperando respuestas...'
     }));
 
@@ -419,7 +419,7 @@ const TrucoGame = () => {
         const winnerTeamId = gameData.players.find(p => p.id === gameData.trucoState.caller)?.teamId;
         const winnerTeam = gameData.teams.find(t => t.id === winnerTeamId);
 
-        addChatMessage('Sistema', `${winnerTeam?.name} ganan ${pointsAwarded} punto/s.`)
+        addChatMessage('Sistema', `${winnerTeam?.name} ganan ${pointsAwarded} punto/s.`);
         setGameData(prev => ({
             ...prev,
             teams: prev.teams.map(t => t.id === winnerTeamId ? { ...t, points: t.points + pointsAwarded } : t),
@@ -430,7 +430,7 @@ const TrucoGame = () => {
     } else if (gameData.envidoState.active && !gameData.envidoState.finished) {
         const winnerTeamId = gameData.players.find(p => p.id === gameData.envidoState.caller)?.teamId;
         const winnerTeam = gameData.teams.find(t => t.id === winnerTeamId);
-        addChatMessage('Sistema', `${winnerTeam?.name} gana 1 punto.`)
+        addChatMessage('Sistema', `${winnerTeam?.name} gana 1 punto.`);
         setGameData(prev => ({
             ...prev,
             teams: prev.teams.map(t => t.id === winnerTeamId ? { ...t, points: t.points + 1 } : t),
@@ -455,30 +455,28 @@ const TrucoGame = () => {
     );
 
     const newPlayedCards = [...gameData.playedCards, { ...card, playerId: currentPlayer.id }];
-    const newAllPlayedCards = [...gameData.allPlayedCards, { ...card, playerId: currentPlayer.id }];
-
+    
     setGameData(prev => ({
       ...prev,
       players: updatedPlayers,
       playedCards: newPlayedCards,
-      allPlayedCards: newAllPlayedCards,
       currentTurn: (prev.currentTurn % 4) + 1,
       gameMessage: 'Esperando otros jugadores...'
     }));
 
     setTimeout(() => {
-      simulateBotPlays(newPlayedCards, newAllPlayedCards, updatedPlayers);
+      simulateBotPlays(newPlayedCards, updatedPlayers);
     }, 1000);
   };
 
-  const simulateBotPlays = (currentPlayedCards: any[], allPlayed: any[], currentPlayers: any[]) => {
+  const simulateBotPlays = (currentPlayedCards: any[], currentPlayers: any[]) => {
     let playedCards = [...currentPlayedCards];
     let players = [...currentPlayers];
     let turn = (gameData.currentTurn % 4) + 1;
 
     const playLoop = () => {
         if (playedCards.length >= 4) {
-            evaluateTrick(playedCards, allPlayed, players);
+            evaluateTrick(playedCards, players);
             return;
         }
 
@@ -507,36 +505,37 @@ const TrucoGame = () => {
         turn = (turn % 4) + 1;
 
         if (turn === 1 && playedCards.length < 4) {
-          // It's player's turn now
           setGameData(prev => ({ ...prev, currentTurn: 1, gameMessage: 'Tu turno - Selecciona una carta' }));
         } else if (playedCards.length < 4) {
           setTimeout(playLoop, 1500);
         } else {
-           evaluateTrick(playedCards, allPlayed, players);
+           evaluateTrick(playedCards, players);
         }
     };
     
     playLoop();
   };
 
-  const evaluateTrick = (playedCards: any[], allPlayed: any[], players: any[]) => {
+  const evaluateTrick = (playedCards: any[], players: any[]) => {
     const winner = playedCards.reduce((prev, current) => 
       (cardRanks[`${current.value}${current.suit}`] || 0) > (cardRanks[`${prev.value}${prev.suit}`] || 0) ? current : prev
     );
     
     const winnerPlayer = players.find(p => p.id === winner.playerId);
-    const winnerTeam = gameData.teams.find(team => team.players.includes(winner.playerId));
+    const winnerTeam = gameData.teams.find(team => team.players.includes(winner.playerId!));
+    const newAllPlayedCards = [...gameData.allPlayedCards, ...playedCards];
 
     setGameData(prev => ({
       ...prev,
       players,
       playedCards: [],
+      allPlayedCards: newAllPlayedCards,
       currentTurn: winner.playerId,
       trickNumber: prev.trickNumber + 1,
       gameMessage: `🏆 ${winnerPlayer?.name} (${winnerTeam?.name}) ganó la baza. Turno de ${winnerPlayer?.name}`
     }));
 
-    if (allPlayed.length >= 12) {
+    if (newAllPlayedCards.length >= 12) {
       setTimeout(newHand, 2000);
     } else {
       setTimeout(() => {
@@ -547,7 +546,9 @@ const TrucoGame = () => {
           phase: 'playing'
         }));
         if(nextPlayer?.isBot) {
-            simulateBotPlays([], allPlayed, players);
+            simulateBotPlays([], players);
+        } else {
+             setGameData(prev => ({ ...prev, currentTurn: nextPlayer!.id, gameMessage: 'Tu turno - Selecciona una carta' }));
         }
       }, 2000);
     }
@@ -580,6 +581,7 @@ const TrucoGame = () => {
       envidoState: { active: false, caller: null, accepted: false, points: 2, responses: [], finished: false },
       trucoState: { active: false, caller: null, level: 0, points: 1, accepted: false, finished: false },
       phase: 'playing',
+      currentTurn: 1, // Reset turn to player 1
       gameMessage: `Nueva mano ${prev.handNumber + 1} - Tu turno`
     }));
   };
@@ -588,7 +590,7 @@ const TrucoGame = () => {
     return gameData.players.find(p => p.position === position);
   };
 
-  const getPlayedCardForPlayer = (playerId: number) => {
+  const getPlayedCardForPlayerOnTable = (playerId: number) => {
     return gameData.playedCards.find(card => card.playerId === playerId);
   };
 
@@ -599,31 +601,31 @@ const TrucoGame = () => {
   const CardComponent = ({ card, isBack = false, isPlayable = false, onClick, isPlayed = false }: {card: any, isBack?: boolean, isPlayable?: boolean, onClick?: () => void, isPlayed?: boolean}) => (
     <div 
       className={`
-        relative w-10 h-14 rounded border-2 cursor-pointer transition-all duration-300 text-xs
+        relative w-16 h-24 rounded-lg border-2 cursor-pointer transition-all duration-300 text-sm
         ${isBack 
           ? 'bg-gradient-to-br from-red-900 to-red-700 border-red-600' 
-          : `bg-gradient-to-br from-white to-gray-50 border-gray-400 shadow-lg`
+          : `bg-gradient-to-br from-white to-gray-200 border-gray-400 shadow-lg text-black`
         }
-        ${isPlayed ? 'opacity-50 scale-95' : ''}
+        ${isPlayed ? 'opacity-40' : ''}
         ${isPlayable && !isPlayed ? 'hover:scale-105 hover:shadow-xl hover:border-yellow-400' : ''}
-        ${gameData.currentTurn === 1 && isPlayable && !isPlayed ? 'ring-1 ring-yellow-400' : ''}
+        ${gameData.currentTurn === 1 && isPlayable && !isPlayed ? 'ring-2 ring-yellow-400' : ''}
       `}
       onClick={!isPlayed ? onClick : undefined}
     >
       {isBack ? (
         <div className="flex items-center justify-center h-full">
-          <span className="text-red-100 text-xs">🃏</span>
+          <span className="text-red-100 text-2xl">🃏</span>
         </div>
       ) : (
-        <div className="h-full flex flex-col justify-between p-0.5" style={{ color: suits[card.suit as keyof typeof suits]?.color }}>
-          <div className="text-[8px] font-bold leading-none">{card.name}</div>
-          <div className="text-center flex-1 flex items-center justify-center">
-            <div className="text-sm">{suits[card.suit as keyof typeof suits]?.symbol}</div>
+        <div className="h-full flex flex-col justify-between p-1" style={{ color: suits[card.suit as keyof typeof suits]?.color }}>
+          <div className="font-bold">{card.name}</div>
+          <div className="text-center text-3xl flex-1 flex items-center justify-center">
+            {suits[card.suit as keyof typeof suits]?.symbol}
           </div>
-          <div className="text-[8px] font-bold transform rotate-180 self-end leading-none">{card.name}</div>
-          {isPlayed && (
-            <div className="absolute inset-0 bg-black/20 rounded flex items-center justify-center">
-              <span className="text-white text-xs">✓</span>
+          <div className="font-bold transform rotate-180 self-end">{card.name}</div>
+           {isPlayed && (
+            <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center">
+              <span className="text-white text-4xl font-bold">✓</span>
             </div>
           )}
         </div>
@@ -631,57 +633,33 @@ const TrucoGame = () => {
     </div>
   );
 
-  const PlayerSection = ({ player, position }: { player: any, position: string }) => {
+  const PlayerArea = ({ player }: { player: any }) => {
     if (!player) return null;
-    const playedCard = getPlayedCardForPlayer(player.id);
     const team = getPlayerTeam(player.id);
     if (!team) return null;
     
     return (
-      <div className={`
-        flex items-center gap-2 p-2 rounded-lg text-xs
-        ${team.color === 'blue' ? 'bg-blue-900/30 border border-blue-700' : 'bg-red-900/30 border border-red-700'}
-        ${gameData.currentTurn === player.id ? 'ring-1 ring-yellow-400' : ''}
+      <div className={`flex flex-col items-center gap-2 p-2 rounded-lg text-xs
+        ${gameData.currentTurn === player.id ? 'ring-2 ring-yellow-400' : ''}
       `}>
-        <div className="flex-1">
-          <div className="flex items-center gap-1 mb-1">
-            <span className="text-xs font-bold">{player.name}</span>
-            {gameData.currentTurn === player.id && <span className="text-yellow-400 text-xs">👑</span>}
-            <span className={`text-xs px-1 rounded ${team.color === 'blue' ? 'bg-blue-600' : 'bg-red-600'}`}>
+          <div className="flex items-center gap-2 text-center">
+            <span className="text-sm font-bold">{player.name}</span>
+            <span className={`text-xs px-2 py-0.5 rounded-full ${team.color === 'blue' ? 'bg-blue-600' : 'bg-red-600'}`}>
               {team.name}
             </span>
-            {gameData.envidoState.active && (
-              <span className="text-xs bg-yellow-600 px-1 rounded">
-                {player.envidoPoints}
-              </span>
-            )}
           </div>
-          
-          <div className="flex gap-1">
-            {player.isBot ? (
-              player.originalCards.map((_: any, i: number) => (
-                <CardComponent key={i} card={{}} isBack={true} />
-              ))
-            ) : (
-              player.cards.map((card: any) => (
+          <div className="flex gap-2">
+            {player.cards.map((card: any) => (
                 <CardComponent 
                   key={card.id} 
-                  card={card} 
-                  isPlayable={gameData.currentTurn === player.id}
+                  card={card}
+                  isBack={player.isBot}
+                  isPlayable={gameData.currentTurn === player.id && !player.isBot}
                   isPlayed={card.played}
                   onClick={() => playCard(card.id)}
                 />
-              ))
-            )}
+              ))}
           </div>
-          
-          {playedCard && (
-            <div className="mt-1">
-              <div className="text-[10px] text-slate-400 mb-1">Jugó:</div>
-              <CardComponent card={playedCard} />
-            </div>
-          )}
-        </div>
       </div>
     );
   };
@@ -698,10 +676,10 @@ const TrucoGame = () => {
     
     return (
         <div className={`
-          fixed inset-0 bg-black/50 z-50 
-          ${show ? 'block' : 'hidden'}
+          fixed inset-0 bg-black/50 z-50 transition-opacity
+          ${show ? 'opacity-100' : 'opacity-0 pointer-events-none'}
         `}>
-          <div className="absolute bottom-0 left-0 right-0 bg-slate-800 h-2/3 rounded-t-xl flex flex-col">
+          <div className={`absolute bottom-0 left-0 right-0 bg-slate-800 h-2/3 rounded-t-xl flex flex-col transition-transform duration-300 ${show ? 'translate-y-0' : 'translate-y-full'}`}>
             <div className="p-4 border-b border-slate-700 flex justify-between items-center">
               <h3 className="font-bold">Chat del Juego</h3>
               <button 
@@ -746,87 +724,76 @@ const TrucoGame = () => {
     );
   };
 
+  const TableCenter = () => {
+      const pBottom = getPlayedCardForPlayerOnTable(1);
+      const pLeft = getPlayedCardForPlayerOnTable(4);
+      const pTop = getPlayedCardForPlayerOnTable(2);
+      const pRight = getPlayedCardForPlayerOnTable(3);
+
+      return (
+        <div className="relative w-64 h-48 bg-green-900/70 rounded-full border-4 border-yellow-800 shadow-inner">
+            {pBottom && <div className="absolute bottom-[-2rem] left-1/2 -translate-x-1/2"><CardComponent card={pBottom} /></div>}
+            {pLeft && <div className="absolute left-[-2rem] top-1/2 -translate-y-1/2"><CardComponent card={pLeft} /></div>}
+            {pTop && <div className="absolute top-[-2rem] left-1/2 -translate-x-1/2"><CardComponent card={pTop} /></div>}
+            {pRight && <div className="absolute right-[-2rem] top-1/2 -translate-y-1/2"><CardComponent card={pRight} /></div>}
+        </div>
+      )
+  }
+
 
   return (
-    <div className="h-screen bg-gradient-to-br from-green-900 to-green-800 overflow-hidden">
+    <div className="h-screen bg-gradient-to-br from-green-900 to-green-800 flex flex-col overflow-hidden">
       {/* Header del juego */}
-      <div className="bg-green-800 p-3 border-b border-green-700">
+      <div className="bg-green-800/50 p-3 border-b border-green-700 shadow-md">
         <div className="flex justify-between items-center mb-2">
-          <div className="text-sm">
-            Triunfo: <span className="font-bold">{gameData.trump.symbol} {gameData.trump.suit}</span>
-          </div>
-          <div className="text-sm font-bold">Mano {gameData.handNumber} - Baza {gameData.trickNumber}</div>
-        </div>
-        
-        {/* Marcador por equipos */}
-        <div className="flex justify-center gap-4 mb-2">
-          {gameData.teams.map(team => (
-            <div key={team.id} className={`
-              px-3 py-1 rounded text-sm font-bold
-              ${team.color === 'blue' ? 'bg-blue-600' : 'bg-red-600'}
-            `}>
-              {team.name}: {team.points} pts
+            <div className="flex justify-center gap-4 w-full">
+            {gameData.teams.map(team => (
+                <div key={team.id} className={`
+                px-4 py-1 rounded-lg text-base font-bold text-white shadow-lg
+                ${team.color === 'blue' ? 'bg-blue-600' : 'bg-red-600'}
+                `}>
+                {team.name}: {team.points}
+                </div>
+            ))}
             </div>
-          ))}
-        </div>
-        
-        {/* Estados de envido y truco */}
-        <div className="flex justify-center gap-2 mb-2">
-          {gameData.envidoState.active && !gameData.envidoState.finished && (
-            <span className="bg-yellow-600 px-2 py-1 rounded text-xs">
-              Envido: {gameData.envidoState.points} pts
-            </span>
-          )}
-          {gameData.trucoState.active && !gameData.trucoState.finished &&(
-            <span className="bg-red-600 px-2 py-1 rounded text-xs">
-              {gameData.trucoState.level === 1 && 'Truco'}
-              {gameData.trucoState.level === 2 && 'Retruco'}
-              {gameData.trucoState.level === 3 && 'Vale Cuatro'}
-            </span>
-          )}
         </div>
       </div>
 
-      {/* Mensaje de juego */}
-      <div className="text-center py-2 text-sm bg-black/20">
-        {gameData.gameMessage}
-      </div>
+       {/* Mesa de juego */}
+       <div className="flex-1 flex flex-col justify-between items-center p-4">
+            {/* Jugador de arriba (Compañero) */}
+            <PlayerArea player={getPlayerByPosition('top')} />
+            
+            <div className="flex w-full justify-between items-center">
+                {/* Jugador de la izquierda (Oponente) */}
+                <PlayerArea player={getPlayerByPosition('left')} />
+                
+                {/* Centro (mesa) */}
+                <TableCenter />
+                
+                {/* Jugador de la derecha (Oponente) */}
+                <PlayerArea player={getPlayerByPosition('right')} />
+            </div>
+            
+             {/* Mensaje de juego */}
+            <div className="text-center py-2 px-4 rounded-lg my-2 text-sm bg-black/30 w-full max-w-md">
+                {gameData.gameMessage}
+            </div>
+            
+            {/* Jugador de abajo (Tú) */}
+            <PlayerArea player={getPlayerByPosition('bottom')} />
+        </div>
 
-      {/* Mesa de juego */}
-      <div className="flex-1 p-2 flex flex-col">
-        {/* Jugador de arriba */}
-        <div className="flex justify-center mb-2">
-          <PlayerSection player={getPlayerByPosition('top')} position="top" />
-        </div>
-        
-        <div className="flex-1 flex justify-between items-center">
-          {/* Jugador de la izquierda */}
-          <PlayerSection player={getPlayerByPosition('left')} position="left" />
-          
-          {/* Centro (mesa) */}
-          <div className="w-48 h-32 bg-green-900/50 rounded-lg border border-green-700 flex items-center justify-center">
-            {/* Aquí se pueden mostrar las cartas jugadas en el centro */}
-          </div>
-          
-          {/* Jugador de la derecha */}
-          <PlayerSection player={getPlayerByPosition('right')} position="right" />
-        </div>
-        
-        {/* Jugador de abajo (tú) */}
-        <div className="flex justify-center mt-2">
-          <PlayerSection player={getPlayerByPosition('bottom')} position="bottom" />
-        </div>
-      </div>
 
       {/* Acciones del jugador */}
-       <div className="p-3 bg-slate-800/50 border-t border-slate-700 flex justify-around items-center flex-wrap gap-2">
+       <div className="p-3 bg-slate-800/50 border-t border-slate-700 flex justify-center items-center flex-wrap gap-2">
         <button className="bg-blue-600 hover:bg-blue-700 p-2 rounded-lg text-xs" onClick={() => cantarTruco(1)} disabled={gameData.trucoState.level >= 1}>TRUCO</button>
         <button className="bg-blue-700 hover:bg-blue-800 p-2 rounded-lg text-xs" onClick={() => cantarTruco(2)} disabled={gameData.trucoState.level >= 2}>RETRUCO</button>
         <button className="bg-blue-800 hover:bg-blue-900 p-2 rounded-lg text-xs" onClick={() => cantarTruco(3)} disabled={gameData.trucoState.level >= 3}>VALE 4</button>
         <button className="bg-yellow-500 hover:bg-yellow-600 p-2 rounded-lg text-xs" onClick={cantarEnvido} disabled={gameData.trickNumber > 1 || gameData.envidoState.active}>ENVIDO</button>
         <button className="bg-yellow-600 hover:bg-yellow-700 p-2 rounded-lg text-xs" onClick={cantarRealEnvido} disabled={gameData.trickNumber > 1 || !gameData.envidoState.active}>R.ENVIDO</button>
         <button className="bg-orange-500 hover:bg-orange-600 p-2 rounded-lg text-xs" onClick={cantarFaltaEnvido} disabled={gameData.trickNumber > 1 || !gameData.envidoState.active}>F.ENVIDO</button>
-        <button className="bg-red-600 hover:bg-red-700 p-2 rounded-lg text-xs" onClick={handleNoQuiero}>NO QUIERO</button>
+        <button className="bg-red-600 hover:bg-red-700 p-2 rounded-lg text-xs" onClick={handleNoQuiero} disabled={!gameData.trucoState.active && !gameData.envidoState.active}>NO QUIERO</button>
         <button 
           onClick={() => setGameData(prev => ({...prev, showChat: true}))}
           className="bg-purple-600 hover:bg-purple-700 p-2 rounded-lg text-xs"
@@ -849,3 +816,4 @@ const TrucoGame = () => {
 
 export default TrucoApp;
 
+    
