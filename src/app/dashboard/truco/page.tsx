@@ -3,54 +3,53 @@
 
 import React, { useState, useEffect } from 'react';
 import { onSnapshot, doc } from 'firebase/firestore';
-import { db, auth } from '@/lib/firebase'; // Import auth
+import { db } from '@/lib/firebase';
 import { playCard, endHand } from '@/lib/truco-logic';
 import type { User } from "firebase/auth";
+import { useAuth } from '@/context/AuthContext'; // Importar el hook de autenticación
 
 const salaId = 'sala123'; // Static sala ID for this demo
 
 // --- Components ---
 
-const CardComponent = ({ card, onClick, isPlayable }: { card: string, onClick: () => void, isPlayable: boolean }) => (
+const CardComponent = ({ card, onClick, isPlayable, isPlayed }: { card: string, onClick: () => void, isPlayable: boolean, isPlayed: boolean }) => (
     <div
         className={`
             w-16 h-24 rounded-lg border-2 bg-white text-black flex flex-col justify-center items-center p-1
-            cursor-pointer transition-all duration-200 shadow-md
-            ${isPlayable ? 'border-yellow-400 hover:scale-105 hover:shadow-xl' : 'border-gray-400 opacity-80'}
+            cursor-pointer transition-all duration-200 shadow-md relative
+            ${isPlayable && !isPlayed ? 'border-yellow-400 hover:scale-105 hover:shadow-xl' : 'border-gray-400'}
+            ${isPlayed ? 'opacity-50' : ''}
         `}
         onClick={onClick}
     >
         <span className="text-sm font-bold">{card}</span>
+        {isPlayed && <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold text-2xl">✔️</div>}
     </div>
 );
 
-const PlayerHand = ({ name, cards, playedCards, onCardPlay, isMyTurn }: { name: string, cards: string[], playedCards: string[], onCardPlay: (card: string) => void, isMyTurn: boolean }) => {
-    const availableCards = cards.filter(c => !playedCards.includes(c));
+const PlayerHand = ({ name, cards, onCardPlay, isMyTurn }: { name: string, cards: { value: string, played: boolean }[], onCardPlay: (card: string) => void, isMyTurn: boolean }) => {
     return (
         <div className="bg-green-800/50 p-3 rounded-lg border border-green-600">
             <h3 className="font-bold text-center mb-2">{name}</h3>
-            <div className="flex gap-2 justify-center">
-                {availableCards.map(card => (
+            <div className="flex gap-2 justify-center min-h-[104px]">
+                {cards.map(card => (
                     <CardComponent
-                        key={card}
-                        card={card}
+                        key={card.value}
+                        card={card.value}
                         isPlayable={isMyTurn}
+                        isPlayed={card.played}
                         onClick={() => {
-                            if (isMyTurn) {
-                                onCardPlay(card);
+                            if (isMyTurn && !card.played) {
+                                onCardPlay(card.value);
                             }
                         }}
                     />
                 ))}
             </div>
-            {playedCards.length > 0 && (
-                <div className="mt-2 text-center text-xs text-slate-400">
-                    Jugadas: {playedCards.join(', ')}
-                </div>
-            )}
         </div>
     );
 };
+
 
 const TrucoTable = ({ user }: { user: User }) => {
     const [gameState, setGameState] = useState<any>(null);
@@ -96,34 +95,79 @@ const TrucoTable = ({ user }: { user: User }) => {
         );
     }
 
-    const { currentRound, jugadas = {}, cartas = {} } = gameState;
-    // In a real multi-user app, you would map Firebase UIDs to player IDs.
-    // For this demo, we'll assume the logged-in user is always 'jugador1'.
+    const { currentRound, jugadas = {}, cartas = {}, scores = {nosotros: 0, ellos: 0}, lastTrickWinner, handWinner, message } = gameState;
     const myPlayerId = 'jugador1'; 
-    const isMyTurn = true; // This should be determined by game state in a real app
+    const isMyTurn = gameState.turn === myPlayerId;
+    const myCards = cartas[myPlayerId]?.map((cardValue: string) => ({
+        value: cardValue,
+        played: jugadas[myPlayerId]?.includes(cardValue) ?? false
+    })) || [];
+
 
     return (
         <div className="p-4 space-y-4">
              <div className="flex justify-between items-center mb-4">
                 <h1 className="text-xl font-bold">EncaProp - Truco</h1>
-                <span className="text-sm">¡Bienvenido, {user.displayName || 'jugador'}!</span>
+                 <div className="text-center font-bold text-xl bg-black/30 px-4 py-2 rounded-lg">
+                    <p>Nosotros: {scores.nosotros} | Ellos: {scores.ellos}</p>
+                 </div>
+                <span className="text-sm">¡Bienvenido, {user.displayName || myPlayerId}!</span>
             </div>
-            <div className="text-center">
-                <h2 className="text-2xl font-bold">Ronda Actual: {currentRound + 1}</h2>
+             <div className="text-center min-h-[50px] bg-black/20 p-2 rounded">
+                 <h2 className="text-xl font-bold">Ronda Actual: {currentRound + 1}</h2>
+                 {message && <p className="text-yellow-300">{message}</p>}
+                 {handWinner && <p className="text-green-400 font-bold text-lg">🎉 ¡{handWinner} ganó la mano! 🎉</p>}
             </div>
+
+            {/* Tapete de juego */}
+            <div className="grid grid-cols-2 gap-4 text-center items-center bg-green-900/50 p-4 rounded-lg min-h-[120px]">
+                <div>
+                    <h4 className="font-semibold">Jugador 1 (Tú)</h4>
+                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
+                        {jugadas['jugador1']?.[currentRound]}
+                    </div>
+                </div>
+                 <div>
+                    <h4 className="font-semibold">Jugador 2 (Bot)</h4>
+                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
+                        {jugadas['jugador2']?.[currentRound]}
+                    </div>
+                </div>
+                 <div>
+                    <h4 className="font-semibold">Jugador 3 (Bot)</h4>
+                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
+                        {jugadas['jugador3']?.[currentRound]}
+                    </div>
+                </div>
+                 <div>
+                    <h4 className="font-semibold">Jugador 4 (Bot)</h4>
+                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
+                        {jugadas['jugador4']?.[currentRound]}
+                    </div>
+                </div>
+            </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {Object.keys(cartas).map(playerId => (
-                    <PlayerHand
-                        key={playerId}
-                        name={playerId === myPlayerId ? `Tú (${user?.displayName || 'Jugador'})` : `Bot ${playerId.slice(-1)}`}
-                        cards={cartas[playerId] || []}
-                        playedCards={jugadas[playerId] || []}
-                        onCardPlay={(card) => playCard(playerId, card)}
-                        isMyTurn={playerId === myPlayerId && isMyTurn}
-                    />
-                ))}
+                 <PlayerHand
+                    name={`Tú (${user?.displayName || 'Jugador 1'})`}
+                    cards={myCards}
+                    onCardPlay={(card) => playCard(myPlayerId, card)}
+                    isMyTurn={isMyTurn}
+                />
+                {/* Placeholder for other players hands for layout purposes */}
+                 <div className="bg-green-800/50 p-3 rounded-lg border border-green-600 opacity-50">
+                    <h3 className="font-bold text-center mb-2">Bot 2</h3>
+                     <div className="flex gap-2 justify-center min-h-[104px]">
+                         <div className="w-16 h-24 rounded-lg bg-blue-900 border-2 border-slate-500"></div>
+                         <div className="w-16 h-24 rounded-lg bg-blue-900 border-2 border-slate-500"></div>
+                         <div className="w-16 h-24 rounded-lg bg-blue-900 border-2 border-slate-500"></div>
+                    </div>
+                 </div>
             </div>
-             <div className="text-center mt-6">
+
+             <div className="text-center mt-6 space-x-4">
+                 <button onClick={() => console.log("Cantar Envido")} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50" disabled={!isMyTurn}>Envido</button>
+                 <button onClick={() => console.log("Cantar Truco")} className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50" disabled={!isMyTurn}>Truco</button>
                  <button onClick={() => endHand()} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
                     Terminar y Reiniciar Mano
                 </button>
@@ -134,18 +178,7 @@ const TrucoTable = ({ user }: { user: User }) => {
 
 
 const TrucoLobbyPage = () => {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged((firebaseUser) => {
-        setUser(firebaseUser);
-        setLoading(false);
-    });
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
-  }, []);
-
+  const { user, loading } = useAuth(); // Usar el hook del contexto
 
   if (loading) {
     return (
@@ -184,3 +217,5 @@ export default function TrucoPage() {
       </div>
     );
 }
+
+    
