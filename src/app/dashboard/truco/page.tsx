@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 const TrucoApp = () => {
   const [user, setUser] = useState(null);
@@ -203,8 +203,6 @@ const TrucoGame = () => {
     phase: 'envido' // 'envido' | 'truco' | 'playing'
   });
 
-  const [newMessage, setNewMessage] = useState('');
-
   const suits = {
     oro: { symbol: '🪙', color: '#D4AF37', name: 'oro' },
     copa: { symbol: '🏆', color: '#DC2626', name: 'copa' },
@@ -273,36 +271,49 @@ const TrucoGame = () => {
     setGameData(prev => ({ ...prev, players: updatedPlayers }));
   }, []);
 
-  const sendMessage = () => {
-    if (!newMessage.trim()) return;
-    
-    const message = {
-      id: Date.now(),
-      player: 'Tú',
-      message: newMessage,
-      time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
-    };
-    
-    setGameData(prev => ({
+  const addChatMessage = (player, message) => {
+     setGameData(prev => ({
       ...prev,
-      chatMessages: [...prev.chatMessages, message]
+      chatMessages: [...prev.chatMessages, {
+          id: Date.now(),
+          player,
+          message,
+          time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
+      }]
     }));
-    setNewMessage('');
+  };
+
+  const resolveEnvido = () => {
+    let bestScore = -1;
+    let winner = null;
+    let isTie = false;
+
+    // TODO: Consider turn order for tie-breaking
+    gameData.players.forEach(p => {
+        if (p.envidoPoints > bestScore) {
+            bestScore = p.envidoPoints;
+            winner = p;
+            isTie = false;
+        } else if (p.envidoPoints === bestScore) {
+            isTie = true;
+        }
+    });
+
+    const winningTeam = winner ? gameData.teams.find(t => t.id === winner.teamId) : null;
     
-    setTimeout(() => {
-      const botResponses = ['¡Bien jugado!', 'Truco!', 'Quiero!', '¡Vamos!', 'Re truco!'];
-      const botMessage = {
-        id: Date.now() + 1,
-        player: 'Pedro',
-        message: botResponses[Math.floor(Math.random() * botResponses.length)],
-        time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })
-      };
-      
-      setGameData(prev => ({
-        ...prev,
-        chatMessages: [...prev.chatMessages, botMessage]
-      }));
-    }, 1000);
+    if (winningTeam) {
+        setGameData(prev => ({
+            ...prev,
+            teams: prev.teams.map(t => 
+                t.id === winningTeam.id 
+                ? { ...t, points: t.points + prev.envidoState.points } 
+                : t
+            ),
+            gameMessage: `¡Envido querido! ${winningTeam.name} ganan con ${bestScore}.`,
+            envidoState: { ...prev.envidoState, finished: true },
+            phase: 'playing'
+        }));
+    }
   };
 
   const cantarEnvido = () => {
@@ -323,14 +334,11 @@ const TrucoGame = () => {
 
     // Simular respuestas de bots
     setTimeout(() => {
-      setGameData(prev => ({
-        ...prev,
-        envidoState: {
-          ...prev.envidoState,
-          accepted: true
-        },
-        gameMessage: 'Envido aceptado - Mostrá tus cartas'
-      }));
+        setGameData(prev => ({
+            ...prev,
+            envidoState: { ...prev.envidoState, accepted: true },
+        }));
+        setTimeout(resolveEnvido, 500); // Resolve after a short delay
     }, 2000);
   };
 
@@ -405,7 +413,7 @@ const TrucoGame = () => {
 
   const playCard = (cardId) => {
     const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
-    if (currentPlayer.isBot || gameData.phase !== 'playing') return;
+    if (!currentPlayer || currentPlayer.isBot || gameData.phase !== 'playing') return;
 
     const card = currentPlayer.cards.find(c => c.id === cardId);
     if (!card) return;
@@ -453,7 +461,7 @@ const TrucoGame = () => {
       }
 
       const currentPlayer = players.find(p => p.id === turn);
-      if (currentPlayer.isBot) {
+      if (currentPlayer && currentPlayer.isBot) {
         const availableCards = currentPlayer.cards.filter(c => !c.played);
         if (availableCards.length > 0) {
           const randomCard = availableCards[Math.floor(Math.random() * availableCards.length)];
@@ -487,8 +495,9 @@ const TrucoGame = () => {
   };
 
   const evaluateTrick = (playedCards, allPlayed, players) => {
+    // Basic rank evaluation. Does not handle ties correctly yet.
     const winner = playedCards.reduce((prev, current) => 
-      current.value > prev.value ? current : prev
+      (cardRanks[`${current.value}${current.suit}`] || 0) > (cardRanks[`${prev.value}${prev.suit}`] || 0) ? current : prev
     );
     
     const winnerPlayer = players.find(p => p.id === winner.playerId);
@@ -613,8 +622,10 @@ const TrucoGame = () => {
   );
 
   const PlayerSection = ({ player, position }) => {
+    if (!player) return null;
     const playedCard = getPlayedCardForPlayer(player.id);
     const team = getPlayerTeam(player.id);
+    if (!team) return null;
     
     return (
       <div className={`
@@ -664,56 +675,67 @@ const TrucoGame = () => {
       </div>
     );
   };
+  
+  const ChatPanel = ({ show, onClose, messages, onSendMessage }) => {
+    const inputRef = useRef(null);
 
-  const ChatPanel = () => (
-    <div className={`
-      fixed inset-0 bg-black/50 z-50 
-      ${gameData.showChat ? 'block' : 'hidden'}
-    `}>
-      <div className="absolute bottom-0 left-0 right-0 bg-slate-800 h-2/3 rounded-t-xl">
-        <div className="p-4 border-b border-slate-700 flex justify-between items-center">
-          <h3 className="font-bold">Chat del Juego</h3>
-          <button 
-            onClick={() => setGameData(prev => ({ ...prev, showChat: false }))}
-            className="text-red-400 hover:text-red-300"
-          >
-            ✕
-          </button>
-        </div>
-        
-        <div className="flex-1 overflow-y-auto p-4 h-64">
-          {gameData.chatMessages.map(msg => (
-            <div key={msg.id} className="mb-3">
-              <div className="flex items-center gap-2 text-xs text-slate-400">
-                <span className="font-bold text-white">{msg.player}</span>
-                <span>{msg.time}</span>
-              </div>
-              <div className="text-sm text-slate-200 mt-1">{msg.message}</div>
+    const handleSend = () => {
+        if (inputRef.current.value.trim()) {
+            onSendMessage('Tú', inputRef.current.value);
+            inputRef.current.value = '';
+        }
+    };
+    
+    return (
+        <div className={`
+          fixed inset-0 bg-black/50 z-50 
+          ${show ? 'block' : 'hidden'}
+        `}>
+          <div className="absolute bottom-0 left-0 right-0 bg-slate-800 h-2/3 rounded-t-xl flex flex-col">
+            <div className="p-4 border-b border-slate-700 flex justify-between items-center">
+              <h3 className="font-bold">Chat del Juego</h3>
+              <button 
+                onClick={onClose}
+                className="text-red-400 hover:text-red-300"
+              >
+                ✕
+              </button>
             </div>
-          ))}
-        </div>
-        
-        <div className="p-4 border-t border-slate-700">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
-              placeholder="Escribe un mensaje..."
-              className="flex-1 bg-slate-700 text-white rounded px-3 py-2 text-sm"
-            />
-            <button 
-              onClick={sendMessage}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm"
-            >
-              Enviar
-            </button>
+            
+            <div className="flex-1 overflow-y-auto p-4">
+              {messages.map(msg => (
+                <div key={msg.id} className="mb-3">
+                  <div className="flex items-center gap-2 text-xs text-slate-400">
+                    <span className="font-bold text-white">{msg.player}</span>
+                    <span>{msg.time}</span>
+                  </div>
+                  <div className="text-sm text-slate-200 mt-1">{msg.message}</div>
+                </div>
+              ))}
+            </div>
+            
+            <div className="p-4 border-t border-slate-700">
+              <div className="flex gap-2">
+                <input
+                  ref={inputRef}
+                  type="text"
+                  onKeyPress={(e) => e.key === 'Enter' && handleSend()}
+                  placeholder="Escribe un mensaje..."
+                  className="flex-1 bg-slate-700 text-white rounded px-3 py-2 text-sm"
+                />
+                <button 
+                  onClick={handleSend}
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded text-sm"
+                >
+                  Enviar
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  );
+    );
+  };
+
 
   return (
     <div className="h-screen bg-gradient-to-br from-green-900 to-green-800 overflow-hidden">
@@ -799,7 +821,12 @@ const TrucoGame = () => {
       </div>
 
       {/* Panel de Chat (modal) */}
-      <ChatPanel />
+       <ChatPanel 
+            show={gameData.showChat} 
+            onClose={() => setGameData(prev => ({ ...prev, showChat: false }))}
+            messages={gameData.chatMessages}
+            onSendMessage={addChatMessage}
+        />
     </div>
   );
 };
@@ -807,4 +834,3 @@ const TrucoGame = () => {
 
 export default TrucoApp;
 
-    
