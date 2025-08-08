@@ -1,10 +1,11 @@
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { useAuth } from "@/context/AuthContext";
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { onSnapshot, doc } from 'firebase/firestore';
+import { db, auth } from '@/lib/firebase'; // Import auth
 import { playCard, endHand } from '@/lib/truco-logic';
+import type { User } from "firebase/auth";
 
 const salaId = 'sala123'; // Static sala ID for this demo
 
@@ -51,8 +52,7 @@ const PlayerHand = ({ name, cards, playedCards, onCardPlay, isMyTurn }: { name: 
     );
 };
 
-const TrucoTable = () => {
-    const { user } = useAuth(); // User is guaranteed to exist here by TrucoLobbyPage
+const TrucoTable = ({ user }: { user: User }) => {
     const [gameState, setGameState] = useState<any>(null);
     const [error, setError] = useState<string | null>(null);
 
@@ -104,6 +104,10 @@ const TrucoTable = () => {
 
     return (
         <div className="p-4 space-y-4">
+             <div className="flex justify-between items-center mb-4">
+                <h1 className="text-xl font-bold">EncaProp - Truco</h1>
+                <span className="text-sm">¡Bienvenido, {user.displayName || 'jugador'}!</span>
+            </div>
             <div className="text-center">
                 <h2 className="text-2xl font-bold">Ronda Actual: {currentRound + 1}</h2>
             </div>
@@ -130,7 +134,18 @@ const TrucoTable = () => {
 
 
 const TrucoLobbyPage = () => {
-  const { user, loading } = useAuth();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((firebaseUser) => {
+        setUser(firebaseUser);
+        setLoading(false);
+    });
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, []);
+
 
   if (loading) {
     return (
@@ -155,11 +170,7 @@ const TrucoLobbyPage = () => {
   return (
     <div className="h-full">
         <div className="bg-green-800 rounded-xl p-6 text-center max-w-4xl mx-auto">
-             <div className="flex justify-between items-center mb-4">
-                <h1 className="text-xl font-bold">EncaProp - Truco</h1>
-                <span className="text-sm">¡Bienvenido, {user.displayName || 'jugador'}!</span>
-            </div>
-            <TrucoTable />
+            <TrucoTable user={user} />
         </div>
     </div>
   );
@@ -167,7 +178,6 @@ const TrucoLobbyPage = () => {
 
 
 export default function TrucoPage() {
-    // The AuthProvider wrapping this component in the layout handles the auth state.
     return (
       <div className="h-full bg-slate-900 text-white p-4">
         <TrucoLobbyPage />
