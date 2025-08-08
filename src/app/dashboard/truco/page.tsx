@@ -3,6 +3,22 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 
+// This is a dictionary for card ranks. It is incomplete and should be completed.
+const cardRanks: Record<string, number> = {
+    '1espada': 14, '1basto': 13, '7espada': 12, '7oro': 11,
+    '3espada': 10, '3basto': 10, '3oro': 10, '3copa': 10,
+    '2espada': 9, '2basto': 9, '2oro': 9, '2copa': 9,
+    '1oro': 8, '1copa': 8,
+    '12espada': 7, '12basto': 7, '12oro': 7, '12copa': 7,
+    '11espada': 6, '11basto': 6, '11oro': 6, '11copa': 6,
+    '10espada': 5, '10basto': 5, '10oro': 5, '10copa': 5,
+    '7basto': 4, '7copa': 4,
+    '6espada': 3, '6basto': 3, '6oro': 3, '6copa': 3,
+    '5espada': 2, '5basto': 2, '5oro': 2, '5copa': 2,
+    '4espada': 1, '4basto': 1, '4oro': 1, '4copa': 1,
+};
+
+
 const TrucoApp = () => {
   const [user, setUser] = useState(null);
   const [gameState, setGameState] = useState('lobby'); // 'lobby' | 'game'
@@ -61,7 +77,7 @@ const TrucoApp = () => {
   );
 };
 
-const LoginScreen = ({ onLogin }) => (
+const LoginScreen = ({ onLogin }: { onLogin: () => void }) => (
   <div className="h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 to-slate-800 px-4">
     <div className="bg-white/10 backdrop-blur-lg rounded-xl p-8 w-full max-w-md border border-white/20">
       <div className="text-center mb-8">
@@ -104,7 +120,7 @@ const LoginScreen = ({ onLogin }) => (
   </div>
 );
 
-const Header = ({ user, onLogout }) => (
+const Header = ({ user, onLogout }: { user: { name: string }, onLogout: () => void }) => (
   <div className="bg-slate-800 p-4 flex justify-between items-center border-b border-slate-700">
     <div className="flex items-center gap-3">
       <h1 className="text-xl font-bold">EncaProp</h1>
@@ -122,7 +138,7 @@ const Header = ({ user, onLogout }) => (
   </div>
 );
 
-const GameLobby = ({ onStartGame }) => (
+const GameLobby = ({ onStartGame }: { onStartGame: () => void }) => (
   <div className="p-4 space-y-6">
     <div className="bg-green-800 rounded-xl p-6 text-center">
       <h2 className="text-2xl font-bold mb-4">Sala de Truco</h2>
@@ -509,7 +525,7 @@ const TrucoGame = () => {
       playedCards: [],
       currentTurn: winner.playerId,
       trickNumber: prev.trickNumber + 1,
-      gameMessage: `🏆 ${winnerPlayer.name} (${winnerTeam.name}) ganó la baza`
+      gameMessage: `🏆 ${winnerPlayer.name} (${winnerTeam.name}) ganó la baza. Turno de ${winnerPlayer.name}`
     }));
 
     // Si terminaron las 3 bazas, nueva mano
@@ -621,7 +637,7 @@ const TrucoGame = () => {
     </div>
   );
 
-  const PlayerSection = ({ player, position }) => {
+  const PlayerSection = ({ player, position }: { player: any, position: string }) => {
     if (!player) return null;
     const playedCard = getPlayedCardForPlayer(player.id);
     const team = getPlayerTeam(player.id);
@@ -676,11 +692,11 @@ const TrucoGame = () => {
     );
   };
   
-  const ChatPanel = ({ show, onClose, messages, onSendMessage }) => {
-    const inputRef = useRef(null);
+  const ChatPanel = ({ show, onClose, messages, onSendMessage }: { show: boolean, onClose: () => void, messages: any[], onSendMessage: (player: string, message: string) => void }) => {
+    const inputRef = useRef<HTMLInputElement>(null);
 
     const handleSend = () => {
-        if (inputRef.current.value.trim()) {
+        if (inputRef.current && inputRef.current.value.trim()) {
             onSendMessage('Tú', inputRef.current.value);
             inputRef.current.value = '';
         }
@@ -834,3 +850,4 @@ const TrucoGame = () => {
 
 export default TrucoApp;
 
+    
