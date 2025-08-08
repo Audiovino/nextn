@@ -51,8 +51,6 @@ export default function TrucoPage() {
     let playedCardsThisRound: any[] = [];
     let roundWinners: ('tie' | number)[] = [];
     let gameScore = [0, 0];
-    let messageQueue: string[] = [];
-    let messageTimer: NodeJS.Timeout | null = null;
     let gamePaused = false;
 
 
@@ -70,7 +68,7 @@ export default function TrucoPage() {
         quiero: getEl('btn-quiero'),
         noQuiero: getEl('btn-no-quiero'),
     };
-    
+
     const showMessage = (msg: string, duration = 2500) => {
         if (messageBox) {
             messageBox.textContent = msg;
@@ -81,6 +79,32 @@ export default function TrucoPage() {
                 }
             }, duration);
         }
+    };
+    
+    const createDeck = () => {
+        const deck: any[] = [];
+        for (const suit of suits) {
+            for (const value in cardValues) {
+                const rank = cardHierarchy[`${value}${suit}`];
+                if (rank !== undefined) {
+                    deck.push({
+                        value: value,
+                        suit: suit,
+                        name: cardNames[value] || value,
+                        rank: rank
+                    });
+                }
+            }
+        }
+        return deck;
+    };
+    
+    const shuffleDeck = (deck: any[]) => {
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
     };
 
     const updateScores = () => {
@@ -269,32 +293,6 @@ export default function TrucoPage() {
         }, 3000);
     };
 
-    const createDeck = () => {
-        const deck: any[] = [];
-        for (const suit of suits) {
-            for (const value in cardValues) {
-                const rank = cardHierarchy[`${value}${suit}`];
-                if (rank !== undefined) {
-                    deck.push({
-                        value: value,
-                        suit: suit,
-                        name: cardNames[value] || value,
-                        rank: rank
-                    });
-                }
-            }
-        }
-        return deck;
-    };
-    
-    const shuffleDeck = (deck: any[]) => {
-        for (let i = deck.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [deck[i], deck[j]] = [deck[j], deck[i]];
-        }
-        return deck;
-    };
-
     const dealCards = () => {
         const deck = shuffleDeck(createDeck());
         players.forEach(p => {
@@ -429,19 +427,15 @@ export default function TrucoPage() {
             height: calc(8vw * 1.5);
             max-width: 65px;
             max-height: 97.5px;
-            background: #fff;
+            background-color: #fff;
+            background-image: url('https://i.ibb.co/L065VjL/cards-esp.png');
+            background-size: 1300% 400%; /* 13 columns (1-12 + back), 4 rows (suits) */
             border-radius: 8px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
             position: relative;
             transition: transform 0.2s, box-shadow 0.2s;
             overflow: hidden;
             border: 1px solid rgba(0,0,0,0.1);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            align-items: center;
-            padding: 5px;
-            text-align: center;
         }
 
         .card.my-card { cursor: pointer; }
@@ -452,58 +446,19 @@ export default function TrucoPage() {
         }
 
         .card-back {
-            background: linear-gradient(45deg, #8b0000, #b22222, #8b0000);
-            background-size: 200% 200%;
-            animation: moveGradient 5s ease infinite;
-            border: 2px solid #f0e68c;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.5rem;
-            color: #f0e68c;
-            text-shadow: 0 0 5px rgba(0,0,0,0.5);
-        }
-
-        @keyframes moveGradient {
-            0% {background-position: 0% 50%;}
-            50% {background-position: 100% 50%;}
-            100% {background-position: 0% 50%;}
+             background-position: calc(12 * 100% / 12) 0; /* Columna 13 (índice 12), Fila 1 (índice 0) */
         }
         
-        .card-corner {
-            position: absolute;
-            font-size: 0.6em;
-            font-weight: bold;
-            line-height: 1;
+        .card-corner, .card-center {
+            display: none; /* Ocultamos los valores de texto, ya que están en la imagen */
         }
-        .card-corner.top-left { top: 5px; left: 5px; }
-        .card-corner.bottom-right { bottom: 5px; right: 5px; transform: rotate(180deg); }
-
-        .card-center {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 1em;
-            font-weight: bold;
-            line-height: 1.2;
-            flex-grow: 1;
-        }
-        
-        .card .value { font-size: 1em; }
-        .card .suit { font-size: 1.5em; }
-        .card-oro { border-color: #D4AF37; color: #D4AF37; }
-        .card-copa { border-color: #DC2626; color: #DC2626; }
-        .card-espada { border-color: #4b5563; color: #111827; }
-        .card-basto { border-color: #059669; color: #059669; }
 
         .played-card {
-            width: 7vw;
-            height: calc(7vw * 1.5);
-            max-width: 55px;
-            max-height: 82.5px;
             position: absolute;
-            transform-origin: center;
+            width: 8vw;
+            height: calc(8vw * 1.5);
+            max-width: 65px;
+            max-height: 97.5px;
             z-index: 5;
         }
         
@@ -534,8 +489,6 @@ export default function TrucoPage() {
             display: flex;
             align-items: center;
             justify-content: center;
-            animation: fadeIn 0.5s ease;
-            max-width: 80%;
             transition: opacity 0.3s;
             opacity: 0;
         }
@@ -603,10 +556,9 @@ export default function TrucoPage() {
         @media (max-width: 600px) {
             .truco-container { padding: 0.5rem; }
             .card { width: 15vw; height: calc(15vw * 1.5); max-width: 55px; max-height: 82.5px; }
-            .played-card { width: 12vw; height: calc(12vw * 1.5); max-width: 45px; max-height: 67.5px; }
+            .played-card .card { width: 12vw; height: calc(12vw * 1.5); max-width: 45px; max-height: 67.5px; }
             .hand { gap: 3px; min-height: 83px; }
-            .player-info { padding: 5px; }
-            .player-name, .player-score { font-size: 0.8em; }
+            .player-info { padding: 5px; font-size: 0.8em; }
             #message-box { font-size: 0.8em; padding: 8px 15px; }
             .score-points { font-size: 1.2em; }
             #actions-container { gap: 10px; bottom: 5px;}
@@ -682,3 +634,5 @@ export default function TrucoPage() {
     </>
   );
 }
+
+    
