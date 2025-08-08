@@ -268,6 +268,39 @@ export default function TrucoPage() {
             }
         }, 3000);
     };
+
+    const createDeck = () => {
+        const deck: any[] = [];
+        for (const suit of suits) {
+            for (const value in cardValues) {
+                const rank = cardHierarchy[`${value}${suit}`];
+                if (rank !== undefined) {
+                    deck.push({
+                        value: value,
+                        suit: suit,
+                        name: cardNames[value] || value,
+                        rank: rank
+                    });
+                }
+            }
+        }
+        return deck;
+    };
+    
+    const shuffleDeck = (deck: any[]) => {
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+    };
+
+    const dealCards = () => {
+        const deck = shuffleDeck(createDeck());
+        players.forEach(p => {
+            p.hand = deck.splice(0, 3);
+        });
+    };
     
     const startNewMano = () => {
         roundNumber = 0;
@@ -277,10 +310,7 @@ export default function TrucoPage() {
         manoStarter = (manoStarter + 1) % 4;
         currentPlayerIndex = manoStarter;
         
-        const deck = shuffleDeck();
-        players.forEach(p => {
-            p.hand = deck.splice(0, 3);
-        });
+        dealCards();
         
         renderHands();
         gamePaused = false;
