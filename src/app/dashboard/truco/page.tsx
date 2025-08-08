@@ -407,7 +407,8 @@ export default function TrucoPage() {
             transition: all 0.3s ease;
             padding: 8px;
             border-radius: 12px;
-            min-width: 100px;
+            min-width: 80px;
+            flex-shrink: 1;
         }
         
         .player-area.current-turn {
@@ -426,23 +427,26 @@ export default function TrucoPage() {
 
         .player-info {
             font-weight: bold;
-            font-size: 0.8rem;
+            font-size: 0.7rem;
             text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
         }
 
         .hand {
             display: flex;
             gap: 5px;
-            min-height: 100px;
+            min-height: 80px;
             align-items: center;
         }
         
         .card {
-            width: 65px;
-            height: 97.5px;
+            width: 50px;
+            height: 75px;
             background-color: #fff;
             background-image: url('https://i.ibb.co/L065VjL/cards-esp.png');
             background-size: calc(10 * 65px) calc(4 * 97.5px);
+            background-repeat: no-repeat;
+            transform: scale(0.77);
+            transform-origin: top left;
             border-radius: 8px;
             box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
             transition: transform 0.2s, box-shadow 0.2s;
@@ -451,23 +455,14 @@ export default function TrucoPage() {
 
         .card.my-card { cursor: pointer; }
         .card.my-card:hover {
-            transform: translateY(-10px) scale(1.1);
+            transform: translateY(-10px) scale(0.85);
             box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
             z-index: 10;
         }
 
         .card-back {
-             background-image: none;
-             background-color: #8B0000;
-             border: 2px solid #f0e68c;
-             display: flex;
-             align-items: center;
-             justify-content: center;
-             font-size: 2rem;
-             color: white;
-        }
-        .card-back::after {
-            content: "🃏";
+             background-image: url('https://i.ibb.co/L065VjL/cards-esp.png');
+             background-position: -585px -292.5px; /* Position of the back of the card in the sprite */
         }
         
         .table-center-area {
@@ -476,15 +471,14 @@ export default function TrucoPage() {
             align-items: center;
             justify-content: center;
             gap: 1rem;
-            width: 100%;
-            height: 100%;
-            padding: 1rem;
+            flex-grow: 1;
+            min-width: 150px;
         }
         
         .played-cards-grid {
             position: relative;
-            width: 200px;
-            height: 250px;
+            width: 150px;
+            height: 200px;
             background: rgba(0, 0, 0, 0.4);
             border-radius: 24px;
             border: 4px solid #f0e68c;
@@ -494,21 +488,27 @@ export default function TrucoPage() {
             position: absolute;
             transform: translate(-50%, -50%);
         }
-        #played-card-0 { bottom: 5%; left: 50%; }
-        #played-card-1 { top: 50%; left: 5%; transform: translate(0, -50%);}
-        #played-card-2 { top: 5%; left: 50%; }
-        #played-card-3 { top: 50%; right: 5%; transform: translate(0, -50%);}
+        
+        .played-card-slot .card {
+             width: 50px;
+             height: 75px;
+        }
+
+        #played-card-0 { top: 75%; left: 50%; }
+        #played-card-1 { top: 50%; left: 25%; }
+        #played-card-2 { top: 25%; left: 50%; }
+        #played-card-3 { top: 50%; left: 75%; }
         
         #message-box {
             position: absolute;
-            bottom: 0;
+            bottom: -50px;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(0, 0, 0, 0.7);
             padding: 8px 16px;
             border-radius: 20px;
             text-align: center;
-            font-size: 1em;
+            font-size: 0.9em;
             font-weight: bold;
             min-height: 40px;
             display: flex;
@@ -522,10 +522,11 @@ export default function TrucoPage() {
         .score-board {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             background: rgba(0, 0, 0, 0.5);
-            padding: 8px 16px;
+            padding: 8px 12px;
             border-radius: 10px;
+            font-size: 0.9em;
         }
         .score-team {
             display: flex;
@@ -533,7 +534,7 @@ export default function TrucoPage() {
             gap: 1rem;
         }
         .score-points {
-            font-size: 1.2em;
+            font-size: 1.1em;
             font-weight: bold;
             color: #ffd700;
         }
@@ -544,7 +545,7 @@ export default function TrucoPage() {
             left: 50%;
             transform: translateX(-50%);
             display: flex;
-            gap: 15px;
+            gap: 10px;
             z-index: 20;
             justify-content: center;
             padding: 10px 0;
@@ -555,13 +556,13 @@ export default function TrucoPage() {
             background-color: #ffd700;
             color: #1c3620;
             font-weight: bold;
-            padding: 10px 20px;
+            padding: 8px 16px;
             border: none;
             border-radius: 25px;
             cursor: pointer;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
             transition: transform 0.2s, box-shadow 0.2s;
-            min-width: 120px;
+            font-size: 0.9em;
         }
         .action-btn:hover {
             transform: translateY(-2px);
@@ -631,4 +632,3 @@ export default function TrucoPage() {
     </>
   );
 }
-
