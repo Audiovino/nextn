@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { onSnapshot, doc } from 'firebase/firestore';
+import { onSnapshot, doc, getDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { playCard, endHand } from '@/lib/truco-logic';
 import type { User } from "firebase/auth";
@@ -82,7 +82,13 @@ const TrucoTable = ({ user, salaId, onExit }: { user: User, salaId: string, onEx
     }
     
     const handlePlayCard = (card: string) => {
-        playCard('jugador1', card, salaId);
+        if (!gameState) return;
+        const myPlayerId = 'jugador1';
+        if (gameState.turn === myPlayerId) {
+             playCard('jugador1', card, salaId);
+        } else {
+            console.log("No es tu turno.");
+        }
     }
 
     if (error) {
@@ -106,9 +112,9 @@ const TrucoTable = ({ user, salaId, onExit }: { user: User, salaId: string, onEx
         );
     }
 
-    const { currentRound = 0, jugadas = {}, cartas = {}, scores = {nosotros: 0, ellos: 0}, handWinner, message } = gameState;
+    const { currentRound = 0, jugadas = {}, cartas = {}, scores = {nosotros: 0, ellos: 0}, handWinner, message, turn } = gameState;
     const myPlayerId = 'jugador1'; 
-    const isMyTurn = gameState.turn === myPlayerId;
+    const isMyTurn = turn === myPlayerId;
     const myCards = cartas[myPlayerId]?.map((cardValue: string) => ({
         value: cardValue,
         played: jugadas[myPlayerId]?.includes(cardValue) ?? false
@@ -216,6 +222,7 @@ const TrucoPageContent = () => {
   const handleJoinSala = async (id: string) => {
     if (!id) return;
     const partidaRef = doc(db, 'partidas', id);
+    // You might want to check if the room exists before joining
     const partidaSnap = await getDoc(partidaRef);
     if(partidaSnap.exists()) {
         setSalaId(id);
@@ -269,3 +276,5 @@ export default function TrucoPage() {
       </div>
     );
 }
+
+    
