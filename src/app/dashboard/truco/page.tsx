@@ -111,7 +111,7 @@ const TrucoTable = () => {
                 {Object.keys(cartas).map(playerId => (
                     <PlayerHand
                         key={playerId}
-                        name={playerId === myPlayerId ? `Tú (${user?.displayName})` : `Bot ${playerId.slice(-1)}`}
+                        name={playerId === myPlayerId ? `Tú (${user?.displayName || 'Jugador'})` : `Bot ${playerId.slice(-1)}`}
                         cards={cartas[playerId] || []}
                         playedCards={jugadas[playerId] || []}
                         onCardPlay={(card) => playCard(playerId, card)}
