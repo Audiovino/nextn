@@ -1,26 +1,18 @@
-
 // trucoGameLogicFirebase.ts
 
 import { db } from './firebase'; // Asegurate de tener tu config de Firebase aquí
 import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
-
-const salaId = 'sala123'; // Cambiar según el ID dinámico de la partida
 
 // JUGADORES y ESTADO
 const jugadores = ["jugador1", "jugador2", "jugador3", "jugador4"];
 const totalRounds = 3;
 
 // JUEGA UNA CARTA
-export async function playCard(jugador: string, carta: string) {
+export async function playCard(jugador: string, carta: string, salaId: string) {
   const partidaRef = doc(db, 'partidas', salaId);
   const partidaSnap = await getDoc(partidaRef);
 
-  if (!partidaSnap.exists()) {
-      console.error("❌ Sala no encontrada. Creando una nueva...");
-      await endHand(); // Crea una nueva mano si no existe la sala
-      return;
-  }
-
+  if (!partidaSnap.exists()) return console.error("❌ Sala no encontrada");
 
   let data = partidaSnap.data();
   let currentRound = data.currentRound ?? 0;
@@ -35,7 +27,7 @@ export async function playCard(jugador: string, carta: string) {
   };
 
   // Agrega la carta
-  jugadas[jugador].push(carta);
+  jugadas[jugador][currentRound] = carta;
 
   await updateDoc(partidaRef, {
     jugadas,
@@ -54,7 +46,7 @@ export async function playCard(jugador: string, carta: string) {
     } else {
         // Si es la última ronda, termina la mano
         console.log("✅ Fin de la última ronda.");
-        endHand();
+        endHand(salaId);
     }
   }
 }
@@ -63,31 +55,35 @@ export async function playCard(jugador: string, carta: string) {
 
 function todosJugaronEstaRonda(jugadas: Record<string, string[]>, ronda: number): boolean {
   return jugadores.every(j =>
-    jugadas[j] && jugadas[j].length === ronda + 1
+    jugadas[j] && jugadas[j][ronda]
   );
 }
 
-export async function endHand() {
+export async function endHand(salaId: string) {
   console.log("...Calculando puntos y reiniciando mano...");
   const partidaRef = doc(db, 'partidas', salaId);
   
   // Simular lógica de puntaje, luego reiniciar
   setTimeout(async () => {
     let nuevasCartas = repartirCartasSimuladas();
+    
+    const initialJugadas: Record<string, string[]> = {};
+    jugadores.forEach(j => {
+        initialJugadas[j] = [];
+    })
 
     let nuevoEstado = {
       currentRound: 0,
-      jugadas: {
-        jugador1: [],
-        jugador2: [],
-        jugador3: [],
-        jugador4: []
-      },
-      cartas: nuevasCartas
+      jugadas: initialJugadas,
+      cartas: nuevasCartas,
+      scores: {nosotros: 0, ellos: 0},
+      handWinner: null,
+      message: "Nueva mano. ¡Hagan sus apuestas!",
+      turn: 'jugador1'
     };
 
     await setDoc(partidaRef, nuevoEstado);
-    console.log("🃏 Mano reiniciada y nuevas cartas repartidas");
+    console.log("🃏 Mano reiniciada y nuevas cartas repartidas para la sala:", salaId);
   }, 2000); // Pausa de 2s antes de reiniciar
 }
 

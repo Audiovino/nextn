@@ -6,9 +6,11 @@ import { onSnapshot, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { playCard, endHand } from '@/lib/truco-logic';
 import type { User } from "firebase/auth";
-import { useAuth } from '@/context/AuthContext'; // Importar el hook de autenticación
-
-const salaId = 'sala123'; // Static sala ID for this demo
+import { useAuth } from '@/context/AuthContext';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Gamepad, PlusCircle, Users } from 'lucide-react';
 
 // --- Components ---
 
@@ -32,7 +34,7 @@ const PlayerHand = ({ name, cards, onCardPlay, isMyTurn }: { name: string, cards
         <div className="bg-green-800/50 p-3 rounded-lg border border-green-600">
             <h3 className="font-bold text-center mb-2">{name}</h3>
             <div className="flex gap-2 justify-center min-h-[104px]">
-                {cards.map(card => (
+                {(cards || []).map(card => (
                     <CardComponent
                         key={card.value}
                         card={card.value}
@@ -51,11 +53,12 @@ const PlayerHand = ({ name, cards, onCardPlay, isMyTurn }: { name: string, cards
 };
 
 
-const TrucoTable = ({ user }: { user: User }) => {
+const TrucoTable = ({ user, salaId, onExit }: { user: User, salaId: string, onExit: () => void }) => {
     const [gameState, setGameState] = useState<any>(null);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
+        if (!salaId) return;
         const partidaRef = doc(db, 'partidas', salaId);
         const unsubscribe = onSnapshot(partidaRef, (docSnap) => {
             if (docSnap.exists()) {
@@ -72,30 +75,38 @@ const TrucoTable = ({ user }: { user: User }) => {
 
         // Cleanup subscription on unmount
         return () => unsubscribe();
-    }, []);
+    }, [salaId]);
+
+    const handleRestartHand = () => {
+        endHand(salaId);
+    }
+    
+    const handlePlayCard = (card: string) => {
+        playCard('jugador1', card, salaId);
+    }
 
     if (error) {
          return (
             <div className="text-center p-10 text-red-400">
                 <p>{error}</p>
-                 <button onClick={() => endHand()} className="mt-4 bg-yellow-500 text-black font-bold py-2 px-4 rounded">
+                 <Button onClick={handleRestartHand} className="mt-4 bg-yellow-500 text-black font-bold py-2 px-4 rounded">
                     Reiniciar Mano
-                </button>
+                </Button>
             </div>
         );
     }
     if (!gameState) {
         return (
             <div className="text-center p-10">
-                <p>Esperando datos de la partida...</p>
-                 <button onClick={() => endHand()} className="mt-4 bg-yellow-500 text-black font-bold py-2 px-4 rounded">
+                <p>Cargando partida desde la sala: <span className="font-bold">{salaId}</span>...</p>
+                 <Button onClick={handleRestartHand} className="mt-4 bg-yellow-500 text-black font-bold py-2 px-4 rounded">
                     Crear / Reiniciar Mano
-                </button>
+                </Button>
             </div>
         );
     }
 
-    const { currentRound, jugadas = {}, cartas = {}, scores = {nosotros: 0, ellos: 0}, lastTrickWinner, handWinner, message } = gameState;
+    const { currentRound = 0, jugadas = {}, cartas = {}, scores = {nosotros: 0, ellos: 0}, handWinner, message } = gameState;
     const myPlayerId = 'jugador1'; 
     const isMyTurn = gameState.turn === myPlayerId;
     const myCards = cartas[myPlayerId]?.map((cardValue: string) => ({
@@ -107,7 +118,7 @@ const TrucoTable = ({ user }: { user: User }) => {
     return (
         <div className="p-4 space-y-4">
              <div className="flex justify-between items-center mb-4">
-                <h1 className="text-xl font-bold">EncaProp - Truco</h1>
+                <h1 className="text-xl font-bold">EncaProp - Truco (Sala: {salaId})</h1>
                  <div className="text-center font-bold text-xl bg-black/30 px-4 py-2 rounded-lg">
                     <p>Nosotros: {scores.nosotros} | Ellos: {scores.ellos}</p>
                  </div>
@@ -121,37 +132,21 @@ const TrucoTable = ({ user }: { user: User }) => {
 
             {/* Tapete de juego */}
             <div className="grid grid-cols-2 gap-4 text-center items-center bg-green-900/50 p-4 rounded-lg min-h-[120px]">
-                <div>
-                    <h4 className="font-semibold">Jugador 1 (Tú)</h4>
-                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
-                        {jugadas['jugador1']?.[currentRound]}
+                {['jugador1', 'jugador2', 'jugador3', 'jugador4'].map(jugadorId => (
+                    <div key={jugadorId}>
+                        <h4 className="font-semibold">{jugadorId === 'jugador1' ? 'Tú' : `Bot ${jugadorId.charAt(jugadorId.length -1)}`}</h4>
+                        <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
+                            {jugadas[jugadorId]?.[currentRound]}
+                        </div>
                     </div>
-                </div>
-                 <div>
-                    <h4 className="font-semibold">Jugador 2 (Bot)</h4>
-                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
-                        {jugadas['jugador2']?.[currentRound]}
-                    </div>
-                </div>
-                 <div>
-                    <h4 className="font-semibold">Jugador 3 (Bot)</h4>
-                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
-                        {jugadas['jugador3']?.[currentRound]}
-                    </div>
-                </div>
-                 <div>
-                    <h4 className="font-semibold">Jugador 4 (Bot)</h4>
-                     <div className="h-24 w-16 mx-auto bg-white/10 rounded flex items-center justify-center text-xs">
-                        {jugadas['jugador4']?.[currentRound]}
-                    </div>
-                </div>
+                ))}
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                  <PlayerHand
                     name={`Tú (${user?.displayName || 'Jugador 1'})`}
                     cards={myCards}
-                    onCardPlay={(card) => playCard(myPlayerId, card)}
+                    onCardPlay={handlePlayCard}
                     isMyTurn={isMyTurn}
                 />
                 {/* Placeholder for other players hands for layout purposes */}
@@ -166,19 +161,72 @@ const TrucoTable = ({ user }: { user: User }) => {
             </div>
 
              <div className="text-center mt-6 space-x-4">
-                 <button onClick={() => console.log("Cantar Envido")} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50" disabled={!isMyTurn}>Envido</button>
-                 <button onClick={() => console.log("Cantar Truco")} className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50" disabled={!isMyTurn}>Truco</button>
-                 <button onClick={() => endHand()} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
-                    Terminar y Reiniciar Mano
-                </button>
+                 <Button onClick={() => console.log("Cantar Envido")} className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50" disabled={!isMyTurn}>Envido</Button>
+                 <Button onClick={() => console.log("Cantar Truco")} className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50" disabled={!isMyTurn}>Truco</Button>
+                 <Button onClick={handleRestartHand} className="bg-yellow-500 hover:bg-yellow-600 text-black font-bold py-2 px-4 rounded">
+                    Reiniciar Mano
+                </Button>
+                 <Button onClick={onExit} className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">
+                    Salir de la Sala
+                </Button>
             </div>
         </div>
     );
 };
 
+const TrucoLobby = ({ onJoinSala, onCreateSala, user }: { onJoinSala: (id: string) => void, onCreateSala: () => void, user: User }) => {
+    const [joinSalaId, setJoinSalaId] = useState('');
 
-const TrucoLobbyPage = () => {
-  const { user, loading } = useAuth(); // Usar el hook del contexto
+    return (
+        <Card className="max-w-md mx-auto">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Gamepad /> EncaTruco Lobby</CardTitle>
+                <CardDescription>¡Bienvenido, {user.displayName || user.email}! Creá una nueva sala o unite a una existente.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Button className="w-full" onClick={onCreateSala}>
+                    <PlusCircle className="mr-2 h-4 w-4" /> Crear Sala Nueva
+                </Button>
+                <div className="flex w-full items-center space-x-2">
+                    <Input 
+                        type="text" 
+                        placeholder="ID de la sala" 
+                        value={joinSalaId} 
+                        onChange={(e) => setJoinSalaId(e.target.value)}
+                    />
+                    <Button type="submit" onClick={() => onJoinSala(joinSalaId)} disabled={!joinSalaId}>
+                        <Users className="mr-2 h-4 w-4" /> Unirse
+                    </Button>
+                </div>
+            </CardContent>
+        </Card>
+    );
+}
+
+const TrucoPageContent = () => {
+  const { user, loading } = useAuth();
+  const [salaId, setSalaId] = useState<string | null>(null);
+
+  const handleCreateSala = () => {
+    const newSalaId = Math.random().toString(36).substring(2, 8);
+    endHand(newSalaId); // Initialize the game state for the new room
+    setSalaId(newSalaId);
+  };
+
+  const handleJoinSala = async (id: string) => {
+    if (!id) return;
+    const partidaRef = doc(db, 'partidas', id);
+    const partidaSnap = await getDoc(partidaRef);
+    if(partidaSnap.exists()) {
+        setSalaId(id);
+    } else {
+        alert("La sala no existe. Verificá el ID.");
+    }
+  };
+
+  const handleExitSala = () => {
+      setSalaId(null);
+  }
 
   if (loading) {
     return (
@@ -203,7 +251,11 @@ const TrucoLobbyPage = () => {
   return (
     <div className="h-full">
         <div className="bg-green-800 rounded-xl p-6 text-center max-w-4xl mx-auto">
-            <TrucoTable user={user} />
+            {salaId ? (
+                <TrucoTable user={user} salaId={salaId} onExit={handleExitSala} />
+            ) : (
+                <TrucoLobby user={user} onJoinSala={handleJoinSala} onCreateSala={handleCreateSala} />
+            )}
         </div>
     </div>
   );
@@ -213,9 +265,7 @@ const TrucoLobbyPage = () => {
 export default function TrucoPage() {
     return (
       <div className="h-full bg-slate-900 text-white p-4">
-        <TrucoLobbyPage />
+        <TrucoPageContent />
       </div>
     );
 }
-
-    
