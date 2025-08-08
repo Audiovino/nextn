@@ -2,24 +2,8 @@
 "use client"; // Muy importante: indica que es un componente de cliente
 
 import { useState } from 'react';
-import { initializeApp } from 'firebase/app';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-
-// --- Configuración de Firebase ---
-// Es mejor mover esto a un fichero separado (e.g., 'lib/firebase.ts')
-// pero por ahora lo dejamos aquí para que sea más simple.
-const firebaseConfig = {
-  apiKey: "AIzaSyDm4us4-QmtyCOCmpIyhtjN7CktM1i35PM", // ¡IMPORTANTE! Reemplaza con tu API Key
-  authDomain: "encaprop-49e68.firebaseapp.com",
-  projectId: "encaprop",
-  storageBucket: "encaprop.appspot.com", // Corregido: usa .appspot.com
-  messagingSenderId: "798701196232",
-  appId: "1:798701196232:web:40e310b1878a10f18be6fd"
-};
-
-// Inicializar Firebase
-const app = initializeApp(firebaseConfig);
-const storage = getStorage(app);
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { storage } from '@/lib/firebase'; // Importar la instancia correcta
 
 // --- Componente de la página ---
 export default function RegistroEncargadoPage() {
