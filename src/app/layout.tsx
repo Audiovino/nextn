@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster"
 import Link from 'next/link';
 import { Home } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { HomeButton } from '@/components/HomeButton';
 
 export const metadata: Metadata = {
   title: 'Encaprop - Conectando Oportunidades Inmobiliarias',
@@ -36,17 +37,7 @@ export default function RootLayout({
       >
         {children}
         <Toaster />
-        <Button
-          asChild
-          variant="default"
-          size="icon"
-          className="fixed bottom-6 right-6 h-12 w-12 rounded-full shadow-2xl bg-accent hover:bg-accent/90 text-accent-foreground z-50"
-        >
-          <Link href="/">
-            <Home className="h-6 w-6" />
-            <span className="sr-only">Volver al Inicio</span>
-          </Link>
-        </Button>
+        <HomeButton />
       </body>
     </html>
   );
