@@ -49,7 +49,7 @@ export default function TrucoPage() {
     let currentPlayerIndex = 0;
     let roundNumber = 0; // 0, 1, 2
     let playedCardsThisRound: any[] = [];
-    let roundWinners: ('tie' | number)[] = [];
+    let roundWinners: ('tie' | number | null)[] = [];
     let gameScore = [0, 0];
     let gamePaused = false;
 
@@ -68,7 +68,7 @@ export default function TrucoPage() {
         quiero: getEl('btn-quiero'),
         noQuiero: getEl('btn-no-quiero'),
     };
-
+    
     const showMessage = (msg: string, duration = 2500) => {
         if (messageBox) {
             messageBox.textContent = msg;
@@ -79,27 +79,6 @@ export default function TrucoPage() {
                 }
             }, duration);
         }
-    };
-
-    const getCardSpritePosition = (card: any) => {
-        const suitOrder: { [key: string]: number } = { 'oro': 0, 'copa': 1, 'espada': 2, 'basto': 3 };
-        const valueOrder: { [key: string]: number } = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6, '10': 7, '11': 8, '12': 9 };
-        
-        const xPos = valueOrder[card.value] * -65; // ancho de la carta
-        const yPos = suitOrder[card.suit] * -97.5; // alto de la carta
-        
-        return `${xPos}px ${yPos}px`;
-    }
-    
-    const createCardElement = (card: any, isFaceUp = true) => {
-        const cardEl = document.createElement('div');
-        cardEl.className = 'card';
-        if (isFaceUp) {
-           cardEl.style.backgroundPosition = getCardSpritePosition(card);
-        } else {
-            cardEl.classList.add('card-back');
-        }
-        return cardEl;
     };
     
     const createDeck = () => {
@@ -128,6 +107,39 @@ export default function TrucoPage() {
         return deck;
     };
 
+    const getCardSpritePosition = (card: any) => {
+        const suitOrder: { [key: string]: number } = { 'oro': 0, 'copa': 1, 'espada': 2, 'basto': 3 };
+        const valueOrder: { [key: string]: number } = { '1': 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6, '10': 7, '11': 8, '12': 9 };
+        
+        const cardValue = card.value.toString();
+        if (valueOrder[cardValue] === undefined || suitOrder[card.suit] === undefined) {
+            return '0px 0px';
+        }
+
+        const xPos = valueOrder[cardValue] * -65;
+        const yPos = suitOrder[card.suit] * -97.5; 
+        
+        return `${xPos}px ${yPos}px`;
+    }
+    
+    const createCardElement = (card: any, isFaceUp = true) => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'card';
+        if (isFaceUp) {
+           cardEl.style.backgroundPosition = getCardSpritePosition(card);
+        } else {
+            cardEl.classList.add('card-back');
+        }
+        return cardEl;
+    };
+    
+    const dealCards = () => {
+        const deck = shuffleDeck(createDeck());
+        players.forEach(p => {
+            p.hand = deck.splice(0, 3);
+        });
+    };
+    
     const updateScores = () => {
         if(scoreTeam0El) scoreTeam0El.textContent = gameScore[0].toString();
         if(scoreTeam1El) scoreTeam1El.textContent = gameScore[1].toString();
@@ -166,7 +178,6 @@ export default function TrucoPage() {
     };
 
     const renderPlayedCards = () => {
-         // Limpiar todas las posiciones antes de renderizar
         queryElAll('.played-card-slot').forEach(slot => {
             slot.innerHTML = '';
         });
@@ -174,13 +185,15 @@ export default function TrucoPage() {
         playedCardsThisRound.forEach(({ playerIndex, card }) => {
             const playedCardSlot = getEl(`played-card-${playerIndex}`);
             if (playedCardSlot) {
-                playedCardSlot.innerHTML = ''; // Limpiar por si acaso
+                playedCardSlot.innerHTML = '';
                 playedCardSlot.appendChild(createCardElement(card, true));
             }
         });
     };
 
     const playCard = (playerIndex: number, card: any) => {
+        if (playerIndex !== currentPlayerIndex || gamePaused) return;
+
         const hand = players[playerIndex].hand;
         const cardInHandIndex = hand.findIndex(c => c.value === card.value && c.suit === card.suit);
         
@@ -192,7 +205,6 @@ export default function TrucoPage() {
         renderHands();
         renderPlayedCards();
         
-        // Advance turn
         currentPlayerIndex = (currentPlayerIndex + 1) % 4;
         updateCurrentPlayerUI();
 
@@ -208,7 +220,6 @@ export default function TrucoPage() {
 
         const hand = players[currentPlayerIndex].hand;
         if(hand.length > 0) {
-            // Simple bot logic: play highest rank card available
             const cardToPlay = hand.sort((a,b) => b.rank - a.rank)[0];
             playCard(currentPlayerIndex, cardToPlay);
         }
@@ -235,13 +246,13 @@ export default function TrucoPage() {
         });
         
         if (isTie) {
-            roundWinners.push('tie');
+            roundWinners[roundNumber] = 'tie';
             showMessage(`Ronda ${roundNumber + 1} es parda.`);
         } else {
             const winnerTeam = players[winnerIndex].team;
-            roundWinners.push(winnerTeam);
+            roundWinners[roundNumber] = winnerTeam;
             showMessage(`Equipo ${winnerTeam === 0 ? 'Nosotros' : 'Ellos'} gana la ronda ${roundNumber + 1}.`);
-            currentPlayerIndex = winnerIndex; // Winner starts next round
+            currentPlayerIndex = winnerIndex;
         }
         
         setTimeout(() => {
@@ -255,25 +266,33 @@ export default function TrucoPage() {
         const team1Wins = roundWinners.filter(w => w === 1).length;
 
         let manoWinnerTeam: number | null = null;
+        let finished = false;
 
-        if (team0Wins >= 2) manoWinnerTeam = 0;
-        else if (team1Wins >= 2) manoWinnerTeam = 1;
-        else if (roundNumber >= 3 || (team0Wins + team1Wins + roundWinners.filter(w => w === 'tie').length) >= 3) {
-            if(roundWinners[0] === 'tie') {
-                manoWinnerTeam = roundWinners[1] !== 'tie' ? roundWinners[1] : players[manoStarter].team;
-            } else if (roundWinners.filter(w => w === 'tie').length === 3) {
-                 manoWinnerTeam = players[manoStarter].team;
+        if (team0Wins >= 2) {
+            manoWinnerTeam = 0;
+            finished = true;
+        } else if (team1Wins >= 2) {
+            manoWinnerTeam = 1;
+            finished = true;
+        } else if (roundWinners.filter(w => w !== null).length >= 3) {
+            if (roundWinners[0] === 'tie') {
+                 manoWinnerTeam = roundWinners[1] !== 'tie' ? (roundWinners[1] as number) : players[manoStarter].team;
+            } else if (team0Wins > team1Wins) {
+                manoWinnerTeam = 0;
+            } else if (team1Wins > team0Wins) {
+                manoWinnerTeam = 1;
             } else {
-                 manoWinnerTeam = players[manoStarter].team;
+                manoWinnerTeam = players[manoStarter].team;
             }
+            finished = true;
         }
         
-        if (manoWinnerTeam !== null) {
-            endMano(manoWinnerTeam);
+        if (finished) {
+            endMano(manoWinnerTeam as number);
         } else {
             gamePaused = false;
-            playedCardsThisRound = []; // Clear cards for next round
-            renderPlayedCards(); // Update UI
+            playedCardsThisRound = [];
+            renderPlayedCards();
             updateCurrentPlayerUI();
             if (!players[currentPlayerIndex].isHuman) {
                 setTimeout(botPlay, 1200);
@@ -289,7 +308,7 @@ export default function TrucoPage() {
         
         setTimeout(() => {
             if (gameScore[0] >= 15 || gameScore[1] >= 15) {
-                const winner = gameScore[0] > gameScore[1] ? 'Nosotros' : 'Ellos';
+                const winner = gameScore[0] >= 15 ? 'Nosotros' : 'Ellos';
                 showMessage(`¡JUEGO TERMINADO! Gana el equipo "${winner}"`, 10000);
             } else {
                 startNewMano();
@@ -297,16 +316,9 @@ export default function TrucoPage() {
         }, 3000);
     };
 
-    const dealCards = () => {
-        const deck = shuffleDeck(createDeck());
-        players.forEach(p => {
-            p.hand = deck.splice(0, 3);
-        });
-    };
-    
     const startNewMano = () => {
         roundNumber = 0;
-        roundWinners = [];
+        roundWinners = [null, null, null];
         playedCardsThisRound = [];
         
         manoStarter = (manoStarter + 1) % 4;
@@ -333,7 +345,6 @@ export default function TrucoPage() {
         startNewMano();
     };
 
-    // Initialize game
     startGame();
 
   }, []);
@@ -343,10 +354,6 @@ export default function TrucoPage() {
       <style jsx global>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
         
-        .truco-container * {
-            box-sizing: border-box;
-        }
-
         .truco-container {
             font-family: 'Inter', sans-serif;
             background: linear-gradient(135deg, #2c5237, #1e3a24);
@@ -356,7 +363,8 @@ export default function TrucoPage() {
             align-items: center;
             justify-content: center;
             width: 100%;
-            height: calc(100vh - 120px);
+            height: calc(100vh - 8rem);
+            min-height: 500px;
             margin: 0;
             padding: 1rem;
             overflow: hidden;
@@ -366,19 +374,28 @@ export default function TrucoPage() {
         #game-board {
             width: 100%;
             height: 100%;
-            max-width: 800px;
-            max-height: 800px;
+            max-width: 90vmin;
+            max-height: 90vmin;
             position: relative;
-            display: grid;
-            grid-template-columns: 120px 1fr 120px;
-            grid-template-rows: 120px 1fr 120px;
-            grid-template-areas:
-                "top-left top top-right"
-                "left center right"
-                "bottom-left bottom bottom-right";
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
             align-items: center;
-            justify-items: center;
-            gap: 1rem;
+        }
+
+        .top-row, .bottom-row {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .middle-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-grow: 1;
         }
 
         .player-area {
@@ -390,26 +407,26 @@ export default function TrucoPage() {
             transition: all 0.3s ease;
             padding: 8px;
             border-radius: 12px;
+            min-width: 100px;
         }
         
         .player-area.current-turn {
             background: rgba(255, 215, 0, 0.2);
             box-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
         }
-        
-        #player-area-0 { grid-area: bottom; flex-direction: column-reverse; }
-        #player-area-1 { grid-area: left; }
-        #player-area-2 { grid-area: top; }
-        #player-area-3 { grid-area: right; }
 
         #player-area-1 .hand, #player-area-3 .hand {
             display: flex;
             flex-direction: column;
             gap: 5px;
         }
+        #player-area-0 .hand { flex-direction: row; }
+        #player-area-2 .hand { flex-direction: row; }
+
 
         .player-info {
             font-weight: bold;
+            font-size: 0.8rem;
             text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
         }
 
@@ -417,8 +434,6 @@ export default function TrucoPage() {
             display: flex;
             gap: 5px;
             min-height: 100px;
-            min-width: 80px;
-            justify-content: center;
             align-items: center;
         }
         
@@ -456,34 +471,39 @@ export default function TrucoPage() {
         }
         
         .table-center-area {
-            grid-area: center;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-between;
+            justify-content: center;
+            gap: 1rem;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border-radius: 24px;
             padding: 1rem;
-            border: 4px solid #f0e68c;
         }
-
+        
         .played-cards-grid {
             position: relative;
-            width: 150px;
-            height: 220px;
+            width: 200px;
+            height: 250px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 24px;
+            border: 4px solid #f0e68c;
         }
 
         .played-card-slot {
             position: absolute;
+            transform: translate(-50%, -50%);
         }
-        #played-card-0 { bottom: 0; left: 50%; transform: translateX(-50%); } /* Tú */
-        #played-card-1 { top: 50%; left: 0; transform: translateY(-50%); }   /* Izquierda */
-        #played-card-2 { top: 0; left: 50%; transform: translateX(-50%); }   /* Arriba */
-        #played-card-3 { top: 50%; right: 0; transform: translateY(-50%); }  /* Derecha */
+        #played-card-0 { bottom: 5%; left: 50%; }
+        #played-card-1 { top: 50%; left: 5%; transform: translate(0, -50%);}
+        #played-card-2 { top: 5%; left: 50%; }
+        #played-card-3 { top: 50%; right: 5%; transform: translate(0, -50%);}
         
         #message-box {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
             background: rgba(0, 0, 0, 0.7);
             padding: 8px 16px;
             border-radius: 20px;
@@ -496,22 +516,24 @@ export default function TrucoPage() {
             justify-content: center;
             transition: opacity 0.3s;
             opacity: 0;
+            z-index: 50;
         }
         
         .score-board {
             display: flex;
-            gap: 20px;
+            flex-direction: column;
+            gap: 10px;
             background: rgba(0, 0, 0, 0.5);
             padding: 8px 16px;
             border-radius: 10px;
         }
         .score-team {
             display: flex;
-            flex-direction: column;
-            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
         }
         .score-points {
-            font-size: 1.5em;
+            font-size: 1.2em;
             font-weight: bold;
             color: #ffd700;
         }
@@ -550,64 +572,63 @@ export default function TrucoPage() {
             display: none !important;
         }
       `}</style>
-      <div className="truco-container">
+      <div id="game-container" className="truco-container">
         <div id="game-board">
-            
-            {/* Jugador 2 (Arriba) */}
-            <div id="player-area-2" className="player-area">
-                <div className="player-info">Compañero</div>
-                <div className="hand"></div>
-            </div>
-
-            {/* Jugador 1 (Izquierda) */}
-            <div id="player-area-1" className="player-area">
-                <div className="player-info">Bot 1</div>
-                <div className="hand"></div>
-            </div>
-
-            {/* Area central de la mesa */}
-            <div className="table-center-area">
-                <div id="message-box"></div>
-                <div className="played-cards-grid">
-                    <div id="played-card-0" className="played-card-slot"></div>
-                    <div id="played-card-1" className="played-card-slot"></div>
-                    <div id="played-card-2" className="played-card-slot"></div>
-                    <div id="played-card-3" className="played-card-slot"></div>
-                </div>
-                <div className="score-board">
-                    <div className="score-team">
-                        <span>Nosotros</span>
-                        <span id="score-team-0" className="score-points">0</span>
-                    </div>
-                    <div className="score-team">
-                        <span>Ellos</span>
-                        <span id="score-team-1" className="score-points">0</span>
-                    </div>
+            <div className="top-row">
+                 <div id="player-area-2" className="player-area">
+                    <div className="player-info">Compañero</div>
+                    <div className="hand"></div>
                 </div>
             </div>
 
-            {/* Jugador 3 (Derecha) */}
-            <div id="player-area-3" className="player-area">
-                <div className="player-info">Bot 3</div>
-                <div className="hand"></div>
+            <div className="middle-row">
+                <div id="player-area-1" className="player-area">
+                    <div className="player-info">Bot 1</div>
+                    <div className="hand"></div>
+                </div>
+                
+                <div className="table-center-area">
+                     <div className="score-board">
+                        <div className="score-team">
+                            <span>Nosotros</span>
+                            <span id="score-team-0" className="score-points">0</span>
+                        </div>
+                        <div className="score-team">
+                            <span>Ellos</span>
+                            <span id="score-team-1" className="score-points">0</span>
+                        </div>
+                    </div>
+                    <div className="played-cards-grid">
+                        <div id="played-card-0" className="played-card-slot"></div>
+                        <div id="played-card-1" className="played-card-slot"></div>
+                        <div id="played-card-2" className="played-card-slot"></div>
+                        <div id="played-card-3" className="played-card-slot"></div>
+                         <div id="message-box"></div>
+                    </div>
+                </div>
+
+                <div id="player-area-3" className="player-area">
+                    <div className="player-info">Bot 3</div>
+                    <div className="hand"></div>
+                </div>
             </div>
 
-             {/* Jugador 0 (Abajo) */}
-            <div id="player-area-0" className="player-area">
-                 <div className="hand my-hand"></div>
-                 <div className="player-info">Tú</div>
+            <div className="bottom-row">
+                <div id="player-area-0" className="player-area">
+                    <div className="hand my-hand"></div>
+                    <div className="player-info">Tú</div>
+                </div>
             </div>
-
         </div>
+      </div>
         
-        {/* Botones de acciones */}
-        <div id="actions-container">
-            <button id="btn-envido" className="action-btn">Envido</button>
-            <button id="btn-truco" className="action-btn">Truco</button>
-            <button id="btn-quiero" className="action-btn response-btn hidden">Quiero</button>
-            <button id="btn-no-quiero" className="action-btn response-btn no-quiero hidden">No Quiero</button>
-        </div>
+      <div id="actions-container">
+          <button id="btn-envido" className="action-btn">Envido</button>
+          <button id="btn-truco" className="action-btn">Truco</button>
+          <button id="btn-quiero" className="action-btn response-btn hidden">Quiero</button>
+          <button id="btn-no-quiero" className="action-btn response-btn no-quiero hidden">No Quiero</button>
       </div>
     </>
   );
 }
+
