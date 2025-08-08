@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -53,13 +52,11 @@ const PlayerHand = ({ name, cards, playedCards, onCardPlay, isMyTurn }: { name: 
 };
 
 const TrucoTable = () => {
-    const { user, loading } = useAuth();
+    const { user } = useAuth(); // User is guaranteed to exist here by TrucoLobbyPage
     const [gameState, setGameState] = useState<any>(null);
     const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
-        if (loading || !user) return;
-
         const partidaRef = doc(db, 'partidas', salaId);
         const unsubscribe = onSnapshot(partidaRef, (docSnap) => {
             if (docSnap.exists()) {
@@ -76,14 +73,8 @@ const TrucoTable = () => {
 
         // Cleanup subscription on unmount
         return () => unsubscribe();
-    }, [user, loading]);
+    }, []);
 
-    if (loading) {
-        return <div className="text-center p-10">Cargando...</div>;
-    }
-    if (!user) {
-        return <div className="text-center p-10">Debes iniciar sesión para jugar.</div>;
-    }
     if (error) {
          return (
             <div className="text-center p-10 text-red-400">
@@ -106,8 +97,10 @@ const TrucoTable = () => {
     }
 
     const { currentRound, jugadas = {}, cartas = {} } = gameState;
-    const myPlayerId = 'jugador1'; // Static ID for demo
-    const isMyTurn = true; // Simplified for demo, in real game this would be checked
+    // In a real multi-user app, you would map Firebase UIDs to player IDs.
+    // For this demo, we'll assume the logged-in user is always 'jugador1'.
+    const myPlayerId = 'jugador1'; 
+    const isMyTurn = true; // This should be determined by game state in a real app
 
     return (
         <div className="p-4 space-y-4">
@@ -118,7 +111,7 @@ const TrucoTable = () => {
                 {Object.keys(cartas).map(playerId => (
                     <PlayerHand
                         key={playerId}
-                        name={playerId === myPlayerId ? 'Tú (Jugador 1)' : playerId}
+                        name={playerId === myPlayerId ? `Tú (${user?.displayName})` : `Bot ${playerId.slice(-1)}`}
                         cards={cartas[playerId] || []}
                         playedCards={jugadas[playerId] || []}
                         onCardPlay={(card) => playCard(playerId, card)}
@@ -141,7 +134,7 @@ const TrucoLobbyPage = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-slate-900">
+      <div className="flex items-center justify-center h-full">
         <div className="text-white text-xl">Verificando sesión...</div>
       </div>
     );
@@ -149,7 +142,7 @@ const TrucoLobbyPage = () => {
 
   if (!user) {
      return (
-        <div className="flex items-center justify-center h-screen bg-slate-900 text-white">
+        <div className="flex items-center justify-center h-full">
             <div className="text-center">
                 <h2 className="text-2xl mb-4">¡Bienvenido a EncaTruco!</h2>
                 <p>Debes iniciar sesión para poder jugar.</p>
@@ -160,7 +153,7 @@ const TrucoLobbyPage = () => {
   }
 
   return (
-    <div className="h-full bg-slate-900 text-white p-4">
+    <div className="h-full">
         <div className="bg-green-800 rounded-xl p-6 text-center max-w-4xl mx-auto">
              <div className="flex justify-between items-center mb-4">
                 <h1 className="text-xl font-bold">EncaProp - Truco</h1>
@@ -174,6 +167,10 @@ const TrucoLobbyPage = () => {
 
 
 export default function TrucoPage() {
-    // AuthProvider should be wrapping this component in the layout
-    return <TrucoLobbyPage />;
+    // The AuthProvider wrapping this component in the layout handles the auth state.
+    return (
+      <div className="h-full bg-slate-900 text-white p-4">
+        <TrucoLobbyPage />
+      </div>
+    );
 }
