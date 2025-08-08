@@ -276,10 +276,104 @@ const TrucoGame = () => {
     return maxEnvido;
   };
 
+  const newHand = React.useCallback(() => {
+    setGameData(prev => {
+        const deck = generateDeck();
+        const nextDealer = (prev.handDealer % 4) + 1;
+        const firstToPlay = (nextDealer % 4) + 1;
+
+        const updatedPlayers = prev.players.map((player, index) => {
+            const playerCards = deck.slice(index * 3, (index + 1) * 3);
+            return {
+                ...player,
+                cards: playerCards,
+                originalCards: [...playerCards],
+                envidoPoints: calculateEnvido(playerCards)
+            };
+        });
+
+        return {
+            ...prev,
+            players: updatedPlayers,
+            teams: prev.teams.map(t => ({...t, tricksWon: 0})),
+            trickNumber: 1,
+            trickWinner: null,
+            handHistory: [],
+            playedCards: [],
+            envidoState: { active: false, caller: null, accepted: false, points: 2, responses: [], finished: false },
+            trucoState: { active: false, caller: null, responder: null, level: 0, points: 1, accepted: false, finished: false },
+            phase: 'playing',
+            handDealer: nextDealer,
+            currentTurn: firstToPlay, 
+            gameMessage: `Nueva mano. Reparte ${updatedPlayers.find(p=>p.id === nextDealer)?.name}. Empieza ${updatedPlayers.find(p=>p.id === firstToPlay)?.name}.`
+        };
+    });
+  }, []);
+
+  const simulateBotPlays = React.useCallback((currentPlayedCards: any[], currentPlayers: any[]) => {
+    let playedCards = [...currentPlayedCards];
+    let players = [...currentPlayers];
+    let turn = gameData.currentTurn;
+    let botPlayed = false;
+
+    const playLoop = () => {
+        if (playedCards.length >= 4) {
+            evaluateTrick(playedCards, players);
+            return;
+        }
+
+        const currentPlayer = players.find(p => p.id === turn);
+        if (currentPlayer && currentPlayer.isBot) {
+            botPlayed = true;
+            const availableCards = currentPlayer.cards.filter(c => !c.played);
+            if (availableCards.length > 0) {
+                // Simple logic: play the highest available card
+                const cardToPlay = availableCards.reduce((a, b) => (cardRanks[`${a.value}${a.suit}`] || 0) > (cardRanks[`${b.value}${b.suit}`] || 0) ? a : b);
+                
+                playedCards.push({ ...cardToPlay, playerId: currentPlayer.id });
+                
+                players = players.map(player => 
+                    player.id === currentPlayer.id 
+                    ? { ...player, cards: player.cards.map(c => c.id === cardToPlay.id ? { ...c, played: true } : c) }
+                    : player
+                );
+                
+                setGameData(prev => ({
+                    ...prev,
+                    players,
+                    playedCards,
+                    gameMessage: `${currentPlayer.name} jugó ${cardToPlay.display}`
+                }));
+            }
+             turn = (turn % 4) + 1;
+             if (playedCards.length < 4) {
+                 setTimeout(playLoop, 1500); // Wait before next bot plays
+             } else {
+                 evaluateTrick(playedCards, players);
+             }
+        } else if (botPlayed && playedCards.length < 4) {
+            // It's user's turn now
+            setGameData(prev => ({ ...prev, currentTurn: 1, gameMessage: 'Tu turno - Selecciona una carta' }));
+        } else if (playedCards.length >= 4) {
+             evaluateTrick(playedCards, players);
+        }
+    };
+    
+    playLoop();
+  }, [gameData.currentTurn]);
+
   useEffect(() => {
     newHand();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  
+  useEffect(() => {
+      const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
+      if (currentPlayer && currentPlayer.isBot) {
+          setTimeout(() => simulateBotPlays(gameData.playedCards, gameData.players), 1000);
+      }
+  }, [gameData.currentTurn, gameData.players, gameData.playedCards, simulateBotPlays]);
+
 
   const addChatMessage = (player: string, message: string) => {
      setGameData(prev => ({
@@ -472,55 +566,6 @@ const TrucoGame = () => {
     }, 1000);
   };
 
-  const simulateBotPlays = (currentPlayedCards: any[], currentPlayers: any[]) => {
-    let playedCards = [...currentPlayedCards];
-    let players = [...currentPlayers];
-    let turn = (gameData.currentTurn % 4) + 1;
-    let botPlays = 0;
-
-    const playLoop = () => {
-        if (playedCards.length >= 4) {
-            evaluateTrick(playedCards, players);
-            return;
-        }
-
-        const currentPlayer = players.find(p => p.id === turn);
-        if (currentPlayer && currentPlayer.isBot) {
-            botPlays++;
-            const availableCards = currentPlayer.cards.filter(c => !c.played);
-            if (availableCards.length > 0) {
-                const randomCard = availableCards[Math.floor(Math.random() * availableCards.length)];
-                playedCards.push({ ...randomCard, playerId: currentPlayer.id });
-                
-                players = players.map(player => 
-                    player.id === currentPlayer.id 
-                    ? { ...player, cards: player.cards.map(c => c.id === randomCard.id ? { ...c, played: true } : c) }
-                    : player
-                );
-                
-                setGameData(prev => ({
-                    ...prev,
-                    players,
-                    playedCards,
-                    gameMessage: `${currentPlayer.name} jugó ${randomCard.display}`
-                }));
-            }
-        }
-        
-        turn = (turn % 4) + 1;
-
-        if (turn === 1 && playedCards.length < 4) {
-          setGameData(prev => ({ ...prev, currentTurn: 1, gameMessage: 'Tu turno - Selecciona una carta' }));
-        } else if (playedCards.length < 4) {
-          setTimeout(playLoop, 1500);
-        } else {
-           evaluateTrick(playedCards, players);
-        }
-    };
-    
-    playLoop();
-  };
-
   const evaluateTrick = (playedCards: any[], players: any[]) => {
     const winnerCard = playedCards.reduce((prev, current) => 
       (cardRanks[`${current.value}${current.suit}`] || 0) > (cardRanks[`${prev.value}${prev.suit}`] || 0) ? current : prev
@@ -572,38 +617,6 @@ const TrucoGame = () => {
             }
         }
     }, 2000);
-  };
-
-  const newHand = () => {
-    const deck = generateDeck();
-    const nextDealer = (gameData.handDealer % 4) + 1;
-    const firstToPlay = (nextDealer % 4) + 1;
-
-    const updatedPlayers = gameData.players.map((player, index) => {
-      const playerCards = deck.slice(index * 3, (index + 1) * 3);
-      return {
-        ...player,
-        cards: playerCards,
-        originalCards: [...playerCards],
-        envidoPoints: calculateEnvido(playerCards)
-      };
-    });
-    
-    setGameData(prev => ({
-      ...prev,
-      players: updatedPlayers,
-      teams: prev.teams.map(t => ({...t, tricksWon: 0})),
-      trickNumber: 1,
-      trickWinner: null,
-      handHistory: [],
-      playedCards: [],
-      envidoState: { active: false, caller: null, accepted: false, points: 2, responses: [], finished: false },
-      trucoState: { active: false, caller: null, responder: null, level: 0, points: 1, accepted: false, finished: false },
-      phase: 'playing',
-      handDealer: nextDealer,
-      currentTurn: firstToPlay, 
-      gameMessage: `Nueva mano. Reparte ${gameData.players.find(p=>p.id === nextDealer)?.name}. Empieza ${gameData.players.find(p=>p.id === firstToPlay)?.name}.`
-    }));
   };
 
   const getPlayerByPosition = (position: string) => {
@@ -839,3 +852,6 @@ const TrucoGame = () => {
 export default TrucoApp;
 
 
+
+
+    
