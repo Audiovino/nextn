@@ -209,16 +209,18 @@ export default function AsesorDashboard() {
   const { user, loading } = useAuth();
   const { toast } = useToast();
 
-  // --- Role-based access control ---
   useEffect(() => {
-    if (!loading && typeof window !== "undefined") {
-      const userRole = localStorage.getItem('userRole');
-      if (userRole !== 'asesor') {
+    if (loading) return; // Wait for session to be checked
+    if (!user) {
         router.push('/login');
-      }
+        return;
     }
-  }, [router, user, loading]);
-  // --- End role-based access control ---
+    // Optional: Role check
+    const userRole = localStorage.getItem('userRole');
+    if (userRole !== 'asesor') {
+       router.push('/login'); // Or a specific "access-denied" page
+    }
+  }, [user, loading, router]);
 
 
   useEffect(() => {
@@ -279,6 +281,14 @@ export default function AsesorDashboard() {
       })
     }
   };
+
+  if (loading || !user) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p>Verificando sesión...</p>
+      </div>
+    );
+  }
 
 
   return (
@@ -408,5 +418,7 @@ export default function AsesorDashboard() {
   )
 }
  
+    
+
 
     

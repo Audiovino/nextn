@@ -314,8 +314,15 @@ export default function ManagerDashboard() {
   const { user, loading } = useAuth();
   
   React.useEffect(() => {
-    if (!loading && !user) {
+    if (loading) return; // Wait for session to be checked
+    if (!user) {
         router.push('/login');
+        return;
+    }
+     // Optional: Role check
+    const userRole = localStorage.getItem('userRole');
+    if (userRole !== 'encargado') {
+       router.push('/login'); // Or a specific "access-denied" page
     }
   }, [user, loading, router]);
 
@@ -354,10 +361,10 @@ export default function ManagerDashboard() {
      }
   };
   
-  if (loading) {
+  if (loading || !user) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p>Cargando sesión...</p>
+        <p>Verificando sesión...</p>
       </div>
     )
   }
@@ -462,3 +469,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
