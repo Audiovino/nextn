@@ -244,14 +244,20 @@ const TrucoPageContent = () => {
   }
 
   if (!user) {
-     return (
-        <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-                <h2 className="text-2xl mb-4">¡Bienvenido a EncaTruco!</h2>
-                <p>Debes iniciar sesión para poder jugar.</p>
-                 <p className="text-sm text-slate-400 mt-2"> (Regresa al panel y usa la cuenta de Google)</p>
-            </div>
-        </div>
+    return (
+      <div className="flex items-center justify-center h-full">
+        <Card className="max-w-md mx-auto text-center">
+            <CardHeader>
+                <CardTitle>¡Bienvenido a EncaTruco!</CardTitle>
+                <CardDescription>Debes iniciar sesión para poder jugar.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <a href="/login">Ir a Iniciar Sesión</a>
+                </Button>
+            </CardContent>
+        </Card>
+      </div>
     );
   }
 
@@ -276,5 +282,3 @@ export default function TrucoPage() {
       </div>
     );
 }
-
-    
