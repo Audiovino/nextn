@@ -1,8 +1,18 @@
+// src/context/AuthContext.tsx
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth } from '../lib/firebase'; // Ajusta la ruta según tu estructura
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { 
+  onAuthStateChanged, 
+  signInWithEmailAndPassword, 
+  signInWithPopup, 
+  GoogleAuthProvider,
+  signOut,
+  User,
+  getRedirectResult,
+  signInWithRedirect
+} from 'firebase/auth';
 
 interface AuthContextType {
   user: User | null;
@@ -26,18 +36,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(user);
       
       if (user) {
-        // En una app real, esto vendría de Firestore o claims de JWT.
-        // Simulamos la lógica que ya existía:
-        if (user.email === 'asesor@demo.com') {
-             setUserRole('asesor');
-        } else {
-             setUserRole('encargado');
-        }
+        const role = localStorage.getItem('userRole') || 'asesor';
+        setUserRole(role);
       } else {
         setUserRole(null);
-        if (typeof window !== "undefined") {
-            localStorage.removeItem('userRole');
-        }
       }
       
       setLoading(false);
@@ -46,8 +48,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, []);
 
+  const loginWithGoogle = async () => {
+    const provider = new GoogleAuthProvider();
+    const isFirebaseStudio = window.location.hostname.includes('cloudworkstations.dev') || window.location.hostname.includes('firebase.google.com');
+
+    if (isFirebaseStudio) {
+      await signInWithRedirect(auth, provider);
+    } else {
+      await signInWithPopup(auth, provider);
+    }
+  };
+
+  const value = { 
+      user, 
+      loading, 
+      userRole
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, userRole }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );
@@ -56,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth debe ser usado dentro de un AuthProvider');
+    throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
 }

@@ -16,29 +16,28 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import React, { Suspense, useEffect } from "react";
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, User } from "firebase/auth";
-import { auth } from "@/lib/firebase";
-import { useAuth } from "@/context/AuthContext";
+import React, { Suspense } from "react";
+import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 
 
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, loading, userRole } = useAuth();
+  const { user, loading, loginWithEmail, loginWithGoogle } = useSimpleAuth();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (!loading && user) {
-        const redirectPath = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+        const role = localStorage.getItem('userRole');
+        const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
         router.push(redirectPath);
     }
-  }, [user, loading, userRole, router]);
+  }, [user, loading, router]);
 
 
-  const handleSuccess = (loggedInUser: User) => {
+  const handleSuccess = () => {
     toast({
         title: "¡Bienvenido/a de nuevo!",
         description: "Has iniciado sesión correctamente.",
@@ -48,10 +47,9 @@ function LoginContent() {
 
   const handleGoogleSignIn = async () => {
     setIsSubmitting(true);
-    const provider = new GoogleAuthProvider();
     try {
-        const result = await signInWithPopup(auth, provider);
-        handleSuccess(result.user);
+        await loginWithGoogle();
+        // Con redirect, no necesitamos llamar a handleSuccess aquí.
     } catch (error) {
         console.error("Google Sign In Error: ", error);
         toast({
@@ -59,7 +57,6 @@ function LoginContent() {
             title: "Error de autenticación",
             description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
         });
-    } finally {
         setIsSubmitting(false);
     }
   };
@@ -68,8 +65,8 @@ function LoginContent() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-        const userCredential = await signInWithEmailAndPassword(auth, email, password);
-        handleSuccess(userCredential.user);
+        await loginWithEmail(email, password);
+        handleSuccess();
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({

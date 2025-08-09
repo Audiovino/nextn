@@ -22,7 +22,7 @@ import Link from "next/link";
 import InstagramToolModal from '@/components/modals/InstagramToolModal';
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useAuth } from "@/context/AuthContext";
+import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 
 
 // Simulating a logged-in user ID. In a real app, this would come from an auth context.
@@ -205,9 +205,22 @@ export default function AsesorDashboard() {
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
   const [showInstagramTool, setShowInstagramTool] = useState(false);
-  const { user, loading } = useAuth();
+  const { user, loading, userRole } = useSimpleAuth();
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    if (!loading) {
+      if (!user) {
+        router.push('/login');
+        return;
+      }
+      if (userRole !== 'asesor') {
+         router.push('/login'); // O a una página de no autorizado
+      }
+    }
+  }, [user, loading, userRole, router]);
+
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
@@ -267,18 +280,6 @@ export default function AsesorDashboard() {
       })
     }
   };
-
-  useEffect(() => {
-    if (loading) return;
-    if (!user) {
-      router.push('/login');
-      return;
-    }
-    const userRole = localStorage.getItem('userRole');
-    if (userRole !== 'asesor') {
-       router.push('/login');
-    }
-  }, [user, loading, router]);
 
   if (loading) {
     return (
@@ -418,5 +419,3 @@ export default function AsesorDashboard() {
     </div>
   )
 }
-
-    
