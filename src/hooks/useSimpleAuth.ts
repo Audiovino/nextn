@@ -1,46 +1,63 @@
-
-// src/hooks/useSimpleAuth.ts
 import { useState, useEffect } from 'react';
 import { 
-  User, 
-  onAuthChange, 
-  loginWithEmail, 
-  loginWithGoogle, 
-  logout,
-  getCurrentUser,
-  getCurrentRole,
-  isAuthLoading,
-  initAuth
-} from '@/lib/simpleAuth';
+  auth, 
+  googleProvider, 
+} from '../firebase'; // Importa desde el nuevo archivo firebase.js
+import {
+  signInWithRedirect, 
+  getRedirectResult,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  User
+} from 'firebase/auth';
 
 export function useSimpleAuth() {
-  const [user, setUser] = useState<User | null>(getCurrentUser());
-  const [userRole, setUserRole] = useState<string | null>(getCurrentRole());
-  const [loading, setLoading] = useState(isAuthLoading());
-
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  
+  // useEffect para verificar estado de autenticación
   useEffect(() => {
-    // Inicializar la autenticación si no está inicializada
-    initAuth();
-    
-    // Suscribirse a cambios de autenticación
-    const unsubscribe = onAuthChange((user, role) => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
-      setUserRole(role);
       setLoading(false);
     });
 
-    return () => {
-      // Limpiar suscripción
-      unsubscribe();
-    };
+    return () => unsubscribe();
   }, []);
 
-  return {
-    user,
-    loading,
-    userRole,
-    loginWithEmail,
-    loginWithGoogle,
-    logout
+  // useEffect para manejar resultado de redirección de Google
+  useEffect(() => {
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          setUser(result.user);
+          console.log("✅ Usuario autenticado con Google:", result.user.displayName);
+        }
+      })
+      .catch((error) => {
+        console.error("❌ Error al procesar resultado de Google:", error);
+      });
+  }, []);
+
+  const loginWithEmail = async (email, password) => {
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      return userCredential.user;
+    } catch (error) {
+      console.error("Error en login con email:", error);
+      throw error;
+    }
   };
+
+  const loginWithGoogle = async () => {
+    try {
+      console.log("🏢 Firebase Studio detectado, usando redirect...");
+      await signInWithRedirect(auth, googleProvider);
+    } catch (error) {
+      console.error("❌ Error en login con Google:", error);
+      throw error;
+    }
+  };
+
+  return { user, loading, loginWithEmail, loginWithGoogle };
 }
