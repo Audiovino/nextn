@@ -2,7 +2,6 @@
 "use client";
 
 import * as React from "react";
-import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -315,16 +314,8 @@ export default function ManagerDashboard() {
   const { user, loading } = useAuth();
   
   React.useEffect(() => {
-    // --- Role-based access control ---
-    if (!loading) {
-      if (!user) {
-         router.push('/login');
-         return;
-      }
-      const userRole = localStorage.getItem('userRole');
-      if (userRole !== 'encargado') {
+    if (!loading && !user) {
         router.push('/login');
-      }
     }
   }, [user, loading, router]);
 
@@ -363,6 +354,14 @@ export default function ManagerDashboard() {
      }
   };
   
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-full">
+        <p>Cargando sesión...</p>
+      </div>
+    )
+  }
+
   return (
     <div className="flex flex-col gap-6">
         <Card>

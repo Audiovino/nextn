@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, PlusCircle, Star, Copy, MessageSquare, Info } from "lucide-react";
+import { Search, PlusCircle, Star, Copy, MessageSquare, Info, Swords } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -20,6 +20,9 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import InstagramToolModal from '@/components/modals/InstagramToolModal';
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 
 
 // Simulating a logged-in user ID. In a real app, this would come from an auth context.
@@ -203,16 +206,18 @@ export default function AsesorDashboard() {
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
   const [showInstagramTool, setShowInstagramTool] = useState(false);
   const router = useRouter();
+  const { user, loading } = useAuth();
+  const { toast } = useToast();
 
   // --- Role-based access control ---
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (!loading && typeof window !== "undefined") {
       const userRole = localStorage.getItem('userRole');
       if (userRole !== 'asesor') {
         router.push('/login');
       }
     }
-  }, [router]);
+  }, [router, user, loading]);
   // --- End role-based access control ---
 
 
@@ -236,6 +241,44 @@ export default function AsesorDashboard() {
     
     setDisplayedNotices(filtered);
   }, [searchQuery, filterType]);
+
+  const handleCreateTrucoRoom = async () => {
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "No estás autenticado",
+        description: "Por favor, inicia sesión para crear una sala."
+      });
+      return;
+    }
+
+    try {
+      const newRoom = {
+        jugadores: [],
+        cartasRepartidas: {},
+        cartasMesa: [],
+        turnoActual: null,
+        rondaActual: 1,
+        puntajes: { pareja1: 0, pareja2: 0 },
+        estadoPartida: "esperando",
+        manoActual: 0,
+        createdAt: serverTimestamp(),
+      };
+      const docRef = await addDoc(collection(db, "partidas"), newRoom);
+      toast({
+        title: "Sala de Truco creada",
+        description: `ID de la sala: ${docRef.id}`
+      })
+      router.push(`/dashboard/truco/${docRef.id}`);
+    } catch (error) {
+      console.error("Error creating Truco room: ", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "No se pudo crear la sala de Truco."
+      })
+    }
+  };
 
 
   return (
@@ -280,15 +323,19 @@ export default function AsesorDashboard() {
                         </div>
                     </button>
                     
-                    {/* Placeholder para más herramientas */}
-                    <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
-                        <div className="text-3xl mb-2 text-muted-foreground">📊</div>
+                     {/* Botón EncaTruco */}
+                    <button
+                        onClick={handleCreateTrucoRoom}
+                        className="group bg-gradient-to-br from-emerald-500 to-green-500 p-4 rounded-lg text-white hover:from-emerald-600 hover:to-green-600 transition-all duration-200 transform hover:scale-105"
+                    >
+                        <div className="text-3xl mb-2"><Swords /></div>
                         <div className="text-left">
-                            <h4 className="font-semibold text-sm text-muted-foreground">Analytics</h4>
-                            <p className="text-xs text-muted-foreground">Próximamente</p>
+                            <h4 className="font-semibold text-sm">EncaTruco</h4>
+                            <p className="text-xs opacity-90">Crear una sala de juego</p>
                         </div>
-                    </div>
-                    
+                    </button>
+
+                    {/* Placeholder para más herramientas */}
                     <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
                         <div className="text-3xl mb-2 text-muted-foreground">📄</div>
                         <div className="text-left">
