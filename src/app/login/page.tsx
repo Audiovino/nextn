@@ -16,9 +16,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import React, { Suspense } from "react";
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "firebase/auth";
+import React, { Suspense, useEffect } from "react";
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, User } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 
 // --- Real Firebase Functions ---
 
@@ -38,34 +39,34 @@ async function getRoleFromDb(email: string): Promise<'asesor' | 'encargado'> {
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
+  const { user, loading } = useAuth();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
+  useEffect(() => {
+    if (!loading && user) {
+      // If user is already logged in, redirect them
+      handleRedirect(user);
+    }
+  }, [user, loading, router]);
 
-  const handleSuccess = (user: any) => {
-    // Wrap the logic in onAuthStateChanged to ensure redirection happens after auth state is confirmed.
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-        if (firebaseUser) {
-            unsubscribe(); // Unsubscribe to avoid memory leaks
-            
-            const role = await getRoleFromDb(firebaseUser.email!);
-            
-            if (typeof window !== "undefined") {
-                localStorage.setItem('userRole', role);
-            }
-            
-            const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-            
-            toast({
-                title: "¡Bienvenido/a de nuevo!",
-                description: "Has iniciado sesión correctamente.",
-            });
 
-            router.push(redirectPath);
-            router.refresh(); // Force a refresh to ensure layout updates
-        }
+  const handleRedirect = async (currentUser: User) => {
+      const role = await getRoleFromDb(currentUser.email!);
+      if (typeof window !== "undefined") {
+          localStorage.setItem('userRole', role);
+      }
+      const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+      router.push(redirectPath);
+  }
+
+  const handleSuccess = (loggedInUser: User) => {
+    toast({
+        title: "¡Bienvenido/a de nuevo!",
+        description: "Has iniciado sesión correctamente.",
     });
+    handleRedirect(loggedInUser);
   };
 
   const handleGoogleSignIn = async () => {
@@ -102,6 +103,14 @@ function LoginContent() {
     } finally {
         setIsSubmitting(false);
     }
+  }
+
+  if (loading || user) {
+    return (
+        <div className="flex items-center justify-center min-h-screen text-white text-center">
+            Verificando sesión...
+        </div>
+    );
   }
 
 
@@ -199,3 +208,5 @@ export default function LoginPage() {
     </Suspense>
   );
 }
+
+    
