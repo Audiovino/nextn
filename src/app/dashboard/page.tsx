@@ -205,23 +205,9 @@ export default function AsesorDashboard() {
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
   const [showInstagramTool, setShowInstagramTool] = useState(false);
-  const router = useRouter();
   const { user, loading } = useAuth();
+  const router = useRouter();
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (loading) return; // Wait for session to be checked
-    if (!user) {
-        router.push('/login');
-        return;
-    }
-    // Optional: Role check
-    const userRole = localStorage.getItem('userRole');
-    if (userRole !== 'asesor') {
-       router.push('/login'); // Or a specific "access-denied" page
-    }
-  }, [user, loading, router]);
-
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
@@ -282,7 +268,19 @@ export default function AsesorDashboard() {
     }
   };
 
-  if (loading || !user) {
+  useEffect(() => {
+    if (loading) return;
+    if (!user) {
+      router.push('/login');
+      return;
+    }
+    const userRole = localStorage.getItem('userRole');
+    if (userRole !== 'asesor') {
+       router.push('/login');
+    }
+  }, [user, loading, router]);
+
+  if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
         <p>Verificando sesión...</p>
@@ -290,6 +288,9 @@ export default function AsesorDashboard() {
     );
   }
 
+  if (!user) {
+    return null; // The redirect is handled in the effect
+  }
 
   return (
     <div className="flex flex-col h-full gap-6 text-white">
@@ -417,8 +418,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
- 
-    
-
 
     
