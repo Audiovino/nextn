@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -159,7 +160,7 @@ const HomePage: React.FC = () => {
                     <Link href="/register?role=asesor">Soy Asesor</Link>
                 </Button>
                  <Button asChild size="lg" className="btn btn-secondary">
-                    <Link href="/login">¿Eres Encargado?</Link>
+                    <Link href="/login?role=encargado">¿Eres Encargado?</Link>
                 </Button>
             </div>
           </div>
