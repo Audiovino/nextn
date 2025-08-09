@@ -1,10 +1,11 @@
+
 // src/hooks/useSimpleAuth.ts
 import { useState, useEffect } from 'react';
-import type { User } from 'firebase/auth';
 import { 
+  User, 
   onAuthChange, 
-  handleEmailSignIn, 
-  handleGoogleSignIn, 
+  loginWithEmail, 
+  loginWithGoogle, 
   logout,
   getCurrentUser,
   getCurrentRole,
@@ -22,9 +23,9 @@ export function useSimpleAuth() {
     initAuth();
     
     // Suscribirse a cambios de autenticación
-    const unsubscribe = onAuthChange((newUser, newRole) => {
-      setUser(newUser);
-      setUserRole(newRole);
+    const unsubscribe = onAuthChange((user, role) => {
+      setUser(user);
+      setUserRole(role);
       setLoading(false);
     });
 
@@ -38,8 +39,8 @@ export function useSimpleAuth() {
     user,
     loading,
     userRole,
-    loginWithEmail: handleEmailSignIn,
-    loginWithGoogle: handleGoogleSignIn,
+    loginWithEmail,
+    loginWithGoogle,
     logout
   };
 }

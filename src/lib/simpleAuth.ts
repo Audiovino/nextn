@@ -83,7 +83,7 @@ export function onAuthChange(callback: (user: User | null, role: string | null) 
 }
 
 // Métodos de autenticación
-export async function handleEmailSignIn(email: string, password: string) {
+export async function loginWithEmail(email: string, password: string) {
     try {
         console.log("📧 Login con email...");
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -95,7 +95,7 @@ export async function handleEmailSignIn(email: string, password: string) {
     }
 }
 
-export async function handleGoogleSignIn() {
+export async function loginWithGoogle() {
     try {
         console.log("🔍 Login con Google...");
         const provider = new GoogleAuthProvider();
