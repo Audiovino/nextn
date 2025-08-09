@@ -48,6 +48,8 @@ function LoginContent() {
   const handleGoogleSignIn = async () => {
     setIsSubmitting(true);
     try {
+        // Establecer el rol antes de iniciar el proceso de login
+        localStorage.setItem('userRole', 'asesor');
         await loginWithGoogle();
         // Con redirect, no necesitamos llamar a handleSuccess aquí.
     } catch (error) {
