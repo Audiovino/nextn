@@ -29,8 +29,13 @@ export function initAuth() {
   getRedirectResult(auth).then((result) => {
     if (result) {
       console.log("✅ Usuario autenticado por redirect:", result.user);
-      currentUser = result.user;
-      userRole = 'encargado'; // Asumimos rol por ahora
+      const user = result.user;
+      currentUser = user;
+      // Asumimos un rol por defecto o lo guardamos antes de redirigir
+      const role = localStorage.getItem('pendingUserRole') || 'asesor';
+      localStorage.setItem('userRole', role);
+      localStorage.removeItem('pendingUserRole');
+      userRole = role;
       isLoading = false;
       notifyCallbacks();
     }
@@ -45,9 +50,7 @@ export function initAuth() {
     console.log("👤 Estado de auth cambiado:", user ? user.email : "null");
     currentUser = user;
     
-    // Aquí puedes añadir una lógica más compleja para determinar el rol si es necesario
     if (user) {
-        // Ejemplo: leer de localStorage o hacer una llamada a Firestore
         userRole = localStorage.getItem('userRole') || 'asesor';
     } else {
         userRole = null;
@@ -66,10 +69,8 @@ function notifyCallbacks() {
 // Suscribirse a cambios de autenticación
 export function onAuthChange(callback: (user: User | null, role: string | null) => void) {
   callbacks.push(callback);
-  // Llamar inmediatamente con el estado actual
   callback(currentUser, userRole);
   
-  // Devolver función para cancelar la suscripción
   return () => {
     callbacks = callbacks.filter(cb => cb !== callback);
   };
@@ -79,8 +80,9 @@ export function onAuthChange(callback: (user: User | null, role: string | null) 
 export async function handleEmailSignIn(email: string, password: string) {
     try {
         console.log("📧 Login con email...");
-        await signInWithEmailAndPassword(auth, email, password);
-        localStorage.setItem('userRole', 'asesor'); // O el rol que corresponda
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        // Aquí podrías tener una lógica para determinar el rol
+        localStorage.setItem('userRole', 'asesor');
     } catch (error) {
         console.error("❌ Error en login con email:", error);
         throw error;
@@ -95,15 +97,18 @@ export async function handleGoogleSignIn() {
         const isFirebaseStudio = window.location.hostname.includes('cloudworkstations.dev') || 
                                 window.location.hostname.includes('firebase.google.com');
         
+        // Asumimos rol 'asesor' por defecto para el login de Google
+        const role = 'asesor';
+        
         if (isFirebaseStudio) {
             console.log("🏢 Firebase Studio detectado, usando redirect...");
-            localStorage.setItem('userRole', 'asesor'); // Guardar antes del redirect
+            localStorage.setItem('pendingUserRole', role); // Guardar rol antes de redirigir
             await signInWithRedirect(auth, provider);
         } else {
             console.log("💻 Entorno normal, usando popup...");
             const result = await signInWithPopup(auth, provider);
             if (result.user) {
-                localStorage.setItem('userRole', 'asesor');
+                localStorage.setItem('userRole', role);
             }
         }
     } catch (error) {
@@ -112,10 +117,12 @@ export async function handleGoogleSignIn() {
     }
 }
 
+
 export async function logout() {
   try {
     console.log("🚪 Cerrando sesión...");
     localStorage.removeItem('userRole');
+    localStorage.removeItem('pendingUserRole');
     await signOut(auth);
   } catch (error) {
     console.error("❌ Error al cerrar sesión:", error);
