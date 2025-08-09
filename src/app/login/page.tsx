@@ -17,11 +17,15 @@ import { Label } from "@/components/ui/label";
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import React, { Suspense } from "react";
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
-// --- Simulated Functions ---
-// In a real app, you'd fetch the user's role from your database after authentication.
-async function getRoleFromDatabase(email: string): Promise<'asesor' | 'encargado'> {
+// --- Real Firebase Functions ---
+
+async function getRoleFromDb(email: string): Promise<'asesor' | 'encargado'> {
     console.log(`Fetching role for ${email}...`);
+    // In a real app, you'd query your Firestore 'users' collection.
+    // Here we simulate it based on the email for demo purposes.
     await new Promise(resolve => setTimeout(resolve, 300));
     if (email.toLowerCase() === 'asesor@demo.com') {
         return 'asesor';
@@ -30,69 +34,73 @@ async function getRoleFromDatabase(email: string): Promise<'asesor' | 'encargado
     return 'encargado';
 }
 
-async function signInWithGoogle() {
-  console.log("Signing in with Google...");
-  // Simulate successful Google sign-in
-  return { success: true, user: { email: 'user.google@example.com' } };
-}
-
-async function signInWithEmail(email: string) {
-    console.log(`Signing in with ${email}...`);
-    // Simulate successful email sign-in
-    return { success: true, user: { email } };
-}
-// --- End Simulated Functions ---
-
 
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
   const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
-  const handleSuccess = async (userEmail: string) => {
-    // 1. Get user role from DB (simulated)
-    const role = await getRoleFromDatabase(userEmail);
-    
-    // 2. Save role to localStorage
-    if (typeof window !== "undefined") {
-      localStorage.setItem('userRole', role);
-    }
-    
-    // 3. Redirect to the correct dashboard
-    const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-    
-    toast({
-        title: "¡Bienvenido/a de nuevo!",
-        description: "Has iniciado sesión correctamente.",
+
+  const handleSuccess = (user: any) => {
+    // Wrap the logic in onAuthStateChanged to ensure redirection happens after auth state is confirmed.
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+        if (firebaseUser) {
+            unsubscribe(); // Unsubscribe to avoid memory leaks
+            
+            const role = await getRoleFromDb(firebaseUser.email!);
+            
+            if (typeof window !== "undefined") {
+                localStorage.setItem('userRole', role);
+            }
+            
+            const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+            
+            toast({
+                title: "¡Bienvenido/a de nuevo!",
+                description: "Has iniciado sesión correctamente.",
+            });
+
+            router.push(redirectPath);
+            router.refresh(); // Force a refresh to ensure layout updates
+        }
     });
-
-    router.push(redirectPath);
-  }
+  };
 
   const handleGoogleSignIn = async () => {
-    const result = await signInWithGoogle();
-    if (result.success && result.user) {
-      await handleSuccess(result.user.email);
-    } else {
-       toast({
-        variant: "destructive",
-        title: "Error de autenticación",
-        description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
-      });
+    setIsSubmitting(true);
+    const provider = new GoogleAuthProvider();
+    try {
+        const result = await signInWithPopup(auth, provider);
+        handleSuccess(result.user);
+    } catch (error) {
+        console.error("Google Sign In Error: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error de autenticación",
+            description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
+        });
+    } finally {
+        setIsSubmitting(false);
     }
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await signInWithEmail(email);
-     if (result.success && result.user) {
-      await handleSuccess(result.user.email);
-    } else {
-       toast({
-        variant: "destructive",
-        title: "Error de autenticación",
-        description: "Email o contraseña incorrectos. Por favor, intentá de nuevo.",
-      });
+    setIsSubmitting(true);
+    try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        handleSuccess(userCredential.user);
+    } catch (error) {
+        console.error("Email Sign In Error: ", error);
+        toast({
+            variant: "destructive",
+            title: "Error de autenticación",
+            description: "Email o contraseña incorrectos. Por favor, intentá de nuevo.",
+        });
+    } finally {
+        setIsSubmitting(false);
     }
   }
 
@@ -131,6 +139,7 @@ function LoginContent() {
                   className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={isSubmitting}
                 />
             </div>
              <div className="grid gap-2">
@@ -140,10 +149,18 @@ function LoginContent() {
                         ¿Olvidaste tu contraseña?
                     </Link>
                 </div>
-                <Input id="password" type="password" required className="bg-slate-800/50 border-slate-600 text-white" />
+                <Input 
+                    id="password" 
+                    type="password" 
+                    required 
+                    className="bg-slate-800/50 border-slate-600 text-white" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isSubmitting}
+                />
             </div>
-            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                Ingresar
+            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
+                {isSubmitting ? "Ingresando..." : "Ingresar"}
             </Button>
           </form>
 
@@ -158,7 +175,7 @@ function LoginContent() {
               </div>
             </div>
 
-          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn}>
+          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isSubmitting}>
             <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
             Continuar con Google
           </Button>
