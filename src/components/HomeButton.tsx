@@ -1,11 +1,21 @@
-
 "use client";
 
 import { Button } from "@/components/ui/button";
 import { Home } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 
 export function HomeButton() {
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    if (!isMounted) {
+        return null;
+    }
+
     return (
       <Link href="/" aria-label="Volver al Inicio">
         <Button
