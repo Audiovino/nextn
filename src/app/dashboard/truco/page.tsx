@@ -222,7 +222,6 @@ const TrucoPageContent = () => {
   const handleJoinSala = async (id: string) => {
     if (!id) return;
     const partidaRef = doc(db, 'partidas', id);
-    // You might want to check if the room exists before joining
     const partidaSnap = await getDoc(partidaRef);
     if(partidaSnap.exists()) {
         setSalaId(id);
@@ -263,13 +262,11 @@ const TrucoPageContent = () => {
 
   return (
     <div className="h-full">
-        <div className="bg-green-800 rounded-xl p-6 text-center max-w-4xl mx-auto">
-            {salaId ? (
-                <TrucoTable user={user} salaId={salaId} onExit={handleExitSala} />
-            ) : (
-                <TrucoLobby user={user} onJoinSala={handleJoinSala} onCreateSala={handleCreateSala} />
-            )}
-        </div>
+      {salaId ? (
+          <TrucoTable user={user} salaId={salaId} onExit={handleExitSala} />
+      ) : (
+          <TrucoLobby user={user} onJoinSala={handleJoinSala} onCreateSala={handleCreateSala} />
+      )}
     </div>
   );
 };
@@ -278,7 +275,10 @@ const TrucoPageContent = () => {
 export default function TrucoPage() {
     return (
       <div className="h-full bg-slate-900 text-white p-4">
-        <TrucoPageContent />
+         <div className="bg-green-800 rounded-xl p-6 text-center max-w-4xl mx-auto">
+            <TrucoPageContent />
+        </div>
       </div>
     );
 }
+

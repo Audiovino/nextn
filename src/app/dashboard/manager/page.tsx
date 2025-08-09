@@ -21,6 +21,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
+import { useAuth } from "@/context/AuthContext";
+
 
 const noticeSchema = z.object({
   type: z.enum(["sell", "buy", "none"], { required_error: "Por favor, seleccioná un tipo de aviso." }),
@@ -310,22 +312,32 @@ function CreateNoticeDialog({
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
   const router = useRouter();
-
+  const { user, loading } = useAuth();
+  
   React.useEffect(() => {
     // --- Role-based access control ---
-    if (typeof window !== "undefined") {
+    if (!loading) {
+      if (!user) {
+         router.push('/login');
+         return;
+      }
       const userRole = localStorage.getItem('userRole');
       if (userRole !== 'encargado') {
         router.push('/login');
       }
-      
-      // --- Load persistent data ---
+    }
+  }, [user, loading, router]);
+
+
+  React.useEffect(() => {
+    // --- Load persistent data ---
+    if (typeof window !== "undefined") {
       const savedBuildings = localStorage.getItem('encargadoBuildings');
       if (savedBuildings) {
         setBuildings(JSON.parse(savedBuildings));
       }
     }
-  }, [router]);
+  }, []);
   
   const handleNoticeCreated = (buildingId: number, notice: any) => {
     setBuildings(currentBuildings => {
