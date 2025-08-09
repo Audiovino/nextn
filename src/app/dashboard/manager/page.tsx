@@ -311,20 +311,23 @@ function CreateNoticeDialog({
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { user, loading, userRole } = useAuth();
   
   React.useEffect(() => {
-    if (loading) return; // Wait for session to be checked
-    if (!user) {
+    // Solo redirigir si ya terminó la carga de autenticación
+    if (!loading) {
+      if (!user) {
         router.push('/login');
         return;
+      }
+      
+      // Verificar si el usuario tiene el rol de encargado
+      if (userRole !== 'encargado') {
+         router.push('/dashboard'); // O a una página de no autorizado
+        return;
+      }
     }
-     // Optional: Role check
-    const userRole = localStorage.getItem('userRole');
-    if (userRole !== 'encargado') {
-       router.push('/login'); // Or a specific "access-denied" page
-    }
-  }, [user, loading, router]);
+  }, [user, loading, userRole, router]);
 
 
   React.useEffect(() => {
@@ -361,12 +364,17 @@ export default function ManagerDashboard() {
      }
   };
   
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
         <p>Verificando sesión...</p>
       </div>
     )
+  }
+
+  // Si no hay usuario o no tiene el rol correcto, no renderizar nada (la redirección se maneja en el useEffect)
+  if (!user || userRole !== 'encargado') {
+    return null;
   }
 
   return (

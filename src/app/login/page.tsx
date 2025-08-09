@@ -21,52 +21,29 @@ import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, User }
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 
-// --- Real Firebase Functions ---
-
-async function getRoleFromDb(email: string): Promise<'asesor' | 'encargado'> {
-    console.log(`Fetching role for ${email}...`);
-    // In a real app, you'd query your Firestore 'users' collection.
-    // Here we simulate it based on the email for demo purposes.
-    await new Promise(resolve => setTimeout(resolve, 300));
-    if (email.toLowerCase() === 'asesor@demo.com') {
-        return 'asesor';
-    }
-    // Default to 'encargado' for any other user in this simulation
-    return 'encargado';
-}
-
 
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, loading } = useAuth();
+  const { user, loading, userRole } = useAuth();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   useEffect(() => {
     if (!loading && user) {
-      // If user is already logged in, redirect them
-      handleRedirect(user);
+        const redirectPath = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+        router.push(redirectPath);
     }
-  }, [user, loading, router]);
+  }, [user, loading, userRole, router]);
 
-
-  const handleRedirect = async (currentUser: User) => {
-      const role = await getRoleFromDb(currentUser.email!);
-      if (typeof window !== "undefined") {
-          localStorage.setItem('userRole', role);
-      }
-      const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-      router.push(redirectPath);
-  }
 
   const handleSuccess = (loggedInUser: User) => {
     toast({
         title: "¡Bienvenido/a de nuevo!",
         description: "Has iniciado sesión correctamente.",
     });
-    handleRedirect(loggedInUser);
+    // La redirección se maneja en el useEffect
   };
 
   const handleGoogleSignIn = async () => {
@@ -208,5 +185,3 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-
-    
