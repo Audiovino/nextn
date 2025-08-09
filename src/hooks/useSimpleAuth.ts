@@ -2,46 +2,55 @@ import { useState, useEffect } from 'react';
 import { 
   auth, 
   googleProvider, 
-} from '../firebase'; // Importa desde el nuevo archivo firebase.js
+} from '@/lib/firebase'; 
 import {
   signInWithRedirect, 
   getRedirectResult,
   signInWithEmailAndPassword,
   onAuthStateChanged,
-  User
+  User,
+  signOut
 } from 'firebase/auth';
 
 export function useSimpleAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [userRole, setUserRole] = useState<string | null>(null);
   
-  // useEffect para verificar estado de autenticación
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
       setUser(user);
+       if (user) {
+        const role = localStorage.getItem('userRole') || 'asesor';
+        setUserRole(role);
+      } else {
+        setUserRole(null);
+      }
       setLoading(false);
     });
 
-    return () => unsubscribe();
-  }, []);
-
-  // useEffect para manejar resultado de redirección de Google
-  useEffect(() => {
     getRedirectResult(auth)
       .then((result) => {
         if (result) {
           setUser(result.user);
-          console.log("✅ Usuario autenticado con Google:", result.user.displayName);
+          const role = localStorage.getItem('userRole') || 'asesor';
+          setUserRole(role);
+          setLoading(false);
         }
       })
       .catch((error) => {
-        console.error("❌ Error al procesar resultado de Google:", error);
+        console.error("Error al procesar resultado de Google:", error);
+        setLoading(false);
       });
+
+    return () => unsubscribe();
   }, []);
 
   const loginWithEmail = async (email, password) => {
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      // Asume rol basado en cómo se loguea
+      localStorage.setItem('userRole', email.includes('encargado') ? 'encargado' : 'asesor');
       return userCredential.user;
     } catch (error) {
       console.error("Error en login con email:", error);
@@ -51,13 +60,22 @@ export function useSimpleAuth() {
 
   const loginWithGoogle = async () => {
     try {
-      console.log("🏢 Firebase Studio detectado, usando redirect...");
       await signInWithRedirect(auth, googleProvider);
     } catch (error) {
-      console.error("❌ Error en login con Google:", error);
+      console.error("Error en login con Google:", error);
       throw error;
     }
   };
 
-  return { user, loading, loginWithEmail, loginWithGoogle };
+    const logout = async () => {
+        try {
+            await signOut(auth);
+        } catch (error) {
+            console.error("Error al cerrar sesión:", error);
+            throw error;
+        }
+    };
+
+
+  return { user, loading, userRole, loginWithEmail, loginWithGoogle, logout };
 }
