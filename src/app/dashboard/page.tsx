@@ -19,6 +19,8 @@ import { NoticeCard } from "@/components/notice-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import InstagramToolModal from '@/components/modals/InstagramToolModal';
+
 
 // Simulating a logged-in user ID. In a real app, this would come from an auth context.
 const currentAsesorId = 'asesor_1';
@@ -199,6 +201,7 @@ export default function AsesorDashboard() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
+  const [showInstagramTool, setShowInstagramTool] = useState(false);
   const router = useRouter();
 
   // --- Role-based access control ---
@@ -254,6 +257,56 @@ export default function AsesorDashboard() {
       </Card>
       
       <PriorityBanner />
+
+       {/* SECCIÓN DE HERRAMIENTAS */}
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    🛠️ Herramientas
+                </CardTitle>
+                <CardDescription>Herramientas útiles para tu trabajo</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {/* Botón Instagram Carousel */}
+                    <button
+                        onClick={() => setShowInstagramTool(true)}
+                        className="group bg-gradient-to-br from-purple-500 to-pink-500 p-4 rounded-lg text-white hover:from-purple-600 hover:to-pink-600 transition-all duration-200 transform hover:scale-105"
+                    >
+                        <div className="text-3xl mb-2">📸</div>
+                        <div className="text-left">
+                            <h4 className="font-semibold text-sm">Instagram Carousel</h4>
+                            <p className="text-xs opacity-90">Redimensionar imágenes</p>
+                        </div>
+                    </button>
+                    
+                    {/* Placeholder para más herramientas */}
+                    <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
+                        <div className="text-3xl mb-2 text-muted-foreground">📊</div>
+                        <div className="text-left">
+                            <h4 className="font-semibold text-sm text-muted-foreground">Analytics</h4>
+                            <p className="text-xs text-muted-foreground">Próximamente</p>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
+                        <div className="text-3xl mb-2 text-muted-foreground">📄</div>
+                        <div className="text-left">
+                            <h4 className="font-semibold text-sm text-muted-foreground">Reportes</h4>
+                            <p className="text-xs text-muted-foreground">Próximamente</p>
+                        </div>
+                    </div>
+                    
+                    <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
+                        <div className="text-3xl mb-2 text-muted-foreground">⚙️</div>
+                        <div className="text-left">
+                            <h4 className="font-semibold text-sm text-muted-foreground">Configuración</h4>
+                            <p className="text-xs text-muted-foreground">Próximamente</p>
+                        </div>
+                    </div>
+                </div>
+            </CardContent>
+        </Card>
       
       <Card>
         <CardContent className="p-4">
@@ -298,6 +351,12 @@ export default function AsesorDashboard() {
             </CardContent>
         </Card>
         )}
+
+        {/* Modal Instagram Tool */}
+        <InstagramToolModal 
+            isOpen={showInstagramTool}
+            onClose={() => setShowInstagramTool(false)}
+        />
     </div>
   )
 }
