@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -16,43 +15,48 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import React, { Suspense, useEffect } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
 
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, loading, loginWithEmail, loginWithGoogle, userRole } = useAuth();
+  const { user, loading, loginWithEmail, loginWithGoogle, userRole, isAuthenticating, authChecked } = useAuth();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [hasRedirected, setHasRedirected] = useState(false);
   const searchParams = useSearchParams();
 
+  // Redirección post-login
   useEffect(() => {
-    if (!loading && user) {
-        const role = userRole || (user.email.includes('encargado') ? 'encargado' : 'asesor');
-        console.log(`Redirecting user with role: ${role}`);
-        const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-        router.push(redirectPath);
-    }
-  }, [user, loading, userRole, router]);
-
-  const handleSuccess = (role: string) => {
-    toast({
-        title: "¡Bienvenido/a de nuevo!",
-        description: "Has iniciado sesión correctamente.",
+    const roleParam = searchParams?.get('role');
+    
+    console.log('📱 Login Estado:', {
+      user: user?.email || 'none',
+      loading,
+      authChecked,
+      roleParam,
+      hasRedirected
     });
-    const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-    router.push(redirectPath);
-  };
+
+    if (user && authChecked && !loading && !hasRedirected) {
+      console.log('✅ Ejecutando redirección...');
+      setHasRedirected(true);
+      
+      const targetRole = userRole || roleParam;
+      const redirectPath = targetRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+      
+      console.log(`🎯 Redirigiendo a ${redirectPath}`);
+      router.push(redirectPath);
+    }
+  }, [user, loading, authChecked, router, userRole, searchParams, hasRedirected]);
+  
 
   const handleGoogleSignIn = async () => {
-    setIsSubmitting(true);
     const roleFromQuery = searchParams.get('role') || 'asesor';
     try {
         await loginWithGoogle(roleFromQuery);
-        // La redirección se maneja en el useEffect
     } catch (error) {
         console.error("Google Sign In Error: ", error);
         toast({
@@ -60,18 +64,14 @@ function LoginContent() {
             title: "Error de autenticación",
             description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
         });
-        setIsSubmitting(false);
     }
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
     try {
-        const userCredential = await loginWithEmail(email, password);
-        // Email determina el rol para este login
-        const role = email.includes('encargado') ? 'encargado' : 'asesor';
-        handleSuccess(role);
+        await loginWithEmail(email, password);
+        // La redirección se maneja en el useEffect
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({
@@ -79,16 +79,31 @@ function LoginContent() {
             title: "Error de autenticación",
             description: "Email o contraseña incorrectos. Por favor, intentá de nuevo.",
         });
-    } finally {
-        setIsSubmitting(false);
     }
   }
 
-  if (loading || user) {
+  // Estado de carga inicial
+  if (loading && !authChecked) {
     return (
-        <div className="flex items-center justify-center min-h-screen text-white text-center">
-            Verificando sesión...
+      <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
+        <div className="text-center text-white">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div>
+          <p className="mt-4 text-lg">Iniciando aplicación...</p>
         </div>
+      </div>
+    );
+  }
+
+  // Estado de redirección
+  if (user && (hasRedirected || !loading)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
+        <div className="text-center text-white">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-400 mx-auto"></div>
+          <p className="mt-4 text-lg">¡Bienvenido {user.email}!</p>
+          <p className="text-sm mt-1">Accediendo al dashboard...</p>
+        </div>
+      </div>
     );
   }
 
@@ -127,7 +142,7 @@ function LoginContent() {
                   className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  disabled={isSubmitting}
+                  disabled={isAuthenticating}
                 />
             </div>
              <div className="grid gap-2">
@@ -144,11 +159,11 @@ function LoginContent() {
                     className="bg-slate-800/50 border-slate-600 text-white" 
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    disabled={isSubmitting}
+                    disabled={isAuthenticating}
                 />
             </div>
-            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
-                {isSubmitting ? "Ingresando..." : "Ingresar"}
+            <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating}>
+                {isAuthenticating ? "Ingresando..." : "Ingresar"}
             </Button>
           </form>
 
@@ -163,9 +178,18 @@ function LoginContent() {
               </div>
             </div>
 
-          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isSubmitting}>
-            <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-            Continuar con Google
+          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating}>
+             {isAuthenticating ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Iniciando sesión...
+                </>
+              ) : (
+                <>
+                  <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+                  Continuar con Google
+                </>
+              )}
           </Button>
 
            <div className="mt-4 text-center text-sm text-slate-300">
@@ -175,6 +199,16 @@ function LoginContent() {
             </Link>
           </div>
         </CardContent>
+         <div className="p-4 bg-yellow-50/10 border-t border-yellow-200/20 rounded-b-lg">
+            <h4 className="font-semibold text-yellow-300 mb-2 text-sm">🔍 Estado Debug:</h4>
+            <div className="text-xs space-y-1 text-yellow-200">
+              <div>Usuario: {user?.email || '❌ No logueado'}</div>
+              <div>Loading: {loading ? '⏳ Sí' : '✅ No'}</div>
+              <div>AuthChecked: {authChecked ? '✅ Sí' : '❌ No'}</div>
+              <div>Authenticating: {isAuthenticating ? '🔄 Sí' : '✅ No'}</div>
+              <div>Has Redirected: {hasRedirected ? '✅ Sí' : '❌ No'}</div>
+            </div>
+          </div>
       </Card>
     </div>
   );
@@ -182,8 +216,8 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center">Cargando...</div>}>
-      <LoginContent />
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
+        <LoginContent />
     </Suspense>
   );
 }

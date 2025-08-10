@@ -2,88 +2,130 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth, googleProvider } from '@/lib/firebase';
 import { 
   onAuthStateChanged, 
   User,
   signOut as firebaseSignOut,
-  signInWithEmailAndPassword,
-  signInWithRedirect
+  signInWithRedirect,
+  GoogleAuthProvider
 } from 'firebase/auth';
+import { auth, googleProvider } from '@/lib/firebase';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   userRole: string | null;
   isAuthenticated: boolean;
+  isAuthenticating: boolean;
+  authChecked: boolean;
+  canAccessRole: (role: string) => boolean;
   logout: () => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<any>;
   loginWithGoogle: (role: string) => Promise<any>;
+  signInWithGoogle: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  loading: true,
-  userRole: null,
-  isAuthenticated: false,
-  logout: async () => {},
-  loginWithEmail: async () => {},
-  loginWithGoogle: async () => {},
-});
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
-  const [initialized, setInitialized] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [intendedRole, setIntendedRole] = useState<string | null>(null);
+
 
   useEffect(() => {
-    console.log('🔄 Iniciando AuthProvider...');
+    const roleParam = searchParams?.get('role');
+    if (roleParam) {
+      console.log('🎯 Rol detectado desde URL:', roleParam);
+      setIntendedRole(roleParam);
+      localStorage.setItem('userRole', roleParam);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const emergencyTimeout = setTimeout(() => {
+      if (!authChecked) {
+        console.log('🚨 TIMEOUT EMERGENCIA - Forzando fin de loading');
+        setLoading(false);
+        setIsAuthenticating(false);
+        setAuthChecked(true);
+      }
+    }, 8000); // 8 segundos
+
+    return () => clearTimeout(emergencyTimeout);
+  }, [authChecked]);
+
+
+  useEffect(() => {
+    console.log('🎯 Iniciando listener simplificado...');
     
     const unsubscribe = onAuthStateChanged(auth, 
-      (user) => {
-        console.log('👤 Estado de autenticación cambió:', {
-          user: user ? {
-            uid: user.uid,
-            email: user.email,
-          } : null,
-          timestamp: new Date().toLocaleTimeString()
-        });
-
-        setUser(user);
-        if (user) {
-          const role = localStorage.getItem('userRole') || 'asesor';
-          setUserRole(role);
+      (firebaseUser) => {
+        console.log('🔄 Auth cambió:', firebaseUser?.email || 'Sin usuario');
+        
+        setUser(firebaseUser);
+        if (firebaseUser) {
+            const savedRole = localStorage.getItem('userRole') || 'asesor';
+            setUserRole(savedRole);
         } else {
-          setUserRole(null);
+            setUserRole(null);
         }
 
         setLoading(false);
-        setInitialized(true);
-        console.log('✅ AuthContext actualizado - Loading:', false, 'Initialized:', true);
-      }, 
+        setIsAuthenticating(false);
+        setAuthChecked(true);
+      },
       (error) => {
-        console.error('❌ Error en onAuthStateChanged:', error);
+        console.error('❌ Error auth:', error);
         setUser(null);
         setLoading(false);
-        setInitialized(true);
+        setIsAuthenticating(false);
+        setAuthChecked(true);
       }
     );
 
-    const timeoutId = setTimeout(() => {
-      if (!initialized) {
-        console.log('⏰ Timeout de seguridad activado');
-        setLoading(false);
-        setInitialized(true);
-      }
-    }, 8000); // Aumentado a 8 segundos
-
     return () => {
-      console.log('🔄 Limpiando AuthProvider...');
-      clearTimeout(timeoutId);
+      console.log('🧹 Limpiando listener');
       unsubscribe();
     };
   }, []);
+
+
+  const signInWithGoogle = async () => {
+    if (isAuthenticating) return;
+    try {
+      console.log('🚀 Login simple...');
+      setIsAuthenticating(true);
+      
+      const roleToSave = intendedRole || 'asesor';
+      localStorage.setItem('userRole', roleToSave);
+      
+      await signInWithRedirect(auth, googleProvider);
+      
+    } catch (error) {
+      console.error('❌ Login error:', error);
+      setIsAuthenticating(false);
+    }
+  };
+
+
+  const logout = async () => {
+    try {
+        await firebaseSignOut(auth);
+        localStorage.removeItem('userRole');
+        setUser(null);
+        setUserRole(null);
+        router.push('/login');
+    } catch (error) {
+        console.error("Error al cerrar sesión:", error);
+    }
+  };
 
   const loginWithEmail = async (email, password) => {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -91,30 +133,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('userRole', role);
     return userCredential;
   }
+  
+  const canAccessRole = (role: string) => {
+      if (!user) return false;
+      return userRole === role;
+  }
 
-  const loginWithGoogle = async (role: string) => {
-      localStorage.setItem('userRole', role);
-      await signInWithRedirect(auth, googleProvider);
-  };
 
-  const logout = async () => {
-      try {
-          await firebaseSignOut(auth);
-          localStorage.removeItem('userRole');
-      } catch (error) {
-          console.error("Error al cerrar sesión:", error);
-          throw error;
-      }
-  };
-
-  const value = { 
-      user, 
-      loading: loading || !initialized, 
-      userRole,
-      isAuthenticated: !!user && initialized,
-      logout,
-      loginWithEmail,
-      loginWithGoogle
+  const value: AuthContextType = {
+    user,
+    loading: loading && !authChecked,
+    userRole,
+    isAuthenticated: !!user && authChecked,
+    isAuthenticating,
+    authChecked,
+    canAccessRole,
+    logout,
+    loginWithEmail,
+    loginWithGoogle: signInWithGoogle,
+    signInWithGoogle: signInWithGoogle,
   };
 
   return (
@@ -129,5 +166,5 @@ export function useAuth() {
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  return context as AuthContextType;
+  return context;
 }
