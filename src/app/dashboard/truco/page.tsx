@@ -1,229 +1,164 @@
 
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, User } from "firebase/auth";
-import { getDatabase, ref, onValue, set, push, update, off } from "firebase/database";
-import { app } from '@/lib/firebase';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { collection, addDoc, getDoc, doc, serverTimestamp } from "firebase/firestore";
+import { db } from '@/lib/firebase';
+import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from "@/hooks/use-toast";
+import { Swords, LogIn } from 'lucide-react';
 
-const auth = getAuth(app);
-const db = getDatabase(app);
-
-// --- Helper Functions ---
-function generateDeck() {
-    const suits = ["Espada", "Basto", "Oro", "Copa"];
-    const values = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
-    let deck = [];
-    for (const suit of suits) {
-        for (const value of values) {
-            deck.push(`${value} de ${suit}`);
-        }
-    }
-    // Fisher-Yates shuffle
-    for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    return deck;
-}
-
-
-// --- Main Component ---
-export default function TrucoPage() {
-    const [currentUser, setCurrentUser] = useState<User | null>(null);
-    const [currentRoomId, setCurrentRoomId] = useState<string | null>(null);
-    const [roomData, setRoomData] = useState<any>(null);
+export default function TrucoLobby() {
+    const { user, loading } = useAuth();
+    const router = useRouter();
+    const { toast } = useToast();
     const [roomIdInput, setRoomIdInput] = useState('');
+    const [isCreating, setIsCreating] = useState(false);
+    const [isJoining, setIsJoining] = useState(false);
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, user => {
-            setCurrentUser(user);
-        });
-        return () => unsubscribe();
-    }, []);
-
-    useEffect(() => {
-        if (!currentRoomId) {
-            setRoomData(null);
+    const handleCreateRoom = async () => {
+        if (!user) {
+            toast({
+                variant: "destructive",
+                title: "No estás autenticado",
+                description: "Por favor, inicia sesión para crear una sala."
+            });
             return;
         }
 
-        const roomRef = ref(db, `rooms/${currentRoomId}`);
-        const listener = onValue(roomRef, snapshot => {
-            const data = snapshot.val();
-            if (data) {
-                setRoomData(data);
-            } else {
-                // Room was deleted or doesn't exist
-                setCurrentRoomId(null);
-                setRoomData(null);
-                alert("La sala ya no existe.");
-            }
-        });
-
-        // Cleanup listener on component unmount or when leaving room
-        return () => off(roomRef, 'value', listener);
-
-    }, [currentRoomId]);
-
-    const handleLogin = async () => {
+        setIsCreating(true);
         try {
-            const provider = new GoogleAuthProvider();
-            await signInWithPopup(auth, provider);
+            const newRoom = {
+                jugadores: [],
+                cartasRepartidas: {},
+                cartasMesa: [],
+                turnoActual: null,
+                rondaActual: 1,
+                puntajes: { pareja1: 0, pareja2: 0 },
+                estadoPartida: "esperando",
+                manoActual: 0,
+                createdAt: serverTimestamp(),
+            };
+            const docRef = await addDoc(collection(db, "partidas"), newRoom);
+            toast({
+                title: "Sala de Truco creada",
+                description: `ID de la sala: ${docRef.id}`
+            });
+            router.push(`/dashboard/truco/${docRef.id}`);
         } catch (error) {
-            console.error("Error during Google sign-in:", error);
+            console.error("Error creating Truco room: ", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "No se pudo crear la sala de Truco."
+            });
+            setIsCreating(false);
         }
     };
 
-    const handleLogout = async () => {
-        if(currentRoomId && currentUser) {
-            // Remove player from room on logout
-            const playerRef = ref(db, `rooms/${currentRoomId}/players/${currentUser.uid}`);
-            remove(playerRef);
+    const handleJoinRoom = async () => {
+        if (!roomIdInput.trim()) {
+            toast({
+                variant: "destructive",
+                title: "ID de sala inválido",
+                description: "Por favor, ingresa un ID de sala para unirte."
+            });
+            return;
         }
-        await signOut(auth);
-        setCurrentRoomId(null);
-    };
 
-    const handleCreateRoom = () => {
-        if (!currentUser) return;
-        const newRoomRef = push(ref(db, "rooms"));
-        const newRoomId = newRoomRef.key;
-        if (!newRoomId) return;
+        setIsJoining(true);
+        try {
+            const roomDoc = doc(db, "partidas", roomIdInput.trim());
+            const docSnap = await getDoc(roomDoc);
 
-        set(newRoomRef, {
-            players: { [currentUser.uid]: currentUser.displayName },
-            gameState: "waiting",
-            deck: [],
-            currentTurn: null,
-            hands: {}
-        }).then(() => {
-            setCurrentRoomId(newRoomId);
-        });
-    };
-
-    const handleJoinRoom = () => {
-        if (!currentUser || !roomIdInput) return;
-        
-        const roomRef = ref(db, `rooms/${roomIdInput}`);
-        onValue(roomRef, (snapshot) => {
-            if (snapshot.exists()) {
-                const playerRef = ref(db, `rooms/${roomIdInput}/players/${currentUser.uid}`);
-                set(playerRef, currentUser.displayName);
-                setCurrentRoomId(roomIdInput);
+            if (docSnap.exists()) {
+                toast({
+                    title: "Uniéndote a la sala...",
+                });
+                router.push(`/dashboard/truco/${roomIdInput.trim()}`);
             } else {
-                alert("No se encontró ninguna sala con ese ID.");
+                toast({
+                    variant: "destructive",
+                    title: "Sala no encontrada",
+                    description: "No se encontró ninguna sala con ese ID. Verifica que sea correcto.",
+                });
+                 setIsJoining(false);
             }
-        }, { onlyOnce: true });
-    };
-    
-    const handleLeaveRoom = () => {
-        if (!currentUser || !currentRoomId) return;
-        const playerRef = ref(db, `rooms/${currentRoomId}/players/${currentUser.uid}`);
-        remove(playerRef);
-        setCurrentRoomId(null);
-    };
-
-    const handleDealCards = () => {
-        if (!currentRoomId || !roomData?.players) return;
-
-        const playerIds = Object.keys(roomData.players);
-        // Only allow dealing if there are players
-        if(playerIds.length === 0) return;
-
-        const deck = generateDeck();
-        const hands: { [key: string]: string[] } = {};
-
-        playerIds.forEach(playerId => {
-            hands[playerId] = deck.splice(0, 3);
-        });
-
-        update(ref(db, `rooms/${currentRoomId}`), {
-            deck,
-            hands,
-            gameState: "playing"
-        });
+        } catch (error) {
+            console.error("Error joining room:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Ocurrió un error al intentar unirse a la sala.",
+            });
+            setIsJoining(false);
+        }
     };
 
-    // --- Render Logic ---
-    if (!currentUser) {
+    if (loading) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-slate-900 text-white">
-                <Card className="text-center">
-                    <CardHeader>
-                        <CardTitle>Iniciar Sesión en EncaTruco</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <Button onClick={handleLogin}>Login con Google</Button>
-                    </CardContent>
-                </Card>
-            </div>
-        );
+          <div className="flex items-center justify-center h-full">
+            <p>Cargando...</p>
+          </div>
+        )
     }
-    
-    const myHand = (currentUser && currentRoomId && roomData?.hands) ? roomData.hands[currentUser.uid] : [];
 
     return (
-        <div className="min-h-screen bg-slate-900 text-white p-4">
-            <header className="flex justify-between items-center mb-6">
-                <p>Hola, {currentUser.displayName}</p>
-                <Button onClick={handleLogout} variant="destructive">Salir</Button>
-            </header>
+        <div className="flex items-center justify-center h-full">
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Swords />
+                        Salas de EncaTruco
+                    </CardTitle>
+                    <CardDescription>
+                        Creá una sala nueva para jugar con tus colegas o unite a una existente.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Button 
+                        onClick={handleCreateRoom} 
+                        className="w-full"
+                        disabled={isCreating || isJoining}
+                    >
+                        {isCreating ? "Creando sala..." : "Crear Sala Nueva"}
+                    </Button>
+                    
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-card px-2 text-muted-foreground">
+                                O
+                            </span>
+                        </div>
+                    </div>
 
-            {!currentRoomId ? (
-                <Card>
-                    <CardHeader><CardTitle>Salas de Juego</CardTitle></CardHeader>
-                    <CardContent className="space-y-4">
-                        <Button onClick={handleCreateRoom} className="w-full">Crear Sala Nueva</Button>
-                        <div className="flex items-center gap-2">
+                    <div className="space-y-2">
+                         <div className="flex items-center gap-2">
                             <Input 
                                 type="text"
                                 value={roomIdInput}
                                 onChange={(e) => setRoomIdInput(e.target.value)}
-                                placeholder="ID de Sala para unirse"
+                                placeholder="Ingresá el ID de la sala"
+                                disabled={isJoining || isCreating}
                             />
-                            <Button onClick={handleJoinRoom}>Unirse</Button>
+                            <Button 
+                                onClick={handleJoinRoom}
+                                disabled={isJoining || isCreating || !roomIdInput}
+                            >
+                                <LogIn className="h-4 w-4 mr-2" />
+                                {isJoining ? "Uniéndote..." : "Unirse"}
+                            </Button>
                         </div>
-                    </CardContent>
-                </Card>
-            ) : (
-                <Card>
-                    <CardHeader>
-                        <div className="flex justify-between items-center">
-                            <CardTitle>Sala: {currentRoomId}</CardTitle>
-                            <Button onClick={handleLeaveRoom} variant="secondary">Salir de la Sala</Button>
-                        </div>
-                    </CardHeader>
-                    <CardContent>
-                        <div>
-                            <h3 className="font-bold mb-2">Jugadores:</h3>
-                            <ul className="list-disc list-inside mb-4">
-                                {roomData?.players && Object.values(roomData.players).map((name: any, index: number) => (
-                                    <li key={index}>{name}</li>
-                                ))}
-                            </ul>
-                        </div>
-                        <div>
-                            <Button onClick={handleDealCards} className="mb-4">Repartir Cartas</Button>
-                            <h3 className="font-bold mb-2">Tu Mano:</h3>
-                            <div className="flex gap-2">
-                                {myHand && myHand.length > 0 ? (
-                                    myHand.map((card: string, index: number) => (
-                                       <div key={index} className="border border-white p-2 rounded bg-slate-700 min-w-[80px] text-center">
-                                            {card}
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p className="text-muted-foreground">Esperando que repartan las cartas...</p>
-                                )}
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            )}
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     );
 }
