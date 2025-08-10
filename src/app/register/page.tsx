@@ -146,7 +146,7 @@ function RegisterForm({ role }: { role: string }) {
 
 function RegisterPageContent() {
     const searchParams = useSearchParams();
-    const role = searchParams.get('role') || 'asesor';
+    const role = searchParams ? (searchParams.get('role') || 'asesor') : 'asesor';
     return <RegisterForm role={role} />;
 }
 
