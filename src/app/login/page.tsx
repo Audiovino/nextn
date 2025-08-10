@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import React, { Suspense, useEffect, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 
 function LoginContent() {
@@ -216,8 +216,10 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
-        <LoginContent />
-    </Suspense>
+    <AuthProvider>
+        <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
+            <LoginContent />
+        </Suspense>
+    </AuthProvider>
   );
 }
