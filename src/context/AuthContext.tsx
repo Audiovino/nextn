@@ -7,7 +7,8 @@ import {
   User,
   signOut as firebaseSignOut,
   signInWithRedirect,
-  GoogleAuthProvider
+  GoogleAuthProvider,
+  signInWithEmailAndPassword
 } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -127,7 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const loginWithEmail = async (email, password) => {
+  const loginWithEmail = async (email: string, password: string) => {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     const role = email.includes('encargado') ? 'encargado' : 'asesor';
     localStorage.setItem('userRole', role);
