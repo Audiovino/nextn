@@ -1,53 +1,43 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
+import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { 
+  signInWithPopup, 
+  signInWithRedirect,
+  getRedirectResult,
+  GoogleAuthProvider, 
+  onAuthStateChanged 
+} from 'firebase/auth';
+import { auth } from '../../lib/firebase';
+import { useAuth } from "@/context/AuthContext";
+import Link from "next/link";
 import { Home } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import React, { Suspense, useEffect, useState } from "react";
-import { AuthProvider, useAuth } from "@/context/AuthContext";
+import Image from "next/image";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 
 function LoginContent() {
-  const router = useRouter();
-  const { toast } = useToast();
   const { user, loading, loginWithEmail, loginWithGoogle, userRole, isAuthenticating, authChecked } = useAuth();
-  const [email, setEmail] = React.useState("");
-  const [password, setPassword] = React.useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [hasRedirected, setHasRedirected] = useState(false);
+  const router = useRouter();
   const searchParams = useSearchParams();
+  const { toast } = useToast();
 
-  // Redirección post-login
   useEffect(() => {
     const roleParam = searchParams?.get('role');
     
-    console.log('📱 Login Estado:', {
-      user: user?.email || 'none',
-      loading,
-      authChecked,
-      roleParam,
-      hasRedirected
-    });
-
     if (user && authChecked && !loading && !hasRedirected) {
-      console.log('✅ Ejecutando redirección...');
       setHasRedirected(true);
       
       const targetRole = userRole || roleParam;
       const redirectPath = targetRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
       
-      console.log(`🎯 Redirigiendo a ${redirectPath}`);
       router.push(redirectPath);
     }
   }, [user, loading, authChecked, router, userRole, searchParams, hasRedirected]);
@@ -71,7 +61,6 @@ function LoginContent() {
     e.preventDefault();
     try {
         await loginWithEmail(email, password);
-        // La redirección se maneja en el useEffect
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({
@@ -82,7 +71,6 @@ function LoginContent() {
     }
   }
 
-  // Estado de carga inicial
   if (loading && !authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
@@ -94,7 +82,6 @@ function LoginContent() {
     );
   }
 
-  // Estado de redirección
   if (user && (hasRedirected || !loading)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
