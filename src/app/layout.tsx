@@ -1,31 +1,52 @@
+'use client';
 
-import type { Metadata } from 'next';
+import { useEffect } from 'react';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
-import Link from 'next/link';
-import { Home } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { HomeButton } from '@/components/HomeButton';
 
-export const metadata: Metadata = {
-  title: 'Encaprop - Conectando Oportunidades Inmobiliarias',
-  description: 'Plataforma para asesores inmobiliarios que buscan propietarios para captar oportunidades en venta. Conectamos edificios, encargados y profesionales del rubro.',
-  keywords: 'mercado inmobiliario, captar propiedades, asesores inmobiliarios, vender propiedad, desarrolladores, encargados de edificio',
-  verification: {
-    google: 'AQUI_TU_CODIGO_DE_VERIFICACION',
-  },
-};
+export default function RootLayout({ children }: { children: React.ReactNode; }) {
+  useEffect(() => {
+    // Limpiar atributos de extensiones del navegador
+    const cleanBrowserExtensions = () => {
+      const html = document.documentElement;
+      
+      // Remover atributos de Language Tool y otras extensiones
+      html.removeAttribute('data-lt-installed');
+      html.removeAttribute('data-grammarly-shadow-root');
+      html.removeAttribute('data-new-gr-c-s-check-loaded');
+      html.removeAttribute('data-gr-ext-installed');
+      
+      // También limpiar el body
+      const body = document.body;
+      if (body) {
+        body.removeAttribute('data-lt-installed');
+        body.removeAttribute('data-grammarly-shadow-root');
+      }
+    };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+    // Ejecutar inmediatamente
+    cleanBrowserExtensions();
+
+    // Observar cambios en el DOM
+    const observer = new MutationObserver(() => {
+      cleanBrowserExtensions();
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-lt-installed', 'data-grammarly-shadow-root']
+    });
+
+    // Cleanup
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <html lang="en">
+    <html lang="es" suppressHydrationWarning={true}>
       <head>
-        <meta charSet="UTF-8" />
-        <meta name="google-site-verification" content="AQUI_TU_CODIGO_DE_VERIFICACION" />
+        <title>EncaProp</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
