@@ -56,6 +56,7 @@ export default function TrucoLobby() {
                 title: "Error",
                 description: "No se pudo crear la sala de Truco."
             });
+        } finally {
             setIsCreating(false);
         }
     };
