@@ -9,6 +9,7 @@ import {
   signInWithRedirect,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
+  signInWithPopup,
 } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -24,7 +25,7 @@ interface AuthContextType {
   logout: () => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<any>;
   loginWithGoogle: (role: string) => Promise<any>;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: () => Promise<any>; // Changed to return promise
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -77,14 +78,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setUserRole(null);
         }
         setLoading(false);
-        setIsAuthenticating(false);
+        setIsAuthenticating(false); // Make sure to stop authenticating state
         setAuthChecked(true);
       },
       (error) => {
         console.error("❌ Error auth:", error);
         setUser(null);
         setLoading(false);
-        setIsAuthenticating(false);
+        setIsAuthenticating(false); // Stop on error too
         setAuthChecked(true);
       }
     );
@@ -96,39 +97,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithGoogle = async () => {
     if (isAuthenticating) return;
+    
+    setIsAuthenticating(true);
+    const roleToSave = intendedRole || "asesor";
+    localStorage.setItem("userRole", roleToSave);
+    
+    const provider = new GoogleAuthProvider();
+    provider.addScope("profile");
+    provider.addScope("email");
+
     try {
-      console.log("🚀 Login con Google...");
-      setIsAuthenticating(true);
-      const roleToSave = intendedRole || "asesor";
-      localStorage.setItem("userRole", roleToSave);
-      await signInWithRedirect(auth, googleProvider);
+      // This function now returns the result, so LoginPage can handle it.
+      const result = await signInWithPopup(auth, provider); 
+      setIsAuthenticating(false); // Reset on success
+      return result;
     } catch (error) {
-      console.error("❌ Login error:", error);
-      setIsAuthenticating(false);
+      setIsAuthenticating(false); // Reset on failure
+      throw error; // Rethrow so the calling component can handle it
     }
   };
 
   const logout = async () => {
+    setLoading(true);
     try {
       await firebaseSignOut(auth);
       localStorage.removeItem("userRole");
       setUser(null);
       setUserRole(null);
+      setLoading(false);
       router.push("/login");
     } catch (error) {
       console.error("Error al cerrar sesión:", error);
+      setLoading(false);
     }
   };
 
   const loginWithEmail = async (email: string, password: string) => {
-    const userCredential = await signInWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-    const role = email.includes("encargado") ? "encargado" : "asesor";
-    localStorage.setItem("userRole", role);
-    return userCredential;
+    setIsAuthenticating(true);
+    try {
+      const userCredential = await signInWithEmailAndPassword(
+        auth,
+        email,
+        password
+      );
+      const role = email.includes("encargado") ? "encargado" : "asesor";
+      localStorage.setItem("userRole", role);
+      setIsAuthenticating(false);
+      return userCredential;
+    } catch(error) {
+      setIsAuthenticating(false);
+      throw error;
+    }
   };
 
   const canAccessRole = (role: string) => {
@@ -150,15 +169,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signInWithGoogle: signInWithGoogle,
   };
 
-  return (
-    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider");
+    throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
 }

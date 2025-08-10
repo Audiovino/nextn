@@ -12,10 +12,11 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { AuthProvider } from "@/context/AuthContext";
 
 
 function LoginContent() {
-  const { user, loading, loginWithEmail, loginWithGoogle, userRole, isAuthenticating, authChecked } = useAuth();
+  const { user, loading, loginWithEmail, signInWithGoogle, userRole, isAuthenticating, authChecked } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [hasRedirected, setHasRedirected] = useState(false);
@@ -38,15 +39,32 @@ function LoginContent() {
   
 
   const handleGoogleSignIn = async () => {
-    const roleFromQuery = searchParams.get('role') || 'asesor';
     try {
-        await loginWithGoogle(roleFromQuery);
-    } catch (error) {
-        console.error("Google Sign In Error: ", error);
+        const result = await signInWithGoogle();
+        if (result.user) {
+            console.log("✅ Autenticación exitosa:", result.user);
+            toast({
+                title: "¡Bienvenido/a!",
+                description: "Has iniciado sesión correctamente.",
+            });
+        }
+    } catch (error: any) {
+        let description = "Ocurrió un error al intentar iniciar sesión. Por favor, intentá de nuevo.";
+        switch (error.code) {
+            case "auth/popup-blocked":
+                description = "El navegador bloqueó la ventana emergente. Por favor, habilítala para este sitio.";
+                break;
+            case "auth/popup-closed-by-user":
+                description = "El proceso de inicio de sesión fue cancelado.";
+                break;
+            case "auth/network-request-failed":
+                description = "Error de red. Por favor, verificá tu conexión a internet.";
+                break;
+        }
         toast({
             variant: "destructive",
             title: "Error de autenticación",
-            description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
+            description: description,
         });
     }
   };
@@ -55,6 +73,10 @@ function LoginContent() {
     e.preventDefault();
     try {
         await loginWithEmail(email, password);
+        toast({
+            title: "¡Bienvenido/a!",
+            description: "Has iniciado sesión correctamente.",
+        });
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({
@@ -76,7 +98,7 @@ function LoginContent() {
     );
   }
 
-  if (user && (hasRedirected || !loading)) {
+  if (user && (hasRedirected || !authChecked)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
@@ -180,16 +202,6 @@ function LoginContent() {
             </Link>
           </div>
         </CardContent>
-         <div className="p-4 bg-yellow-50/10 border-t border-yellow-200/20 rounded-b-lg">
-            <h4 className="font-semibold text-yellow-300 mb-2 text-sm">🔍 Estado Debug:</h4>
-            <div className="text-xs space-y-1 text-yellow-200">
-              <div>Usuario: {user?.email || '❌ No logueado'}</div>
-              <div>Loading: {loading ? '⏳ Sí' : '✅ No'}</div>
-              <div>AuthChecked: {authChecked ? '✅ Sí' : '❌ No'}</div>
-              <div>Authenticating: {isAuthenticating ? '🔄 Sí' : '✅ No'}</div>
-              <div>Has Redirected: {hasRedirected ? '✅ Sí' : '❌ No'}</div>
-            </div>
-          </div>
       </Card>
     </div>
   );
@@ -198,7 +210,9 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
+      <AuthProvider>
         <LoginContent />
+      </AuthProvider>
     </Suspense>
   );
 }
