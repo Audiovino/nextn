@@ -20,7 +20,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useSimpleAuth } from "@/hooks/useSimpleAuth";
+import { useAuth } from "@/context/AuthContext";
 
 
 const noticeSchema = z.object({
@@ -311,7 +311,7 @@ function CreateNoticeDialog({
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
   const router = useRouter();
-  const { user, loading, userRole } = useSimpleAuth();
+  const { user, loading, userRole } = useAuth();
   
   React.useEffect(() => {
     // Solo redirigir si ya terminó la carga de autenticación

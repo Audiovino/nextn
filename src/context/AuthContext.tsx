@@ -1,3 +1,4 @@
+
 // src/context/AuthContext.tsx
 "use client";
 
@@ -47,17 +48,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     return () => unsubscribe();
   }, []);
-
-  const loginWithGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    const isFirebaseStudio = window.location.hostname.includes('cloudworkstations.dev') || window.location.hostname.includes('firebase.google.com');
-
-    if (isFirebaseStudio) {
-      await signInWithRedirect(auth, provider);
-    } else {
-      await signInWithPopup(auth, provider);
-    }
-  };
 
   const value = { 
       user, 

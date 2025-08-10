@@ -22,7 +22,7 @@ import Link from "next/link";
 import InstagramToolModal from '@/components/modals/InstagramToolModal';
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { useSimpleAuth } from "@/hooks/useSimpleAuth";
+import { useAuth } from "@/context/AuthContext";
 
 
 // Simulating a logged-in user ID. In a real app, this would come from an auth context.
@@ -205,7 +205,7 @@ export default function AsesorDashboard() {
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
   const [showInstagramTool, setShowInstagramTool] = useState(false);
-  const { user, loading, userRole } = useSimpleAuth();
+  const { user, loading, userRole } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
