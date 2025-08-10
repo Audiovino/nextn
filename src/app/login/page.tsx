@@ -3,15 +3,7 @@
 
 import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { 
-  signInWithPopup, 
-  signInWithRedirect,
-  getRedirectResult,
-  GoogleAuthProvider, 
-  onAuthStateChanged 
-} from 'firebase/auth';
-import { auth } from '../../lib/firebase';
-import { useAuth, AuthProvider } from "@/context/AuthContext";
+import { useAuth } from "@/context/AuthContext";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import Image from "next/image";
@@ -205,10 +197,8 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <AuthProvider>
-      <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
-          <LoginContent />
-      </Suspense>
-    </AuthProvider>
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
+        <LoginContent />
+    </Suspense>
   );
 }

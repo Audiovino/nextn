@@ -4,6 +4,8 @@ import { useEffect } from 'react';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { HomeButton } from '@/components/HomeButton';
+import { AuthProvider } from '@/context/AuthContext';
+
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
   useEffect(() => {
@@ -57,9 +59,11 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
         className="font-body antialiased"
         suppressHydrationWarning={true}
       >
-        {children}
-        <Toaster />
-        <HomeButton />
+        <AuthProvider>
+          {children}
+          <Toaster />
+          <HomeButton />
+        </AuthProvider>
       </body>
     </html>
   );

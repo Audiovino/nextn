@@ -1,4 +1,4 @@
-import { useAuth as useRealAuth } from '@/context/AuthContext';
+import { useAuth } from '@/context/AuthContext';
 
 export function useSimpleAuth() {
   const { 
@@ -10,8 +10,9 @@ export function useSimpleAuth() {
     loginWithGoogle,
     isAuthenticating,
     canAccessRole,
+    isAuthenticated,
     authChecked
-  } = useRealAuth();
+  } = useAuth();
 
   return { 
     user, 
@@ -22,6 +23,7 @@ export function useSimpleAuth() {
     loginWithGoogle,
     isAuthenticating,
     canAccessRole,
+    isAuthenticated,
     authChecked
   };
 }
