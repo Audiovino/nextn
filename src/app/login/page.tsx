@@ -206,9 +206,9 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <AuthProvider>
-        <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
-            <LoginContent />
-        </Suspense>
+      <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
+          <LoginContent />
+      </Suspense>
     </AuthProvider>
   );
 }
