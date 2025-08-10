@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,42 +16,43 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import React, { Suspense } from "react";
-import { useSimpleAuth } from "@/hooks/useSimpleAuth";
+import React, { Suspense, useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, loading, loginWithEmail, loginWithGoogle } = useSimpleAuth();
+  const { user, loading, loginWithEmail, loginWithGoogle, userRole } = useAuth();
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const searchParams = useSearchParams();
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (!loading && user) {
-        const role = localStorage.getItem('userRole');
+        const role = userRole || (user.email.includes('encargado') ? 'encargado' : 'asesor');
+        console.log(`Redirecting user with role: ${role}`);
         const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
         router.push(redirectPath);
     }
-  }, [user, loading, router]);
+  }, [user, loading, userRole, router]);
 
-
-  const handleSuccess = () => {
+  const handleSuccess = (role: string) => {
     toast({
         title: "¡Bienvenido/a de nuevo!",
         description: "Has iniciado sesión correctamente.",
     });
-    // La redirección se maneja en el useEffect
+    const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+    router.push(redirectPath);
   };
 
   const handleGoogleSignIn = async () => {
     setIsSubmitting(true);
+    const roleFromQuery = searchParams.get('role') || 'asesor';
     try {
-        // Establecer el rol antes de iniciar el proceso de login
-        localStorage.setItem('userRole', 'asesor');
-        await loginWithGoogle();
-        // Con redirect, no necesitamos llamar a handleSuccess aquí.
+        await loginWithGoogle(roleFromQuery);
+        // La redirección se maneja en el useEffect
     } catch (error) {
         console.error("Google Sign In Error: ", error);
         toast({
@@ -67,8 +68,10 @@ function LoginContent() {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-        await loginWithEmail(email, password);
-        handleSuccess();
+        const userCredential = await loginWithEmail(email, password);
+        // Email determina el rol para este login
+        const role = email.includes('encargado') ? 'encargado' : 'asesor';
+        handleSuccess(role);
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({

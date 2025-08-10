@@ -2,11 +2,13 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { auth } from '@/lib/firebase';
+import { auth, googleProvider } from '@/lib/firebase';
 import { 
   onAuthStateChanged, 
   User,
   signOut as firebaseSignOut,
+  signInWithEmailAndPassword,
+  signInWithRedirect
 } from 'firebase/auth';
 
 interface AuthContextType {
@@ -15,6 +17,8 @@ interface AuthContextType {
   userRole: string | null;
   isAuthenticated: boolean;
   logout: () => Promise<void>;
+  loginWithEmail: (email: string, pass: string) => Promise<any>;
+  loginWithGoogle: (role: string) => Promise<any>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -23,6 +27,8 @@ const AuthContext = createContext<AuthContextType>({
   userRole: null,
   isAuthenticated: false,
   logout: async () => {},
+  loginWithEmail: async () => {},
+  loginWithGoogle: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -70,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLoading(false);
         setInitialized(true);
       }
-    }, 5000);
+    }, 8000); // Aumentado a 8 segundos
 
     return () => {
       console.log('🔄 Limpiando AuthProvider...');
@@ -78,6 +84,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       unsubscribe();
     };
   }, []);
+
+  const loginWithEmail = async (email, password) => {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const role = email.includes('encargado') ? 'encargado' : 'asesor';
+    localStorage.setItem('userRole', role);
+    return userCredential;
+  }
+
+  const loginWithGoogle = async (role: string) => {
+      localStorage.setItem('userRole', role);
+      await signInWithRedirect(auth, googleProvider);
+  };
 
   const logout = async () => {
       try {
@@ -94,7 +112,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       loading: loading || !initialized, 
       userRole,
       isAuthenticated: !!user && initialized,
-      logout
+      logout,
+      loginWithEmail,
+      loginWithGoogle
   };
 
   return (
@@ -109,5 +129,5 @@ export function useAuth() {
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  return context;
+  return context as AuthContextType;
 }
