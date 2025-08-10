@@ -225,7 +225,7 @@ function CreateNoticeDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
           <Button className="w-full sm:w-auto">
               <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla

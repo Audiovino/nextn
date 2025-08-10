@@ -12,40 +12,11 @@ import {
   User,
   signOut
 } from 'firebase/auth';
+import { useAuth } from '@/context/AuthContext';
+
 
 export function useSimpleAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [userRole, setUserRole] = useState<string | null>(null);
-  
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setUser(user);
-       if (user) {
-        const role = localStorage.getItem('userRole') || 'asesor';
-        setUserRole(role);
-      } else {
-        setUserRole(null);
-      }
-      setLoading(false);
-    });
-
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result) {
-          setUser(result.user);
-          const role = localStorage.getItem('userRole') || 'asesor';
-          setUserRole(role);
-          setLoading(false);
-        }
-      })
-      .catch((error) => {
-        console.error("Error al procesar resultado de Google:", error);
-        setLoading(false);
-      });
-
-    return () => unsubscribe();
-  }, []);
+  const { user, loading, userRole, logout: contextLogout } = useAuth();
 
   const loginWithEmail = async (email, password) => {
     try {
@@ -68,14 +39,9 @@ export function useSimpleAuth() {
     }
   };
 
-    const logout = async () => {
-        try {
-            await signOut(auth);
-        } catch (error) {
-            console.error("Error al cerrar sesión:", error);
-            throw error;
-        }
-    };
+  const logout = async () => {
+      await contextLogout();
+  };
 
 
   return { user, loading, userRole, loginWithEmail, loginWithGoogle, logout };

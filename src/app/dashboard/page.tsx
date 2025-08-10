@@ -216,7 +216,7 @@ export default function AsesorDashboard() {
         return;
       }
       if (userRole !== 'asesor') {
-         router.push('/login'); // O a una página de no autorizado
+         router.push('/dashboard/manager'); // O a una página de no autorizado
       }
     }
   }, [user, loading, userRole, router]);

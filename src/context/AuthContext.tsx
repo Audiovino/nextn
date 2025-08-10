@@ -5,7 +5,8 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { 
   onAuthStateChanged, 
-  User
+  User,
+  signOut as firebaseSignOut,
 } from 'firebase/auth';
 
 interface AuthContextType {
@@ -13,6 +14,7 @@ interface AuthContextType {
   loading: boolean;
   userRole: string | null;
   isAuthenticated: boolean;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -20,6 +22,7 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   userRole: null,
   isAuthenticated: false,
+  logout: async () => {},
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -76,11 +79,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const logout = async () => {
+      try {
+          await firebaseSignOut(auth);
+          localStorage.removeItem('userRole');
+      } catch (error) {
+          console.error("Error al cerrar sesión:", error);
+          throw error;
+      }
+  };
+
   const value = { 
       user, 
       loading: loading || !initialized, 
       userRole,
-      isAuthenticated: !!user && initialized
+      isAuthenticated: !!user && initialized,
+      logout
   };
 
   return (

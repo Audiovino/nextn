@@ -30,7 +30,7 @@ import { usePathname } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
 import React from "react"
-import { AuthProvider } from "@/context/AuthContext"
+import { AuthProvider, useAuth } from "@/context/AuthContext"
 
 function IsActiveProvider({
   children,
@@ -52,9 +52,16 @@ function DashboardLayoutContent({
   children: React.ReactNode
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
+  const { logout } = useAuth();
+  
   const closeSidebar = () => {
     setOpen(false)
     setOpenMobile(false)
+  }
+
+  const handleLogout = async () => {
+    closeSidebar();
+    await logout();
   }
   
   return (
@@ -155,7 +162,7 @@ function DashboardLayoutContent({
               </IsActiveProvider>
             </SidebarMenuItem>
              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Cerrar Sesión" onClick={closeSidebar}>
+                <SidebarMenuButton asChild tooltip="Cerrar Sesión" onClick={handleLogout}>
                   <Link href="/login" className="flex items-center gap-2">
                       <LogOut />
                       <span>Cerrar Sesión</span>
