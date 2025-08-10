@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Suspense, useState, useEffect } from "react";
@@ -10,7 +11,7 @@ import {
   onAuthStateChanged 
 } from 'firebase/auth';
 import { auth } from '../../lib/firebase';
-import { useAuth } from "@/context/AuthContext";
+import { useAuth, AuthProvider } from "@/context/AuthContext";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import Image from "next/image";
@@ -18,6 +19,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { useToast } from "@/hooks/use-toast";
 
 
 function LoginContent() {
