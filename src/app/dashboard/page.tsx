@@ -289,7 +289,7 @@ export default function AsesorDashboard() {
     );
   }
 
-  if (!user) {
+  if (!user || userRole !== 'asesor') {
     return null; // The redirect is handled in the effect
   }
 

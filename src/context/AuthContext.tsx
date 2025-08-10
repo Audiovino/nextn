@@ -1,4 +1,3 @@
-
 // src/context/AuthContext.tsx
 "use client";
 
@@ -6,53 +5,82 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { auth } from '@/lib/firebase';
 import { 
   onAuthStateChanged, 
-  signInWithEmailAndPassword, 
-  signInWithPopup, 
-  GoogleAuthProvider,
-  signOut,
-  User,
-  getRedirectResult,
-  signInWithRedirect
+  User
 } from 'firebase/auth';
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   userRole: string | null;
+  isAuthenticated: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   userRole: null,
+  isAuthenticated: false,
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setUser(user);
-      
-      if (user) {
-        const role = localStorage.getItem('userRole') || 'asesor';
-        setUserRole(role);
-      } else {
-        setUserRole(null);
-      }
-      
-      setLoading(false);
-    });
+    console.log('🔄 Iniciando AuthProvider...');
+    
+    const unsubscribe = onAuthStateChanged(auth, 
+      (user) => {
+        console.log('👤 Estado de autenticación cambió:', {
+          user: user ? {
+            uid: user.uid,
+            email: user.email,
+          } : null,
+          timestamp: new Date().toLocaleTimeString()
+        });
 
-    return () => unsubscribe();
+        setUser(user);
+        if (user) {
+          const role = localStorage.getItem('userRole') || 'asesor';
+          setUserRole(role);
+        } else {
+          setUserRole(null);
+        }
+
+        setLoading(false);
+        setInitialized(true);
+        console.log('✅ AuthContext actualizado - Loading:', false, 'Initialized:', true);
+      }, 
+      (error) => {
+        console.error('❌ Error en onAuthStateChanged:', error);
+        setUser(null);
+        setLoading(false);
+        setInitialized(true);
+      }
+    );
+
+    const timeoutId = setTimeout(() => {
+      if (!initialized) {
+        console.log('⏰ Timeout de seguridad activado');
+        setLoading(false);
+        setInitialized(true);
+      }
+    }, 5000);
+
+    return () => {
+      console.log('🔄 Limpiando AuthProvider...');
+      clearTimeout(timeoutId);
+      unsubscribe();
+    };
   }, []);
 
   const value = { 
       user, 
-      loading, 
-      userRole
+      loading: loading || !initialized, 
+      userRole,
+      isAuthenticated: !!user && initialized
   };
 
   return (
