@@ -1,21 +1,20 @@
 
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import { db, auth } from "@/lib/firebase";
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import { db } from "@/lib/firebase";
 import {
   doc,
   onSnapshot,
   updateDoc,
   getDoc,
   arrayUnion,
-  serverTimestamp
 } from "firebase/firestore";
 import { useParams, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Swords, User, Users, Hourglass } from "lucide-react";
+import { Swords, User, Users, Hourglass, LogIn } from "lucide-react";
 
 const TIEMPO_MEZCLADO_MS = 2000;
 
@@ -46,31 +45,52 @@ export default function TrucoSala() {
   const { user: authUser, loading: authLoading } = useAuth();
 
   const [partida, setPartida] = useState<any>(null);
+  const [loadingSala, setLoadingSala] = useState(true);
   const [cartasMano, setCartasMano] = useState<string[]>([]);
   const shuffleTimeout = useRef<NodeJS.Timeout | null>(null);
+  
+  const unirseSala = useCallback(async () => {
+    if (!authUser || !partidaId || !partida) return;
+    
+    const estaEnSala = partida.jugadores.some((j: any) => j.id === authUser.uid);
+    if (estaEnSala) return;
 
-  useEffect(() => {
-    if (authLoading) return;
-    if (!authUser) {
-      router.push("/login");
+    if (partida.jugadores.length >= 4) {
+      alert("Sala llena");
+      router.push("/dashboard/truco");
       return;
     }
+    
+    const parejaAsignada = partida.jugadores.length % 2 === 0 ? 1 : 2;
+    const nuevoJugador = {
+      id: authUser.uid,
+      nombre: authUser.email?.split('@')[0] || `Jugador${partida.jugadores.length + 1}`,
+      pareja: parejaAsignada,
+    };
+    
+    const partidaDoc = doc(db, "partidas", partidaId);
+    await updateDoc(partidaDoc, {
+      jugadores: arrayUnion(nuevoJugador),
+    });
 
-    if (!partidaId) return;
+  }, [authUser, partidaId, partida, router]);
+
+  useEffect(() => {
+    if (authLoading || !partidaId || !authUser) return;
+
+    setLoadingSala(true);
     const partidaDoc = doc(db, "partidas", partidaId);
 
     const unsubscribe = onSnapshot(partidaDoc, (docSnap) => {
       if (!docSnap.exists()) {
         alert("La sala no existe");
-        router.push("/dashboard");
+        router.push("/dashboard/truco");
         return;
       }
       const data = docSnap.data();
       setPartida(data);
-
-      if (authUser?.uid) {
-        setCartasMano(data.cartasRepartidas?.[authUser.uid] || []);
-      }
+      setCartasMano(data.cartasRepartidas?.[authUser.uid] || []);
+      setLoadingSala(false);
     });
 
     return () => {
@@ -79,38 +99,6 @@ export default function TrucoSala() {
     };
   }, [partidaId, authUser, authLoading, router]);
 
-  useEffect(() => {
-    async function unirseSala() {
-      if (!authUser || !partidaId) return;
-
-      const partidaDoc = doc(db, "partidas", partidaId);
-      const docSnap = await getDoc(partidaDoc);
-
-      if (!docSnap.exists()) return;
-
-      const data = docSnap.data();
-      const jugadoresActuales = data.jugadores || [];
-      const esta = jugadoresActuales.find((j: any) => j.id === authUser.uid);
-
-      if (!esta) {
-        if (jugadoresActuales.length >= 4) {
-          alert("Sala llena");
-          router.push("/dashboard");
-          return;
-        }
-        const parejaAsignada = jugadoresActuales.length % 2 === 0 ? 1 : 2;
-        const nuevoJugador = {
-          id: authUser.uid,
-          nombre: authUser.email?.split('@')[0] || "Jugador",
-          pareja: parejaAsignada,
-        };
-        await updateDoc(partidaDoc, {
-          jugadores: arrayUnion(nuevoJugador),
-        });
-      }
-    }
-    unirseSala();
-  }, [authUser, partidaId, router]);
 
   async function iniciarPartida() {
     if (!partida || partida.estadoPartida === "jugando" || partida.estadoPartida === "mezclando") return;
@@ -155,6 +143,7 @@ export default function TrucoSala() {
   }
 
   const renderCartasMano = () => {
+    if (!cartasMano.length) return <p className="text-muted-foreground">Esperando que repartan...</p>;
     return cartasMano.map((carta) => (
       <img
         key={carta}
@@ -171,7 +160,7 @@ export default function TrucoSala() {
       <div key={`ronda-${ronda}`} className="mb-4">
         <h4 className="font-semibold text-slate-300 mb-2">Ronda {ronda}</h4>
         <div className="flex gap-4">
-        {partida.cartasMesa
+        {partida?.cartasMesa
           .filter((c: any) => c.ronda === ronda)
           .map((c: any, i: number) => (
             <div key={`${c.carta}-${i}`} title={`Jugador: ${c.jugador}`} className="text-center">
@@ -185,7 +174,7 @@ export default function TrucoSala() {
   };
 
 
-  if (authLoading || !partida) {
+  if (authLoading || loadingSala) {
     return (
       <div className="flex items-center justify-center h-screen">
         <Hourglass className="animate-spin mr-2" />
@@ -193,6 +182,8 @@ export default function TrucoSala() {
       </div>
     );
   }
+  
+  const estaEnSala = partida?.jugadores.some((j: any) => j.id === authUser?.uid);
 
   return (
     <div className="p-4 md:p-6 space-y-6">
@@ -207,24 +198,30 @@ export default function TrucoSala() {
                 <div className="flex flex-col md:flex-row gap-4 justify-between items-center">
                     <div className="text-center">
                         <p className="text-sm text-muted-foreground">Estado</p>
-                        <p className="font-bold text-lg capitalize">{partida.estadoPartida}</p>
+                        <p className="font-bold text-lg capitalize">{partida?.estadoPartida}</p>
                     </div>
                      <div className="text-center">
                         <p className="text-sm text-muted-foreground">Turno de</p>
-                        <p className="font-bold text-lg">{partida.jugadores.find((j:any) => j.id === partida.turnoActual)?.nombre || 'N/A'}</p>
+                        <p className="font-bold text-lg">{partida?.jugadores.find((j:any) => j.id === partida.turnoActual)?.nombre || 'N/A'}</p>
                     </div>
                      <div className="text-center">
                         <p className="text-sm text-muted-foreground">Ronda</p>
-                        <p className="font-bold text-lg">{partida.rondaActual}</p>
+                        <p className="font-bold text-lg">{partida?.rondaActual}</p>
                     </div>
-                    <Button
-                        onClick={iniciarPartida}
-                        disabled={
-                        partida.estadoPartida === "mezclando" || partida.estadoPartida === "jugando" || partida.jugadores.length < 4
-                        }
-                    >
-                        {partida.estadoPartida === "mezclando" ? "Mezclando..." : "Iniciar Partida"}
-                    </Button>
+                    {estaEnSala ? (
+                        <Button
+                            onClick={iniciarPartida}
+                            disabled={
+                            partida?.estadoPartida === "mezclando" || partida?.estadoPartida === "jugando" || partida?.jugadores.length < 4
+                            }
+                        >
+                            {partida?.estadoPartida === "mezclando" ? "Mezclando..." : "Iniciar Partida"}
+                        </Button>
+                    ) : (
+                        <Button onClick={unirseSala} disabled={partida?.jugadores.length >= 4}>
+                            <LogIn className="mr-2 h-4 w-4" /> Unirse a la Sala
+                        </Button>
+                    )}
                 </div>
             </CardContent>
         </Card>
@@ -233,7 +230,7 @@ export default function TrucoSala() {
             <CardHeader><CardTitle className="flex items-center gap-2"><Users /> Jugadores</CardTitle></CardHeader>
             <CardContent>
                 <ul className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                {partida.jugadores.map((j: any) => (
+                {partida?.jugadores.map((j: any) => (
                     <li key={j.id} className={`p-3 rounded-lg ${j.id === authUser?.uid ? 'bg-primary/20' : 'bg-muted/50'}`}>
                         <p className="font-semibold">{j.nombre} {j.id === authUser?.uid && "(Tú)"}</p>
                         <p className="text-sm text-muted-foreground">Pareja {j.pareja}</p>
@@ -252,7 +249,7 @@ export default function TrucoSala() {
         
         <Card className="sticky bottom-4">
             <CardHeader><CardTitle>Tu Mano</CardTitle></CardHeader>
-            <CardContent className="flex justify-center gap-4">
+            <CardContent className="flex justify-center items-center min-h-[100px] gap-4">
                 {renderCartasMano()}
             </CardContent>
         </Card>

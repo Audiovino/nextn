@@ -32,8 +32,15 @@ export default function TrucoLobby() {
 
         setIsCreating(true);
         try {
+            // El creador es el primer jugador
+            const primerJugador = {
+                id: user.uid,
+                nombre: user.email?.split('@')[0] || "Jugador 1",
+                pareja: 1
+            };
+
             const newRoom = {
-                jugadores: [],
+                jugadores: [primerJugador], // Añadir al creador inmediatamente
                 cartasRepartidas: {},
                 cartasMesa: [],
                 turnoActual: null,
@@ -56,8 +63,7 @@ export default function TrucoLobby() {
                 title: "Error",
                 description: "No se pudo crear la sala de Truco."
             });
-        } finally {
-            setIsCreating(false);
+            setIsCreating(false); // Solo si hay error
         }
     };
 
