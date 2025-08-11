@@ -46,60 +46,49 @@ export default function TrucoSala() {
   const [loadingSala, setLoadingSala] = useState(true);
   const [cartasMano, setCartasMano] = useState<string[]>([]);
 
-  const unirseASalaSiNecesario = useCallback(async () => {
-    if (!authUser || !partidaId) return;
+  useEffect(() => {
+    if (authLoading || !partidaId || !authUser) {
+        return;
+    }
 
     const partidaDocRef = doc(db, "partidas", partidaId);
-    const partidaSnap = await getDoc(partidaDocRef);
 
-    if (!partidaSnap.exists()) {
-      toast({ variant: "destructive", title: "Error", description: "Esta sala ya no existe." });
-      router.push("/dashboard/truco");
-      return;
-    }
+    const unsubscribe = onSnapshot(partidaDocRef, async (docSnap) => {
+        if (!docSnap.exists()) {
+            toast({ variant: "destructive", title: "Error", description: "Esta sala ya no existe." });
+            router.push("/dashboard/truco");
+            return;
+        }
 
-    const partidaData = partidaSnap.data();
-    const estaEnSala = partidaData.jugadores.some((j: any) => j.id === authUser.uid);
+        const partidaData = docSnap.data();
+        setPartida(partidaData);
+        setCartasMano(partidaData.cartasRepartidas?.[authUser.uid] || []);
 
-    if (!estaEnSala && partidaData.jugadores.length < 4) {
-      const parejaAsignada = partidaData.jugadores.length < 2 ? 1 : 2;
-      const nuevoJugador = {
-        id: authUser.uid,
-        nombre: authUser.email?.split('@')[0] || `Jugador${partidaData.jugadores.length + 1}`,
-        pareja: parejaAsignada,
-        esBot: false,
-      };
-      await updateDoc(partidaDocRef, {
-        jugadores: arrayUnion(nuevoJugador),
-      });
-      toast({ title: "¡Te has unido a la sala!" });
-    }
-  }, [authUser, partidaId, router, toast]);
-  
-  useEffect(() => {
-    if (authLoading) return;
-    if (!authUser) {
-      router.push('/login');
-      return;
-    }
-    
-    unirseASalaSiNecesario();
+        const estaEnSala = partidaData.jugadores.some((j: any) => j.id === authUser.uid);
 
-    const partidaDoc = doc(db, "partidas", partidaId);
-    const unsubscribe = onSnapshot(partidaDoc, (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        setPartida(data);
-        setCartasMano(data.cartasRepartidas?.[authUser.uid] || []);
-      } else {
-        toast({ variant: "destructive", title: "Error", description: "Esta sala ya no existe." });
-        router.push("/dashboard/truco");
-      }
-      setLoadingSala(false);
+        if (!estaEnSala && partidaData.jugadores.length < 4) {
+            const parejaAsignada = partidaData.jugadores.length < 2 ? 1 : 2;
+            const nuevoJugador = {
+                id: authUser.uid,
+                nombre: authUser.email?.split('@')[0] || `Jugador${partidaData.jugadores.length + 1}`,
+                pareja: parejaAsignada,
+                esBot: false,
+            };
+            try {
+                await updateDoc(partidaDocRef, {
+                    jugadores: arrayUnion(nuevoJugador),
+                });
+                toast({ title: "¡Te has unido a la sala!" });
+            } catch(e) {
+                console.error("Error al unirse a la sala: ", e);
+            }
+        }
+
+        setLoadingSala(false);
     });
 
     return () => unsubscribe();
-  }, [partidaId, authUser, authLoading, router, toast, unirseASalaSiNecesario]);
+  }, [partidaId, authUser, authLoading, router, toast]);
 
   async function completarConBots() {
     if (!partida) return;
@@ -275,3 +264,4 @@ export default function TrucoSala() {
     </div>
   );
 }
+

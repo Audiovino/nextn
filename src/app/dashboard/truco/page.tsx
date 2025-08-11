@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -91,6 +90,7 @@ export default function TrucoLobby() {
                 const roomData = docSnap.data();
                 if (roomData.jugadores.length >= 4) {
                     toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
+                    setIsJoining(false);
                     return;
                 }
 
@@ -99,6 +99,19 @@ export default function TrucoLobby() {
                      router.push(`/dashboard/truco/${roomIdInput.trim()}`);
                      return;
                 }
+                
+                // Si no está en la sala, lo añade
+                const parejaAsignada = roomData.jugadores.length < 2 ? 1 : 2;
+                const nuevoJugador = {
+                    id: user.uid,
+                    nombre: user.email?.split('@')[0] || `Jugador${roomData.jugadores.length + 1}`,
+                    pareja: parejaAsignada,
+                    esBot: false,
+                };
+
+                await updateDoc(roomDocRef, {
+                    jugadores: arrayUnion(nuevoJugador)
+                });
 
                 toast({ title: "Uniéndote a la sala..." });
                 router.push(`/dashboard/truco/${roomIdInput.trim()}`);
