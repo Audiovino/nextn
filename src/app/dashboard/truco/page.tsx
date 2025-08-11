@@ -60,11 +60,11 @@ export default function TrucoLobby() {
             console.error("Error creating Truco room: ", error);
             let description = "No se pudo crear la sala de Truco. Inténtalo de nuevo.";
             if (error.code === 'permission-denied') {
-                description = "Error de permisos. No se pudo escribir en la base de datos. Contacta a soporte.";
+                description = "Error de permisos. Asegúrate de que las reglas de la base de datos permitan la creación de salas.";
             }
             toast({
                 variant: "destructive",
-                title: "Error",
+                title: "Error al crear sala",
                 description: description
             });
         } finally {
