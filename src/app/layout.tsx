@@ -9,35 +9,40 @@ import { AuthProvider } from '@/context/AuthContext';
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
   useEffect(() => {
-    // Limpiar atributos de extensiones del navegador
+    // Limpiar atributos de extensiones del navegador que causan errores de hidratación
     const cleanBrowserExtensions = () => {
       const html = document.documentElement;
       
-      // Remover atributos de Language Tool y otras extensiones
-      html.removeAttribute('data-lt-installed');
-      html.removeAttribute('data-grammarly-shadow-root');
-      html.removeAttribute('data-new-gr-c-s-check-loaded');
-      html.removeAttribute('data-gr-ext-installed');
+      // Lista de atributos a eliminar
+      const attributesToRemove = [
+        'data-lt-installed', 
+        'data-grammarly-shadow-root',
+        'data-new-gr-c-s-check-loaded',
+        'data-gr-ext-installed'
+      ];
       
-      // También limpiar el body
-      const body = document.body;
-      if (body) {
-        body.removeAttribute('data-lt-installed');
-        body.removeAttribute('data-grammarly-shadow-root');
-      }
+      attributesToRemove.forEach(attr => {
+          if (html.hasAttribute(attr)) html.removeAttribute(attr);
+      });
+
+      // Específicamente para el error 'rtrvr-listeners'
+      const rogueElements = document.querySelectorAll('[rtrvr-listeners]');
+      rogueElements.forEach(el => el.removeAttribute('rtrvr-listeners'));
     };
 
-    // Ejecutar inmediatamente
+    // Ejecutar inmediatamente al cargar el script
     cleanBrowserExtensions();
 
-    // Observar cambios en el DOM
+    // Observar cambios en el DOM para volver a limpiar si es necesario
     const observer = new MutationObserver(() => {
       cleanBrowserExtensions();
     });
 
     observer.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ['data-lt-installed', 'data-grammarly-shadow-root']
+      childList: true,
+      subtree: true,
+      attributeFilter: ['data-lt-installed', 'data-grammarly-shadow-root', 'rtrvr-listeners']
     });
 
     // Cleanup
