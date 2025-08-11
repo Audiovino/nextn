@@ -3,14 +3,14 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, addDoc, getDoc, doc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, getDoc, doc, serverTimestamp, arrayUnion } from "firebase/firestore";
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from "@/hooks/use-toast";
-import { Swords, LogIn } from 'lucide-react';
+import { Swords, LogIn, PlusCircle } from 'lucide-react';
 
 export default function TrucoLobby() {
     const { user, loading } = useAuth();
@@ -32,15 +32,15 @@ export default function TrucoLobby() {
 
         setIsCreating(true);
         try {
-            // El creador es el primer jugador
             const primerJugador = {
                 id: user.uid,
-                nombre: user.email?.split('@')[0] || "Jugador 1",
-                pareja: 1
+                nombre: user.email?.split('@')[0] || `Jugador1`,
+                pareja: 1,
+                esBot: false,
             };
 
             const newRoom = {
-                jugadores: [primerJugador], // Añadir al creador inmediatamente
+                jugadores: [primerJugador],
                 cartasRepartidas: {},
                 cartasMesa: [],
                 turnoActual: null,
@@ -63,11 +63,16 @@ export default function TrucoLobby() {
                 title: "Error",
                 description: "No se pudo crear la sala de Truco."
             });
-            setIsCreating(false); // Solo si hay error
+        } finally {
+            setIsCreating(false);
         }
     };
 
     const handleJoinRoom = async () => {
+        if (!user) {
+            toast({ variant: "destructive", title: "Debes iniciar sesión para unirte." });
+            return;
+        }
         if (!roomIdInput.trim()) {
             toast({
                 variant: "destructive",
@@ -79,13 +84,23 @@ export default function TrucoLobby() {
 
         setIsJoining(true);
         try {
-            const roomDoc = doc(db, "partidas", roomIdInput.trim());
-            const docSnap = await getDoc(roomDoc);
+            const roomDocRef = doc(db, "partidas", roomIdInput.trim());
+            const docSnap = await getDoc(roomDocRef);
 
             if (docSnap.exists()) {
-                toast({
-                    title: "Uniéndote a la sala...",
-                });
+                const roomData = docSnap.data();
+                if (roomData.jugadores.length >= 4) {
+                    toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
+                    return;
+                }
+
+                const yaEstaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
+                if (yaEstaEnSala) {
+                     router.push(`/dashboard/truco/${roomIdInput.trim()}`);
+                     return;
+                }
+
+                toast({ title: "Uniéndote a la sala..." });
                 router.push(`/dashboard/truco/${roomIdInput.trim()}`);
             } else {
                 toast({
@@ -93,7 +108,6 @@ export default function TrucoLobby() {
                     title: "Sala no encontrada",
                     description: "No se encontró ninguna sala con ese ID. Verifica que sea correcto.",
                 });
-                 setIsJoining(false);
             }
         } catch (error) {
             console.error("Error joining room:", error);
@@ -102,6 +116,7 @@ export default function TrucoLobby() {
                 title: "Error",
                 description: "Ocurrió un error al intentar unirse a la sala.",
             });
+        } finally {
             setIsJoining(false);
         }
     };
@@ -132,6 +147,7 @@ export default function TrucoLobby() {
                         className="w-full"
                         disabled={isCreating || isJoining}
                     >
+                        <PlusCircle className="mr-2 h-4 w-4" />
                         {isCreating ? "Creando sala..." : "Crear Sala Nueva"}
                     </Button>
                     
