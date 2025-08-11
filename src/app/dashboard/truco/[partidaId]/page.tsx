@@ -51,7 +51,7 @@ export default function TrucoSala() {
         return;
     }
 
-    const partidaDocRef = doc(db, "partidas", partidaId);
+    const partidaDocRef = doc(db, "salas", partidaId);
 
     const unsubscribe = onSnapshot(partidaDocRef, async (docSnap) => {
         if (!docSnap.exists()) {
@@ -92,7 +92,7 @@ export default function TrucoSala() {
 
   async function completarConBots() {
     if (!partida) return;
-    const partidaDoc = doc(db, "partidas", partidaId);
+    const partidaDoc = doc(db, "salas", partidaId);
     const jugadoresActuales = partida.jugadores.length;
     const botsNecesarios = 4 - jugadoresActuales;
 
@@ -122,7 +122,7 @@ export default function TrucoSala() {
   async function iniciarPartida() {
     if (!partida || partida.jugadores.length < 4 || partida.estadoPartida === "jugando") return;
     
-    const partidaDoc = doc(db, "partidas", partidaId);
+    const partidaDoc = doc(db, "salas", partidaId);
     
     // Barajar y repartir cartas
     const mazoBarajado = mezclarCartas(cartasIniciales);
@@ -264,4 +264,3 @@ export default function TrucoSala() {
     </div>
   );
 }
-

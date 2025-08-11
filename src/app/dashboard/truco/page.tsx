@@ -50,7 +50,7 @@ export default function TrucoLobby() {
                 manoActual: 0,
                 createdAt: serverTimestamp(),
             };
-            const docRef = await addDoc(collection(db, "partidas"), newRoom);
+            const docRef = await addDoc(collection(db, "salas"), newRoom);
             toast({
                 title: "Sala de Truco creada",
                 description: `Redirigiendo a la sala...`
@@ -89,7 +89,7 @@ export default function TrucoLobby() {
         setIsJoining(true);
         const roomId = roomIdInput.trim();
         try {
-            const roomDocRef = doc(db, "partidas", roomId);
+            const roomDocRef = doc(db, "salas", roomId);
             const docSnap = await getDoc(roomDocRef);
 
             if (docSnap.exists()) {
