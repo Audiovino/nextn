@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, addDoc, getDoc, doc, serverTimestamp, onSnapshot } from "firebase/firestore";
+import { collection, addDoc, getDoc, doc, serverTimestamp, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -24,12 +24,17 @@ export default function TrucoLobby() {
     useEffect(() => {
         if (loading || !user) return;
 
-        const unsubSalas = onSnapshot(collection(db, "partidas"), (snap) => {
+        const q = query(
+            collection(db, "salas_truco"), 
+            where('estado', '==', 'esperando'),
+            orderBy('createdAt', 'desc'),
+            limit(20)
+        );
+
+        const unsubSalas = onSnapshot(q, (snap) => {
           const arr: any[] = [];
           snap.forEach((doc) => {
-              if (doc.data().estado === 'esperando') {
-                 arr.push({ id: doc.id, ...doc.data() })
-              }
+             arr.push({ id: doc.id, ...doc.data() })
           });
           setSalas(arr);
         });
@@ -57,8 +62,9 @@ export default function TrucoLobby() {
                 }],
                 estado: "esperando",
                 createdAt: serverTimestamp(),
+                nombre: `Partida ${new Date().toLocaleTimeString()}`
             };
-            const docRef = await addDoc(collection(db, "partidas"), newRoom);
+            const docRef = await addDoc(collection(db, "salas_truco"), newRoom);
             toast({
                 title: "Sala de Truco creada",
                 description: `Redirigiendo a la sala...`
@@ -96,18 +102,17 @@ export default function TrucoLobby() {
 
         setIsJoining(true);
         try {
-            const roomDocRef = doc(db, "partidas", roomId);
+            const roomDocRef = doc(db, "salas_truco", roomId);
             const docSnap = await getDoc(roomDocRef);
 
             if (docSnap.exists()) {
                 const roomData = docSnap.data();
-                if (roomData.jugadores.length >= 4) {
-                    const yaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
-                    if (!yaEnSala) {
-                       toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
-                       setIsJoining(false);
-                       return;
-                    }
+                const yaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
+
+                if (!yaEnSala && roomData.jugadores.length >= 4) {
+                   toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
+                   setIsJoining(false);
+                   return;
                 }
                 router.push(`/dashboard/truco/${roomId}`);
             } else {
@@ -143,7 +148,7 @@ export default function TrucoLobby() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Swords />
-                        Salas de EncaTruco
+                        Salas de Juego Truco
                     </CardTitle>
                     <CardDescription>
                         Creá una sala nueva para jugar con tus colegas o unite a una existente.
@@ -201,9 +206,12 @@ export default function TrucoLobby() {
                             {salas.map((sala) => (
                                 <li key={sala.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-md">
                                     <div>
-                                        <p className="font-semibold">Sala {sala.id}</p>
+                                        <p className="font-semibold">{sala.nombre || `Sala ${sala.id}`}</p>
                                         <p className="text-sm text-muted-foreground">
                                             Jugadores: {sala.jugadores?.length || 0}/4
+                                        </p>
+                                        <p className="text-sm text-muted-foreground">
+                                            Estado: {sala.estado}
                                         </p>
                                     </div>
                                     <Button
@@ -224,5 +232,3 @@ export default function TrucoLobby() {
         </div>
     );
 }
-
-    

@@ -28,6 +28,38 @@ export default function TrucoSala() {
   const [partida, setPartida] = useState<any>(null);
   const [loadingSala, setLoadingSala] = useState(true);
 
+  // Efecto para unirse a la sala si es necesario
+  useEffect(() => {
+    const unirseASalaSiNecesario = async () => {
+      if (!authUser || !partidaId || !partida) return;
+
+      const estaEnSala = partida.jugadores?.some((j: any) => j.id === authUser.uid);
+      
+      if (!estaEnSala && partida.jugadores?.length < 4) {
+        const nuevoJugador = {
+          id: authUser.uid,
+          nombre: authUser.email?.split('@')[0] || `Jugador${partida.jugadores.length + 1}`,
+        };
+        try {
+          const partidaRef = doc(db, "salas_truco", partidaId);
+          await updateDoc(partidaRef, {
+            jugadores: arrayUnion(nuevoJugador),
+          });
+          toast({ title: `¡Te has unido a la sala ${partidaId}!` });
+        } catch (e) {
+          console.error("Error al unirse a la sala: ", e);
+          toast({ variant: "destructive", title: "Error", description: "No se pudo unir a la sala." });
+        }
+      }
+    };
+    
+    if (partida) {
+      unirseASalaSiNecesario();
+    }
+  }, [partida, authUser, partidaId, toast]);
+
+
+  // Efecto para escuchar cambios en la partida
   useEffect(() => {
     if (authLoading || !partidaId) {
         return;
@@ -37,35 +69,16 @@ export default function TrucoSala() {
         return;
     }
 
-    const partidaDocRef = doc(db, "partidas", partidaId);
+    const partidaDocRef = doc(db, "salas_truco", partidaId);
 
-    const unsubscribe = onSnapshot(partidaDocRef, async (docSnap) => {
+    const unsubscribe = onSnapshot(partidaDocRef, (docSnap) => {
         if (!docSnap.exists()) {
             toast({ variant: "destructive", title: "Error", description: "Esta sala ya no existe." });
             router.push("/dashboard/truco");
             return;
         }
-
-        const partidaData = docSnap.data();
-        setPartida(partidaData);
+        setPartida(docSnap.data());
         setLoadingSala(false);
-
-        const estaEnSala = partidaData.jugadores?.some((j: any) => j.id === authUser.uid);
-        if (!estaEnSala && partidaData.jugadores?.length < 4) {
-            const nuevoJugador = {
-                id: authUser.uid,
-                nombre: authUser.email?.split('@')[0] || `Jugador${partidaData.jugadores.length + 1}`,
-            };
-            try {
-                await updateDoc(partidaDocRef, {
-                    jugadores: arrayUnion(nuevoJugador),
-                });
-                toast({ title: `¡Te has unido a la sala ${partidaId}!` });
-            } catch(e) {
-                console.error("Error al unirse a la sala: ", e);
-                 toast({ variant: "destructive", title: "Error", description: "No se pudo unir a la sala."});
-            }
-        }
     });
 
     return () => unsubscribe();
@@ -85,7 +98,7 @@ export default function TrucoSala() {
     }
 
     try {
-        const partidaRef = doc(db, "partidas", partidaId);
+        const partidaRef = doc(db, "salas_truco", partidaId);
         await updateDoc(partidaRef, {
             jugadores: arrayUnion(...nuevosBots)
         });
@@ -113,7 +126,7 @@ export default function TrucoSala() {
     });
     
     try {
-        const partidaRef = doc(db, "partidas", partidaId);
+        const partidaRef = doc(db, "salas_truco", partidaId);
         await updateDoc(partidaRef, {
             estado: 'en_juego',
             manos: manos,
@@ -211,5 +224,3 @@ export default function TrucoSala() {
     </div>
   );
 }
-
-    

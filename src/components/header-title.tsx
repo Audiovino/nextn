@@ -1,3 +1,4 @@
+
 "use client"
 
 import { usePathname } from "next/navigation";
@@ -23,7 +24,7 @@ function getTitleFromPathname(pathname: string) {
                 currentTitle = 'Panel Encargado';
             }
              if (lastSegment === 'truco') {
-                currentTitle = 'EncaTruco';
+                currentTitle = 'Juego Truco';
             }
              if (lastSegment === 'chat') {
                 currentTitle = 'Mis Chats';

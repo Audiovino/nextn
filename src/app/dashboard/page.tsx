@@ -366,28 +366,28 @@ export default function AsesorDashboard() {
                         onClick={() => setShowInstagramTool(true)}
                         className="group bg-gradient-to-br from-purple-500 to-pink-500 p-4 rounded-lg text-white hover:from-purple-600 hover:to-pink-600 transition-all duration-200 transform hover:scale-105"
                     >
-                        <div className="text-3xl mb-2">📸</div>
+                        <div className="text-2xl mb-2">📸</div>
                         <div className="text-left">
                             <h4 className="font-semibold text-sm">Instagram Carousel</h4>
                             <p className="text-xs opacity-90">Redimensionar imágenes</p>
                         </div>
                     </button>
                     
-                     {/* Botón EncaTruco */}
+                     {/* Botón Juego Truco */}
                     <button
                         onClick={handleCreateTrucoRoom}
                         className="group bg-gradient-to-br from-emerald-500 to-green-500 p-4 rounded-lg text-white hover:from-emerald-600 hover:to-green-600 transition-all duration-200 transform hover:scale-105"
                     >
-                        <div className="text-3xl mb-2"><Swords /></div>
+                        <div className="text-2xl mb-2"><Swords /></div>
                         <div className="text-left">
-                            <h4 className="font-semibold text-sm">EncaTruco</h4>
+                            <h4 className="font-semibold text-sm">Juego Truco</h4>
                             <p className="text-xs opacity-90">Crear una sala de juego</p>
                         </div>
                     </button>
 
                     {/* Placeholder para más herramientas */}
                     <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
-                        <div className="text-3xl mb-2 text-muted-foreground">📄</div>
+                        <div className="text-2xl mb-2 text-muted-foreground">📄</div>
                         <div className="text-left">
                             <h4 className="font-semibold text-sm text-muted-foreground">Reportes</h4>
                             <p className="text-xs text-muted-foreground">Próximamente</p>
@@ -395,7 +395,7 @@ export default function AsesorDashboard() {
                     </div>
                     
                     <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
-                        <div className="text-3xl mb-2 text-muted-foreground">⚙️</div>
+                        <div className="text-2xl mb-2 text-muted-foreground">⚙️</div>
                         <div className="text-left">
                             <h4 className="font-semibold text-sm text-muted-foreground">Configuración</h4>
                             <p className="text-xs text-muted-foreground">Próximamente</p>
