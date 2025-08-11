@@ -1,9 +1,9 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, addDoc, getDoc, doc, serverTimestamp, arrayUnion, updateDoc } from "firebase/firestore";
+import { collection, addDoc, getDoc, doc, serverTimestamp, arrayUnion, updateDoc, onSnapshot } from "firebase/firestore";
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -19,6 +19,24 @@ export default function TrucoLobby() {
     const [roomIdInput, setRoomIdInput] = useState('');
     const [isCreating, setIsCreating] = useState(false);
     const [isJoining, setIsJoining] = useState(false);
+    const [salas, setSalas] = useState<any[]>([]);
+
+    useEffect(() => {
+        if (!user) return; // No hacer nada si el usuario no está autenticado
+
+        const unsubSalas = onSnapshot(collection(db, "partidas"), (snap) => {
+          const arr: any[] = [];
+          snap.forEach((doc) => {
+              if (doc.data().estado === 'esperando') { // Solo mostrar salas en espera
+                 arr.push({ id: doc.id, ...doc.data() })
+              }
+          });
+          setSalas(arr);
+        });
+
+        return () => unsubSalas();
+    }, [user]);
+
 
     const handleCreateRoom = async () => {
         if (!user) {
@@ -32,25 +50,12 @@ export default function TrucoLobby() {
 
         setIsCreating(true);
         try {
-            const primerJugador = {
-                id: user.uid,
-                nombre: user.email?.split('@')[0] || `Jugador1`,
-                pareja: 1,
-                esBot: false,
-            };
-
             const newRoom = {
-                jugadores: [primerJugador],
-                cartasRepartidas: {},
-                cartasMesa: [],
-                turnoActual: null,
-                rondaActual: 1,
-                puntajes: { pareja1: 0, pareja2: 0 },
-                estadoPartida: "esperando",
-                manoActual: 0,
+                jugadores: [],
+                estado: "esperando",
                 createdAt: serverTimestamp(),
             };
-            const docRef = await addDoc(collection(db, "salas"), newRoom);
+            const docRef = await addDoc(collection(db, "partidas"), newRoom);
             toast({
                 title: "Sala de Truco creada",
                 description: `Redirigiendo a la sala...`
@@ -72,12 +77,12 @@ export default function TrucoLobby() {
         }
     };
 
-    const handleJoinRoom = async () => {
+    const handleJoinRoom = async (roomId: string) => {
         if (!user) {
             toast({ variant: "destructive", title: "Debes iniciar sesión para unirte." });
             return;
         }
-        if (!roomIdInput.trim()) {
+        if (!roomId.trim()) {
             toast({
                 variant: "destructive",
                 title: "ID de sala inválido",
@@ -87,9 +92,8 @@ export default function TrucoLobby() {
         }
 
         setIsJoining(true);
-        const roomId = roomIdInput.trim();
         try {
-            const roomDocRef = doc(db, "salas", roomId);
+            const roomDocRef = doc(db, "partidas", roomId);
             const docSnap = await getDoc(roomDocRef);
 
             if (docSnap.exists()) {
@@ -99,26 +103,6 @@ export default function TrucoLobby() {
                     setIsJoining(false);
                     return;
                 }
-
-                const yaEstaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
-                if (yaEstaEnSala) {
-                     router.push(`/dashboard/truco/${roomId}`);
-                     return;
-                }
-                
-                const parejaAsignada = roomData.jugadores.length < 2 ? 1 : 2;
-                const nuevoJugador = {
-                    id: user.uid,
-                    nombre: user.email?.split('@')[0] || `Jugador${roomData.jugadores.length + 1}`,
-                    pareja: parejaAsignada,
-                    esBot: false,
-                };
-
-                await updateDoc(roomDocRef, {
-                    jugadores: arrayUnion(nuevoJugador)
-                });
-
-                toast({ title: "Uniéndote a la sala..." });
                 router.push(`/dashboard/truco/${roomId}`);
             } else {
                 toast({
@@ -148,8 +132,8 @@ export default function TrucoLobby() {
     }
 
     return (
-        <div className="flex items-center justify-center h-full">
-            <Card className="w-full max-w-md">
+        <div className="flex flex-col gap-6">
+            <Card className="w-full">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Swords />
@@ -190,7 +174,7 @@ export default function TrucoLobby() {
                                 disabled={isJoining || isCreating}
                             />
                             <Button 
-                                onClick={handleJoinRoom}
+                                onClick={() => handleJoinRoom(roomIdInput)}
                                 disabled={isJoining || isCreating || !roomIdInput}
                             >
                                 <LogIn className="h-4 w-4 mr-2" />
@@ -200,6 +184,39 @@ export default function TrucoLobby() {
                     </div>
                 </CardContent>
             </Card>
+
+             <Card>
+                <CardHeader>
+                    <CardTitle>Salas Disponibles</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    {salas.length > 0 ? (
+                        <ul className="space-y-2">
+                            {salas.map((sala) => (
+                                <li key={sala.id} className="flex items-center justify-between p-3 bg-muted/50 rounded-md">
+                                    <div>
+                                        <p className="font-semibold">Sala {sala.id}</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            Jugadores: {sala.jugadores?.length || 0}/4
+                                        </p>
+                                    </div>
+                                    <Button
+                                        size="sm"
+                                        onClick={() => handleJoinRoom(sala.id)}
+                                        disabled={isJoining}
+                                    >
+                                        Unirse
+                                    </Button>
+                                </li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="text-muted-foreground text-center">No hay salas esperando jugadores. ¡Creá una!</p>
+                    )}
+                </CardContent>
+            </Card>
         </div>
     );
 }
+
+    

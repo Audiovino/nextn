@@ -256,13 +256,7 @@ export default function AsesorDashboard() {
     try {
       const newRoom = {
         jugadores: [],
-        cartasRepartidas: {},
-        cartasMesa: [],
-        turnoActual: null,
-        rondaActual: 1,
-        puntajes: { pareja1: 0, pareja2: 0 },
-        estadoPartida: "esperando",
-        manoActual: 0,
+        estado: "esperando",
         createdAt: serverTimestamp(),
       };
       const docRef = await addDoc(collection(db, "partidas"), newRoom);
@@ -419,3 +413,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    
