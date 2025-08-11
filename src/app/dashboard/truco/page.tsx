@@ -1,8 +1,9 @@
+
 "use client";
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, addDoc, getDoc, doc, serverTimestamp, arrayUnion } from "firebase/firestore";
+import { collection, addDoc, getDoc, doc, serverTimestamp, arrayUnion, updateDoc } from "firebase/firestore";
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -52,15 +53,19 @@ export default function TrucoLobby() {
             const docRef = await addDoc(collection(db, "partidas"), newRoom);
             toast({
                 title: "Sala de Truco creada",
-                description: `ID de la sala: ${docRef.id}`
+                description: `Redirigiendo a la sala...`
             });
             router.push(`/dashboard/truco/${docRef.id}`);
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error creating Truco room: ", error);
+            let description = "No se pudo crear la sala de Truco. Inténtalo de nuevo.";
+            if (error.code === 'permission-denied') {
+                description = "Error de permisos. No se pudo escribir en la base de datos. Contacta a soporte.";
+            }
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "No se pudo crear la sala de Truco."
+                description: description
             });
         } finally {
             setIsCreating(false);
@@ -82,8 +87,9 @@ export default function TrucoLobby() {
         }
 
         setIsJoining(true);
+        const roomId = roomIdInput.trim();
         try {
-            const roomDocRef = doc(db, "partidas", roomIdInput.trim());
+            const roomDocRef = doc(db, "partidas", roomId);
             const docSnap = await getDoc(roomDocRef);
 
             if (docSnap.exists()) {
@@ -96,11 +102,10 @@ export default function TrucoLobby() {
 
                 const yaEstaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
                 if (yaEstaEnSala) {
-                     router.push(`/dashboard/truco/${roomIdInput.trim()}`);
+                     router.push(`/dashboard/truco/${roomId}`);
                      return;
                 }
                 
-                // Si no está en la sala, lo añade
                 const parejaAsignada = roomData.jugadores.length < 2 ? 1 : 2;
                 const nuevoJugador = {
                     id: user.uid,
@@ -114,7 +119,7 @@ export default function TrucoLobby() {
                 });
 
                 toast({ title: "Uniéndote a la sala..." });
-                router.push(`/dashboard/truco/${roomIdInput.trim()}`);
+                router.push(`/dashboard/truco/${roomId}`);
             } else {
                 toast({
                     variant: "destructive",
