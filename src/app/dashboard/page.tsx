@@ -306,8 +306,52 @@ export default function AsesorDashboard() {
       </Card>
       
       <PriorityBanner />
+      
+      <Card>
+        <CardContent className="p-4">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="relative flex-grow">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Input 
+                placeholder="Buscar por dirección o barrio..." 
+                className="pl-10" 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <Select value={filterType} onValueChange={setFilterType}>
+              <SelectTrigger className="w-full md:w-[180px]">
+                <SelectValue placeholder="Filtrar por tipo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos</SelectItem>
+                <SelectItem value="venta">Venta</SelectItem>
+                <SelectItem value="compra">Compra</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </CardContent>
+      </Card>
+      
+       {displayedNotices.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {displayedNotices.map((notice) => (
+                <NoticeCard key={notice.id} notice={notice} />
+            ))}
+        </div>
+        ) : (
+        <Card>
+            <CardContent className="p-6 text-center">
+                <Info className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                <h2 className="text-xl font-semibold">No tenés avisos todavía</h2>
+                <p className="text-muted-foreground mt-2">
+                    Creá un pedido para que los encargados puedan enviarte oportunidades que coincidan con tus búsquedas.
+                </p>
+            </CardContent>
+        </Card>
+        )}
 
-       {/* SECCIÓN DE HERRAMIENTAS */}
+        {/* SECCIÓN DE HERRAMIENTAS */}
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -360,50 +404,6 @@ export default function AsesorDashboard() {
                 </div>
             </CardContent>
         </Card>
-      
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-grow">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Input 
-                placeholder="Buscar por dirección o barrio..." 
-                className="pl-10" 
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-            <Select value={filterType} onValueChange={setFilterType}>
-              <SelectTrigger className="w-full md:w-[180px]">
-                <SelectValue placeholder="Filtrar por tipo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos</SelectItem>
-                <SelectItem value="venta">Venta</SelectItem>
-                <SelectItem value="compra">Compra</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-      
-       {displayedNotices.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {displayedNotices.map((notice) => (
-                <NoticeCard key={notice.id} notice={notice} />
-            ))}
-        </div>
-        ) : (
-        <Card>
-            <CardContent className="p-6 text-center">
-                <Info className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <h2 className="text-xl font-semibold">No tenés avisos todavía</h2>
-                <p className="text-muted-foreground mt-2">
-                    Creá un pedido para que los encargados puedan enviarte oportunidades que coincidan con tus búsquedas.
-                </p>
-            </CardContent>
-        </Card>
-        )}
 
         {/* Modal Instagram Tool */}
         <InstagramToolModal 
@@ -413,5 +413,3 @@ export default function AsesorDashboard() {
     </div>
   )
 }
-
-    
