@@ -22,7 +22,7 @@ export default function TrucoLobby() {
     const [salas, setSalas] = useState<any[]>([]);
 
     useEffect(() => {
-        if (!user) return;
+        if (loading || !user) return;
 
         const unsubSalas = onSnapshot(collection(db, "partidas"), (snap) => {
           const arr: any[] = [];
@@ -35,7 +35,7 @@ export default function TrucoLobby() {
         });
 
         return () => unsubSalas();
-    }, [user]);
+    }, [user, loading]);
 
     const handleCreateRoom = async () => {
         if (!user) {
@@ -50,6 +50,7 @@ export default function TrucoLobby() {
         setIsCreating(true);
         try {
             const newRoom = {
+                hostId: user.uid,
                 jugadores: [{
                     id: user.uid,
                     nombre: user.email?.split('@')[0] || `Jugador1`,
@@ -101,14 +102,12 @@ export default function TrucoLobby() {
             if (docSnap.exists()) {
                 const roomData = docSnap.data();
                 if (roomData.jugadores.length >= 4) {
-                    toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
-                    setIsJoining(false);
-                    return;
-                }
-                 const yaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
-                if (yaEnSala) {
-                     router.push(`/dashboard/truco/${roomId}`);
-                     return;
+                    const yaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
+                    if (!yaEnSala) {
+                       toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
+                       setIsJoining(false);
+                       return;
+                    }
                 }
                 router.push(`/dashboard/truco/${roomId}`);
             } else {
@@ -225,3 +224,5 @@ export default function TrucoLobby() {
         </div>
     );
 }
+
+    
