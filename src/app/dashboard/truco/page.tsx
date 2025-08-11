@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, addDoc, getDoc, doc, serverTimestamp, arrayUnion, updateDoc, onSnapshot } from "firebase/firestore";
+import { collection, addDoc, getDoc, doc, serverTimestamp, onSnapshot } from "firebase/firestore";
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -22,12 +22,12 @@ export default function TrucoLobby() {
     const [salas, setSalas] = useState<any[]>([]);
 
     useEffect(() => {
-        if (!user) return; // No hacer nada si el usuario no está autenticado
+        if (!user) return;
 
         const unsubSalas = onSnapshot(collection(db, "partidas"), (snap) => {
           const arr: any[] = [];
           snap.forEach((doc) => {
-              if (doc.data().estado === 'esperando') { // Solo mostrar salas en espera
+              if (doc.data().estado === 'esperando') {
                  arr.push({ id: doc.id, ...doc.data() })
               }
           });
@@ -36,7 +36,6 @@ export default function TrucoLobby() {
 
         return () => unsubSalas();
     }, [user]);
-
 
     const handleCreateRoom = async () => {
         if (!user) {
@@ -51,7 +50,10 @@ export default function TrucoLobby() {
         setIsCreating(true);
         try {
             const newRoom = {
-                jugadores: [],
+                jugadores: [{
+                    id: user.uid,
+                    nombre: user.email?.split('@')[0] || `Jugador1`,
+                }],
                 estado: "esperando",
                 createdAt: serverTimestamp(),
             };
@@ -102,6 +104,11 @@ export default function TrucoLobby() {
                     toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
                     setIsJoining(false);
                     return;
+                }
+                 const yaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
+                if (yaEnSala) {
+                     router.push(`/dashboard/truco/${roomId}`);
+                     return;
                 }
                 router.push(`/dashboard/truco/${roomId}`);
             } else {
@@ -218,5 +225,3 @@ export default function TrucoLobby() {
         </div>
     );
 }
-
-    

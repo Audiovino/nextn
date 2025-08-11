@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 import { db } from "@/lib/firebase";
 import {
   doc,
@@ -16,7 +16,6 @@ import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Swords, User, Users, Hourglass, Bot, Play } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
 
 export default function TrucoSala() {
   const params = useParams();
@@ -50,7 +49,6 @@ export default function TrucoSala() {
         setPartida(partidaData);
         setLoadingSala(false);
 
-        // Lógica para unirse a la partida si no está ya dentro
         const estaEnSala = partidaData.jugadores?.some((j: any) => j.id === authUser.uid);
         if (!estaEnSala && partidaData.jugadores?.length < 4) {
             const nuevoJugador = {
@@ -72,6 +70,31 @@ export default function TrucoSala() {
     return () => unsubscribe();
   }, [partidaId, authUser, authLoading, router, toast]);
 
+   const completarConBots = async () => {
+    if (!partida || partida.jugadores.length >= 4) return;
+
+    const botsParaAnadir = 4 - partida.jugadores.length;
+    const nuevosBots = [];
+    for (let i = 0; i < botsParaAnadir; i++) {
+        nuevosBots.push({
+            id: `bot_${Date.now()}_${i}`,
+            nombre: `Bot ${partida.jugadores.length + i + 1}`,
+            esBot: true
+        });
+    }
+
+    try {
+        const partidaRef = doc(db, "partidas", partidaId);
+        await updateDoc(partidaRef, {
+            jugadores: arrayUnion(...nuevosBots)
+        });
+        toast({ title: `${botsParaAnadir} bots añadidos.` });
+    } catch (error) {
+        console.error("Error al añadir bots:", error);
+        toast({ variant: "destructive", title: "Error", description: "No se pudieron añadir los bots." });
+    }
+  };
+  
   if (authLoading || loadingSala) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -92,10 +115,13 @@ export default function TrucoSala() {
             </CardHeader>
             <CardContent>
                 <pre>{JSON.stringify(partida, null, 2)}</pre>
+                 {partida?.jugadores?.length < 4 && (
+                    <Button onClick={completarConBots} className="mt-4">
+                        <Bot className="mr-2 h-4 w-4" /> Completar con Bots
+                    </Button>
+                )}
             </CardContent>
         </Card>
     </div>
   );
 }
-
-    
