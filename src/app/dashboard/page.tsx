@@ -259,7 +259,7 @@ export default function AsesorDashboard() {
         estado: "esperando",
         createdAt: serverTimestamp(),
       };
-      const docRef = await addDoc(collection(db, "partidas"), newRoom);
+      const docRef = await addDoc(collection(db, "salas"), newRoom);
       toast({
         title: "Sala de Truco creada",
         description: `ID de la sala: ${docRef.id}`
@@ -373,7 +373,7 @@ export default function AsesorDashboard() {
                         </div>
                     </button>
                     
-                     {/* Botón Juego Truco */}
+                    {/* Botón Juego Truco */}
                     <button
                         onClick={handleCreateTrucoRoom}
                         className="group bg-gradient-to-br from-emerald-500 to-green-500 p-4 rounded-lg text-white hover:from-emerald-600 hover:to-green-600 transition-all duration-200 transform hover:scale-105"
@@ -385,19 +385,27 @@ export default function AsesorDashboard() {
                         </div>
                     </button>
 
+                    {/* Nueva herramienta - Calcular Sol Propiedad */}
+                    <div
+                        onClick={() => window.open('https://solar-position-calculator-d2dn77482vjt19qj20s0.lp.dev/', '_blank')}
+                        className="bg-gradient-to-br from-orange-500 to-yellow-500 rounded-lg p-4 cursor-pointer hover:scale-105 transition-transform duration-200 flex flex-col justify-between"
+                    >
+                        <div className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 rounded-lg mb-3">
+                            <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>
+                            </svg>
+                        </div>
+                        <div className="text-left">
+                            <h4 className="font-semibold text-sm text-white">Calcular Sol Propiedad</h4>
+                            <p className="text-xs text-white opacity-90">Calculadora de posición solar</p>
+                        </div>
+                    </div>
+                    
                     {/* Placeholder para más herramientas */}
                     <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
                         <div className="text-2xl mb-2 text-muted-foreground">📄</div>
                         <div className="text-left">
                             <h4 className="font-semibold text-sm text-muted-foreground">Reportes</h4>
-                            <p className="text-xs text-muted-foreground">Próximamente</p>
-                        </div>
-                    </div>
-                    
-                    <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
-                        <div className="text-2xl mb-2 text-muted-foreground">⚙️</div>
-                        <div className="text-left">
-                            <h4 className="font-semibold text-sm text-muted-foreground">Configuración</h4>
                             <p className="text-xs text-muted-foreground">Próximamente</p>
                         </div>
                     </div>
@@ -413,3 +421,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    
