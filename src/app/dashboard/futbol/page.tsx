@@ -68,7 +68,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = isLive || isFinished;
 
     return (
-        <Card className="bg-card/80 backdrop-blur-sm">
+        <Card className="bg-primary/5 border-primary/10">
             <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="text-center flex-1">
@@ -339,5 +339,3 @@ export default function FutbolPage() {
         </div>
     );
 }
-
-    
