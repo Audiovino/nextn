@@ -1,4 +1,3 @@
-
 "use client"
 import Link from "next/link"
 import Image from "next/image"
@@ -11,7 +10,8 @@ import {
   Gift,
   Video,
   Presentation,
-  Swords
+  Swords,
+  Futbol,
 } from "lucide-react"
 import {
   Sidebar,
@@ -97,6 +97,18 @@ function DashboardLayoutContent({
                         <Link href="/dashboard/manager" className="flex items-center gap-2">
                           <Users />
                           <span>Panel Encargado</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    )}
+                </IsActiveProvider>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <IsActiveProvider path="/dashboard/futbol">
+                    {(isActive) => (
+                      <SidebarMenuButton asChild tooltip="Juego Futbol" isActive={isActive} onClick={closeSidebar}>
+                        <Link href="/dashboard/futbol" className="flex items-center gap-2">
+                          <Futbol />
+                          <span>Juego Futbol</span>
                         </Link>
                       </SidebarMenuButton>
                     )}
