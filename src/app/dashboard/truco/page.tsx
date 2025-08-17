@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { useRouter }d from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 
 const TrucoApp = () => {
