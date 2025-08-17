@@ -68,7 +68,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = isLive || isFinished;
 
     return (
-        <Card className="bg-primary/5 border-primary/10">
+        <Card className="bg-card/80 backdrop-blur-sm border-border/20">
             <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="text-center flex-1">
@@ -103,7 +103,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                         onChange={(e) => onPredictionChange(match.id, 'away', e.target.value)}
                         disabled={isDisabled}
                     />
-                    <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled}>
+                    <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled} variant="default">
                         <CheckCircle className="mr-2 h-4 w-4"/>
                         {isSaved ? 'Actualizar' : 'Guardar'}
                     </Button>
@@ -339,3 +339,5 @@ export default function FutbolPage() {
         </div>
     );
 }
+
+    
