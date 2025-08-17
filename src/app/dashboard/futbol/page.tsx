@@ -50,7 +50,7 @@ const pointsSystem = [
 ];
 
 // --- Sub-components ---
-const SectionButton = ({ sectionId, currentSection, setSection, icon: Icon, children }) => (
+const SectionButton = ({ sectionId, currentSection, setSection, icon: Icon, children }: { sectionId: string, currentSection: string, setSection: (section: string) => void, icon: React.ElementType, children: React.ReactNode }) => (
     <Button
         variant={currentSection === sectionId ? "secondary" : "ghost"}
         onClick={() => setSection(sectionId)}
@@ -61,10 +61,11 @@ const SectionButton = ({ sectionId, currentSection, setSection, icon: Icon, chil
     </Button>
 );
 
-const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePrediction }) => {
-    const isSaved = !!prediction;
+const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePrediction }: { match: any, prediction: any, onPredictionChange: (matchId: string, team: 'home' | 'away', value: string) => void, onSavePrediction: (matchId: string) => void }) => {
+    const isSaved = !!prediction?.saved;
     const isLive = match.status === 'live';
     const isFinished = match.status === 'finished';
+    const isDisabled = isLive || isFinished;
 
     return (
         <Card className="bg-background/60 backdrop-blur-sm border-primary/20">
@@ -89,7 +90,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                         max="9"
                         value={prediction?.home ?? ''}
                         onChange={(e) => onPredictionChange(match.id, 'home', e.target.value)}
-                        disabled={isLive || isFinished}
+                        disabled={isDisabled}
                     />
                     <span className="text-muted-foreground font-bold text-xl">-</span>
                     <Input
@@ -100,9 +101,9 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                         max="9"
                         value={prediction?.away ?? ''}
                         onChange={(e) => onPredictionChange(match.id, 'away', e.target.value)}
-                        disabled={isLive || isFinished}
+                        disabled={isDisabled}
                     />
-                    <Button onClick={() => onSavePrediction(match.id)} disabled={isLive || isFinished}>
+                    <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled}>
                         <CheckCircle className="mr-2 h-4 w-4"/>
                         {isSaved ? 'Actualizar' : 'Guardar'}
                     </Button>
@@ -126,42 +127,57 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
 // --- Main Component ---
 export default function FutbolPage() {
     const [currentSection, setSection] = useState('jugar');
-    const [predictions, setPredictions] = useState({});
-    const [podium, setPodium] = useState({});
+    const [predictions, setPredictions] = useState<{ [key: string]: { home: string | number; away: string | number; saved?: boolean } }>({});
+    const [podium, setPodium] = useState<{ [key: number]: string }>({});
     const { toast } = useToast();
 
     // Load data from localStorage on mount
     useEffect(() => {
-        const savedPredictions = localStorage.getItem('futbol_predictions');
-        const savedPodium = localStorage.getItem('futbol_podium');
-        if (savedPredictions) setPredictions(JSON.parse(savedPredictions));
-        if (savedPodium) setPodium(JSON.parse(savedPodium));
+        try {
+            const savedPredictions = localStorage.getItem('futbol_predictions');
+            const savedPodium = localStorage.getItem('futbol_podium');
+            if (savedPredictions) setPredictions(JSON.parse(savedPredictions));
+            if (savedPodium) setPodium(JSON.parse(savedPodium));
+        } catch (error) {
+            console.error("Failed to parse data from localStorage", error);
+            localStorage.removeItem('futbol_predictions');
+            localStorage.removeItem('futbol_podium');
+        }
     }, []);
 
-    const handlePredictionChange = (matchId, team, value) => {
+    const handlePredictionChange = useCallback((matchId: string, team: 'home' | 'away', value: string) => {
         const numericValue = value === '' ? '' : parseInt(value, 10);
         if (numericValue !== '' && (isNaN(numericValue) || numericValue < 0 || numericValue > 9)) return;
 
         setPredictions(prev => ({
             ...prev,
             [matchId]: {
-                ...(prev[matchId] || {}),
+                ...(prev[matchId] || { home: '', away: '' }),
                 [team]: numericValue,
+                saved: false // Mark as unsaved when changed
             }
         }));
-    };
+    }, []);
 
-    const handleSavePrediction = (matchId) => {
+    const handleSavePrediction = useCallback((matchId: string) => {
         const prediction = predictions[matchId];
         if (prediction?.home === '' || prediction?.away === '' || prediction?.home === undefined || prediction?.away === undefined) {
             toast({ variant: "destructive", title: "Error", description: "Debes ingresar ambos resultados." });
             return;
         }
-        localStorage.setItem('futbol_predictions', JSON.stringify(predictions));
-        toast({ title: "¡Guardado!", description: `Tu pronóstico para el partido fue guardado.` });
-    };
 
-    const handlePodiumChange = (position, team) => {
+        const updatedPredictions = {
+            ...predictions,
+            [matchId]: { ...prediction, saved: true }
+        };
+
+        setPredictions(updatedPredictions);
+        localStorage.setItem('futbol_predictions', JSON.stringify(updatedPredictions));
+        toast({ title: "¡Guardado!", description: `Tu pronóstico para el partido fue guardado.` });
+    }, [predictions, toast]);
+
+
+    const handlePodiumChange = (position: number, team: string) => {
         setPodium(prev => ({...prev, [position]: team}));
     }
 
@@ -278,7 +294,7 @@ export default function FutbolPage() {
                         {([1, 2, 3, 4] as const).map(pos => (
                             <div key={pos} className="flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold">{pos}°</div>
-                                <Select onValueChange={(val) => handlePodiumChange(pos, val)} value={podium[pos]}>
+                                <Select onValueChange={(val) => handlePodiumChange(pos, val)} value={podium[pos] || ''}>
                                     <SelectTrigger>
                                         <SelectValue placeholder={`Selecciona el ${pos}° puesto`} />
                                     </SelectTrigger>
@@ -323,4 +339,3 @@ export default function FutbolPage() {
         </div>
     );
 }
-
