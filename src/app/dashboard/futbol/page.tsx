@@ -68,7 +68,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = isLive || isFinished;
 
     return (
-        <Card className="bg-muted/50">
+        <Card className="bg-card/80 backdrop-blur-sm">
             <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="text-center flex-1">
@@ -199,7 +199,7 @@ export default function FutbolPage() {
 
     return (
         <div className="space-y-6">
-            <Card className="bg-muted/50">
+            <Card>
                 <CardHeader>
                     <CardTitle>EncaFutbol 2025</CardTitle>
                     <CardDescription>El juego de pronósticos de la Liga Profesional Argentina.</CardDescription>
@@ -216,7 +216,7 @@ export default function FutbolPage() {
             </Card>
 
             {currentSection === 'tutorial' && (
-                <Card className="bg-muted/50">
+                <Card>
                     <CardHeader>
                         <CardTitle>Sistema de Puntuación</CardTitle>
                     </CardHeader>
@@ -251,7 +251,7 @@ export default function FutbolPage() {
             )}
             
             {currentSection === 'ranking' && (
-                <Card className="bg-muted/50">
+                <Card>
                     <CardHeader>
                         <CardTitle>Ranking General</CardTitle>
                     </CardHeader>
@@ -285,7 +285,7 @@ export default function FutbolPage() {
             )}
 
             {currentSection === 'podio' && (
-                <Card className="bg-muted/50">
+                <Card>
                     <CardHeader>
                         <CardTitle>Predicción del Podio Final</CardTitle>
                         <CardDescription>Predice cómo terminará la Liga Profesional 2025. Puedes cambiar tu predicción hasta la fecha 20 del torneo.</CardDescription>
@@ -312,7 +312,7 @@ export default function FutbolPage() {
             )}
             
             {currentSection === 'estadisticas' && userStats && (
-                 <Card className="bg-muted/50">
+                 <Card>
                      <CardHeader>
                         <CardTitle>Mis Estadísticas</CardTitle>
                     </CardHeader>
@@ -339,3 +339,5 @@ export default function FutbolPage() {
         </div>
     );
 }
+
+    
