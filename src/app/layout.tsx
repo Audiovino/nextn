@@ -9,11 +9,8 @@ import { AuthProvider } from '@/context/AuthContext';
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
   useEffect(() => {
-    // Limpiar atributos de extensiones del navegador que causan errores de hidratación
     const cleanBrowserExtensions = () => {
       const html = document.documentElement;
-      
-      // Lista de atributos a eliminar
       const attributesToRemove = [
         'data-lt-installed', 
         'data-grammarly-shadow-root',
@@ -24,28 +21,29 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
       attributesToRemove.forEach(attr => {
           if (html.hasAttribute(attr)) html.removeAttribute(attr);
       });
-
-      // Específicamente para el error 'rtrvr-listeners'
+      
       const rogueElements = document.querySelectorAll('[rtrvr-listeners]');
       rogueElements.forEach(el => el.removeAttribute('rtrvr-listeners'));
     };
 
-    // Ejecutar inmediatamente al cargar el script
+    // Run cleanup immediately
     cleanBrowserExtensions();
 
-    // Observar cambios en el DOM para volver a limpiar si es necesario
-    const observer = new MutationObserver(() => {
+    // Set up a MutationObserver to watch for changes and clean them up
+    const observer = new MutationObserver((mutations) => {
+      // We can run the cleanup function on any mutation.
+      // It's lightweight and ensures we catch attributes added dynamically.
       cleanBrowserExtensions();
     });
 
     observer.observe(document.documentElement, {
-      attributes: true,
       childList: true,
       subtree: true,
-      attributeFilter: ['data-lt-installed', 'data-grammarly-shadow-root', 'rtrvr-listeners']
+      attributes: true,
+      attributeFilter: ['rtrvr-listeners', 'data-lt-installed', 'data-grammarly-shadow-root'] 
     });
 
-    // Cleanup
+    // Disconnect the observer when the component unmounts
     return () => observer.disconnect();
   }, []);
 
