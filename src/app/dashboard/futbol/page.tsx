@@ -222,7 +222,7 @@ export default function FutbolPage() {
                     </CardHeader>
                     <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         {pointsSystem.map(p => (
-                            <div key={p.title} className={`p-4 rounded-lg bg-gradient-to-br ${p.color} text-white shadow-lg`}>
+                            <div key={p.title} className={cn('p-4 rounded-lg text-white shadow-lg bg-gradient-to-br', p.color)}>
                                 <div className="text-3xl font-bold">{p.points}</div>
                                 <div className="font-semibold">{p.title}</div>
                                 <div className="text-xs opacity-90">{p.description}</div>
@@ -339,3 +339,5 @@ export default function FutbolPage() {
         </div>
     );
 }
+
+    
