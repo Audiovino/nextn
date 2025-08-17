@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { BarChart, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, Gamepad, GraduationCap, Medal, Star, Trophy } from 'lucide-react';
+import { BarChart, CheckCircle, Gamepad, GraduationCap, Medal, Trophy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 // --- Mock Data ---
@@ -68,23 +68,23 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = isLive || isFinished;
 
     return (
-        <Card className="bg-white text-gray-800">
+        <Card>
             <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="text-center flex-1">
-                        <div className="font-bold text-blue-800 text-lg">{match.homeShort}</div>
-                        <div className="text-xs text-gray-600 truncate">{match.homeTeam}</div>
+                        <div className="font-bold text-primary text-lg">{match.homeShort}</div>
+                        <div className="text-xs text-muted-foreground truncate">{match.homeTeam}</div>
                     </div>
-                    <div className="text-xl font-bold text-gray-400 mx-4">VS</div>
+                    <div className="text-xl font-bold text-muted-foreground mx-4">VS</div>
                     <div className="text-center flex-1">
-                        <div className="font-bold text-red-800 text-lg">{match.awayShort}</div>
-                        <div className="text-xs text-gray-600 truncate">{match.awayTeam}</div>
+                        <div className="font-bold text-red-500 text-lg">{match.awayShort}</div>
+                        <div className="text-xs text-muted-foreground truncate">{match.awayTeam}</div>
                     </div>
                 </div>
                 <div className="flex items-center justify-center space-x-2">
                     <Input
                         type="number"
-                        className={cn("w-16 h-12 text-center text-lg font-bold border-2 rounded-xl", isSaved ? "border-green-500 bg-green-50" : "border-gray-300")}
+                        className={cn("w-16 h-12 text-center text-lg font-bold border-2 rounded-xl bg-background/70", isSaved ? "border-green-500 text-green-400" : "border-input")}
                         placeholder="0"
                         min="0"
                         max="9"
@@ -92,10 +92,10 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                         onChange={(e) => onPredictionChange(match.id, 'home', e.target.value)}
                         disabled={isDisabled}
                     />
-                    <span className="text-gray-400 font-bold text-xl">-</span>
+                    <span className="text-muted-foreground font-bold text-xl">-</span>
                     <Input
                         type="number"
-                        className={cn("w-16 h-12 text-center text-lg font-bold border-2 rounded-xl", isSaved ? "border-green-500 bg-green-50" : "border-gray-300")}
+                        className={cn("w-16 h-12 text-center text-lg font-bold border-2 rounded-xl bg-background/70", isSaved ? "border-green-500 text-green-400" : "border-input")}
                         placeholder="0"
                         min="0"
                         max="9"
@@ -109,12 +109,12 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     </Button>
                 </div>
                 <div className="flex items-center justify-between text-xs">
-                    <div className="text-gray-500 truncate">
+                    <div className="text-muted-foreground truncate">
                         {match.time} - {match.stadium}
                     </div>
                     <div className={cn(
                         "text-white px-2 py-1 rounded-full font-bold text-[10px]",
-                        { 'bg-red-600 animate-pulse': isLive, 'bg-gray-500': isFinished, 'bg-slate-500': match.status === 'scheduled'}
+                        { 'bg-red-600 animate-pulse': isLive, 'bg-green-600': isFinished, 'bg-slate-600': match.status === 'scheduled'}
                     )}>
                         {isLive ? `EN VIVO ${match.liveScore.home}-${match.liveScore.away}` : isFinished ? "FINALIZADO" : "PROGRAMADO"}
                     </div>
@@ -199,7 +199,7 @@ export default function FutbolPage() {
 
     return (
         <div className="space-y-6">
-            <Card className="bg-white text-gray-800">
+            <Card>
                 <CardHeader>
                     <CardTitle>EncaFutbol 2025</CardTitle>
                     <CardDescription>El juego de pronósticos de la Liga Profesional Argentina.</CardDescription>
@@ -216,7 +216,7 @@ export default function FutbolPage() {
             </Card>
 
             {currentSection === 'tutorial' && (
-                <Card className="bg-white text-gray-800">
+                <Card>
                     <CardHeader>
                         <CardTitle>Sistema de Puntuación</CardTitle>
                     </CardHeader>
@@ -234,9 +234,9 @@ export default function FutbolPage() {
 
             {currentSection === 'jugar' && (
                 <div className="space-y-4">
-                    <div className="text-center p-4 rounded-lg bg-primary/10 border border-primary/20 text-white">
+                    <div className="text-center p-4 rounded-lg bg-primary/10 border border-primary/20">
                         <h3 className="text-xl font-bold">Fecha 6 - Torneo Clausura 2025</h3>
-                        <p className="text-sm">Domingo 17 de Agosto 2025</p>
+                        <p className="text-sm text-muted-foreground">Domingo 17 de Agosto 2025</p>
                     </div>
                     {initialMatches.map(match => (
                         <MatchCardComponent
@@ -251,15 +251,15 @@ export default function FutbolPage() {
             )}
             
             {currentSection === 'ranking' && (
-                <Card className="bg-white text-gray-800">
+                <Card>
                     <CardHeader>
                         <CardTitle>Ranking General</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="overflow-x-auto">
                             <table className="w-full text-sm">
-                                <thead className="border-b border-gray-200">
-                                    <tr className="text-left text-gray-500">
+                                <thead className="border-b border-border/50">
+                                    <tr className="text-left text-muted-foreground">
                                         <th className="p-2">#</th>
                                         <th className="p-2">Jugador</th>
                                         <th className="p-2 text-center">Puntos</th>
@@ -269,7 +269,7 @@ export default function FutbolPage() {
                                 </thead>
                                 <tbody>
                                     {rankingData.map(player => (
-                                        <tr key={player.position} className={cn("border-b border-gray-100", player.isUser && "bg-blue-50")}>
+                                        <tr key={player.position} className={cn("border-b border-border/20", player.isUser && "bg-primary/10")}>
                                             <td className="p-2 font-bold">{player.position}°</td>
                                             <td className="p-2">{player.name}</td>
                                             <td className="p-2 text-center font-semibold">{player.points.toLocaleString()}</td>
@@ -285,7 +285,7 @@ export default function FutbolPage() {
             )}
 
             {currentSection === 'podio' && (
-                <Card className="bg-white text-gray-800">
+                <Card>
                     <CardHeader>
                         <CardTitle>Predicción del Podio Final</CardTitle>
                         <CardDescription>Predice cómo terminará la Liga Profesional 2025. Puedes cambiar tu predicción hasta la fecha 20 del torneo.</CardDescription>
@@ -293,7 +293,7 @@ export default function FutbolPage() {
                     <CardContent className="space-y-4">
                         {([1, 2, 3, 4] as const).map(pos => (
                             <div key={pos} className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center font-bold">{pos}°</div>
+                                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold">{pos}°</div>
                                 <Select onValueChange={(val) => handlePodiumChange(pos, val)} value={podium[pos] || ''}>
                                     <SelectTrigger>
                                         <SelectValue placeholder={`Selecciona el ${pos}° puesto`} />
@@ -312,26 +312,26 @@ export default function FutbolPage() {
             )}
             
             {currentSection === 'estadisticas' && userStats && (
-                 <Card className="bg-white text-gray-800">
+                 <Card>
                      <CardHeader>
                         <CardTitle>Mis Estadísticas</CardTitle>
                     </CardHeader>
                     <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div className="p-4 bg-gray-100 rounded-lg text-center">
+                        <div className="p-4 bg-muted/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.points.toLocaleString()}</div>
-                            <div className="text-sm text-gray-600">Puntos Totales</div>
+                            <div className="text-sm text-muted-foreground">Puntos Totales</div>
                         </div>
-                         <div className="p-4 bg-gray-100 rounded-lg text-center">
+                         <div className="p-4 bg-muted/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.exactResults}</div>
-                            <div className="text-sm text-gray-600">Resultados Exactos</div>
+                            <div className="text-sm text-muted-foreground">Resultados Exactos</div>
                         </div>
-                         <div className="p-4 bg-gray-100 rounded-lg text-center">
+                         <div className="p-4 bg-muted/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.position}°</div>
-                            <div className="text-sm text-gray-600">Posición Actual</div>
+                            <div className="text-sm text-muted-foreground">Posición Actual</div>
                         </div>
-                         <div className="p-4 bg-gray-100 rounded-lg text-center">
+                         <div className="p-4 bg-muted/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.successRate}%</div>
-                            <div className="text-sm text-gray-600">% de Aciertos</div>
+                            <div className="text-sm text-muted-foreground">% de Aciertos</div>
                         </div>
                     </CardContent>
                  </Card>
@@ -339,6 +339,3 @@ export default function FutbolPage() {
         </div>
     );
 }
-
-
-    
