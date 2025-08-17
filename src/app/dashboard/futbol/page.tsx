@@ -68,7 +68,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = isLive || isFinished;
 
     return (
-        <Card>
+        <Card className="bg-card/50">
             <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="text-center flex-1">
