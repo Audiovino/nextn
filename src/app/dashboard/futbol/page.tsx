@@ -68,7 +68,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = isLive || isFinished;
 
     return (
-        <Card className="bg-card/50">
+        <Card className="bg-muted/50">
             <CardContent className="p-4 space-y-4">
                 <div className="flex items-center justify-between">
                     <div className="text-center flex-1">
@@ -199,7 +199,7 @@ export default function FutbolPage() {
 
     return (
         <div className="space-y-6">
-            <Card>
+            <Card className="bg-muted/50">
                 <CardHeader>
                     <CardTitle>EncaFutbol 2025</CardTitle>
                     <CardDescription>El juego de pronósticos de la Liga Profesional Argentina.</CardDescription>
@@ -216,7 +216,7 @@ export default function FutbolPage() {
             </Card>
 
             {currentSection === 'tutorial' && (
-                <Card>
+                <Card className="bg-muted/50">
                     <CardHeader>
                         <CardTitle>Sistema de Puntuación</CardTitle>
                     </CardHeader>
@@ -251,7 +251,7 @@ export default function FutbolPage() {
             )}
             
             {currentSection === 'ranking' && (
-                <Card>
+                <Card className="bg-muted/50">
                     <CardHeader>
                         <CardTitle>Ranking General</CardTitle>
                     </CardHeader>
@@ -285,7 +285,7 @@ export default function FutbolPage() {
             )}
 
             {currentSection === 'podio' && (
-                <Card>
+                <Card className="bg-muted/50">
                     <CardHeader>
                         <CardTitle>Predicción del Podio Final</CardTitle>
                         <CardDescription>Predice cómo terminará la Liga Profesional 2025. Puedes cambiar tu predicción hasta la fecha 20 del torneo.</CardDescription>
@@ -293,7 +293,7 @@ export default function FutbolPage() {
                     <CardContent className="space-y-4">
                         {([1, 2, 3, 4] as const).map(pos => (
                             <div key={pos} className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold">{pos}°</div>
+                                <div className="w-8 h-8 rounded-full bg-background flex items-center justify-center font-bold">{pos}°</div>
                                 <Select onValueChange={(val) => handlePodiumChange(pos, val)} value={podium[pos] || ''}>
                                     <SelectTrigger>
                                         <SelectValue placeholder={`Selecciona el ${pos}° puesto`} />
@@ -312,24 +312,24 @@ export default function FutbolPage() {
             )}
             
             {currentSection === 'estadisticas' && userStats && (
-                 <Card>
+                 <Card className="bg-muted/50">
                      <CardHeader>
                         <CardTitle>Mis Estadísticas</CardTitle>
                     </CardHeader>
                     <CardContent className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                        <div className="p-4 bg-muted/50 rounded-lg text-center">
+                        <div className="p-4 bg-background/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.points.toLocaleString()}</div>
                             <div className="text-sm text-muted-foreground">Puntos Totales</div>
                         </div>
-                         <div className="p-4 bg-muted/50 rounded-lg text-center">
+                         <div className="p-4 bg-background/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.exactResults}</div>
                             <div className="text-sm text-muted-foreground">Resultados Exactos</div>
                         </div>
-                         <div className="p-4 bg-muted/50 rounded-lg text-center">
+                         <div className="p-4 bg-background/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.position}°</div>
                             <div className="text-sm text-muted-foreground">Posición Actual</div>
                         </div>
-                         <div className="p-4 bg-muted/50 rounded-lg text-center">
+                         <div className="p-4 bg-background/50 rounded-lg text-center">
                             <div className="text-3xl font-bold text-primary">{userStats.successRate}%</div>
                             <div className="text-sm text-muted-foreground">% de Aciertos</div>
                         </div>
