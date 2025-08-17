@@ -11,7 +11,7 @@ import {
   Video,
   Presentation,
   Swords,
-  Futbol,
+  Dribbble,
 } from "lucide-react"
 import {
   Sidebar,
@@ -107,7 +107,7 @@ function DashboardLayoutContent({
                     {(isActive) => (
                       <SidebarMenuButton asChild tooltip="Juego Futbol" isActive={isActive} onClick={closeSidebar}>
                         <Link href="/dashboard/futbol" className="flex items-center gap-2">
-                          <Futbol />
+                          <Dribbble />
                           <span>Juego Futbol</span>
                         </Link>
                       </SidebarMenuButton>
