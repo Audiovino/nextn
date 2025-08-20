@@ -1,4 +1,3 @@
-
 'use server';
 import { cleanHtmlPrompt } from '@/prompts/cleanHtmlPrompt';
 import * as cheerio from 'cheerio';
@@ -6,12 +5,11 @@ import * as cheerio from 'cheerio';
 export async function cleanFicha(originalHtml: string): Promise<string> {
   try {
     // Intento con IA
-    const result = await cleanHtmlPrompt({ htmlContent: originalHtml });
-    const cleanedHtml = result;
+    const cleanedHtml = await cleanHtmlPrompt({ htmlContent: originalHtml });
 
     if (cleanedHtml && cleanedHtml.trim().length > 100) {
       console.log("Limpieza con IA exitosa.");
-      return cleanedHtml; // 👍 vino bien
+      return cleanedHtml; // ? vino bien
     }
   } catch (error) {
     console.warn("Fallo en la limpieza con IA, usando fallback.", error);
@@ -27,5 +25,5 @@ export async function cleanFicha(originalHtml: string): Promise<string> {
     '#contact-form', '.similar-properties', '.recommended-properties',
     'script', 'iframe', 'noscript', 'style'
   ].forEach(sel => $(sel).remove());
-  return $.html(); // 👍 siempre devuelve string
+  return $.html(); // ? siempre devuelve string
 }
