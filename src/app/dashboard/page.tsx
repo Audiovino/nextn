@@ -19,10 +19,12 @@ import { NoticeCard } from "@/components/notice-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import InstagramToolModal from '@/components/modals/InstagramToolModal';
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
+import dynamic from 'next/dynamic';
+
+const InstagramToolModal = dynamic(() => import('@/components/modals/InstagramToolModal'), { ssr: false });
 
 
 // Simulating a logged-in user ID. In a real app, this would come from an auth context.
@@ -422,5 +424,3 @@ export default function AsesorDashboard() {
     </div>
   )
 }
-
-    

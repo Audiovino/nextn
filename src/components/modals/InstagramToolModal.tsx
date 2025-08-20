@@ -34,6 +34,11 @@ export default function InstagramToolModal({ isOpen, onClose }) {
       img.onload = () => {
         canvas.width = dimensions.width;
         canvas.height = dimensions.height;
+        
+        if(!ctx) {
+            console.error("Could not get 2d context");
+            return;
+        }
 
         ctx.fillStyle = bgColor;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -62,6 +67,7 @@ export default function InstagramToolModal({ isOpen, onClose }) {
         ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
 
         canvas.toBlob((blob) => {
+          if(!blob) return;
           const url = URL.createObjectURL(blob);
           resolve({
             blob,
