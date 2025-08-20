@@ -6,17 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { cleanFicha } from '@/ai/flows/cleanFicha';
 import { Download, Link as LinkIcon, Loader2, FileText } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import type { CleanFichaInput } from '@/ai/schemas/cleanFichaSchemas';
-
 
 export default function FichaLimpiaPage() {
   const [url, setUrl] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [resultUrl, setResultUrl] = useState<string | null>(null);
   const { toast } = useToast();
   const { user, loading: authLoading } = useAuth();
   const router = useRouter();
@@ -27,7 +23,7 @@ export default function FichaLimpiaPage() {
     }
   }, [user, authLoading, router]);
 
-  const handleGeneratePdf = async () => {
+  const handleClean = async () => {
     if (!url) {
       toast({
         variant: 'destructive',
@@ -37,35 +33,39 @@ export default function FichaLimpiaPage() {
       return;
     }
 
-    if (!user) {
-        toast({
-            variant: 'destructive',
-            title: 'No Autenticado',
-            description: 'Debes iniciar sesión para usar esta herramienta.',
-        });
-        return;
-    }
-
     setIsLoading(true);
-    setResultUrl(null);
 
     try {
-      const result = await cleanFicha({ url, uid: user.uid });
-      if (result.downloadUrl) {
-        setResultUrl(result.downloadUrl);
-        toast({
-          title: '¡PDF Generado!',
-          description: 'Tu ficha limpia está lista para descargar.',
-        });
-      } else {
-        throw new Error('La función no devolvió una URL de descarga.');
+      const res = await fetch('/api/clean', {
+        method: 'POST',
+        body: JSON.stringify({ url }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'No se pudo generar el PDF');
       }
-    } catch (error: any) {
-      console.error("Error generating PDF: ", error);
+
+      const blob = await res.blob();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'ficha-limpia.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+      
+      toast({
+        title: '¡PDF Generado!',
+        description: 'Tu ficha limpia está lista para descargar.',
+      });
+
+    } catch (err: any) {
       toast({
         variant: 'destructive',
         title: 'Error al generar el PDF',
-        description: error.message || 'Ocurrió un problema al procesar la URL. Intenta de nuevo.',
+        description: err.message || 'Ocurrió un problema al procesar la URL. Intenta de nuevo.',
       });
     } finally {
       setIsLoading(false);
@@ -101,7 +101,7 @@ export default function FichaLimpiaPage() {
                 className="pl-10"
                 />
             </div>
-            <Button onClick={handleGeneratePdf} disabled={isLoading} className="shrink-0">
+            <Button onClick={handleClean} disabled={isLoading} className="shrink-0">
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -112,16 +112,6 @@ export default function FichaLimpiaPage() {
               )}
             </Button>
           </div>
-          {resultUrl && (
-            <div className="mt-4 p-4 bg-primary/10 border border-primary/20 rounded-lg flex items-center justify-center">
-              <Button asChild>
-                <a href={resultUrl} target="_blank" download="ficha-limpia.pdf">
-                  <Download className="mr-2 h-4 w-4" />
-                  Descargar PDF
-                </a>
-              </Button>
-            </div>
-          )}
         </CardContent>
       </Card>
     </div>
