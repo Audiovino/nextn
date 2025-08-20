@@ -10,6 +10,8 @@ import { cleanFicha } from '@/ai/flows/cleanFicha';
 import { Download, Link as LinkIcon, Loader2, FileText } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
+import type { CleanFichaInput } from '@/ai/schemas/cleanFichaSchemas';
+
 
 export default function FichaLimpiaPage() {
   const [url, setUrl] = useState('');

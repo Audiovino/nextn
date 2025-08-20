@@ -4,28 +4,14 @@
  * @fileOverview Un flujo para limpiar una página web y convertirla a PDF.
  *
  * - cleanFicha: Limpia una URL dada, la convierte a PDF y devuelve un enlace de descarga.
- * - CleanFichaInput: El tipo de entrada para la función cleanFicha.
- * - CleanFichaOutput: El tipo de retorno para la función cleanFicha.
  */
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
 import puppeteer from 'puppeteer';
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { app } from '@/lib/firebase'; // Importa la app de Firebase inicializada
+import { CleanFichaInput, CleanFichaOutput, CleanFichaInputSchema, CleanFichaOutputSchema } from '@/ai/schemas/cleanFichaSchemas';
 
-// Define el schema de entrada
-export const CleanFichaInputSchema = z.object({
-  url: z.string().url({ message: 'Por favor, proporciona una URL válida.' }),
-  uid: z.string().min(1, { message: 'UID de usuario es requerido.' }),
-});
-export type CleanFichaInput = z.infer<typeof CleanFichaInputSchema>;
-
-// Define el schema de salida
-export const CleanFichaOutputSchema = z.object({
-  downloadUrl: z.string().url(),
-});
-export type CleanFichaOutput = z.infer<typeof CleanFichaOutputSchema>;
 
 // Adaptamos la lógica de Firebase Functions a un flujo de Genkit
 const cleanFichaFlow = ai.defineFlow(
@@ -120,5 +106,3 @@ const cleanFichaFlow = ai.defineFlow(
 export async function cleanFicha(input: CleanFichaInput): Promise<CleanFichaOutput> {
   return cleanFichaFlow(input);
 }
-
-    
