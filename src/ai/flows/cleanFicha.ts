@@ -5,25 +5,31 @@ import * as cheerio from 'cheerio';
 export async function cleanFicha(originalHtml: string): Promise<string> {
   try {
     // Intento con IA
-    const cleanedHtml = await cleanHtmlPrompt({ htmlContent: originalHtml });
+    const { output } = await cleanHtmlPrompt({ htmlContent: originalHtml });
 
-    if (cleanedHtml && cleanedHtml.trim().length > 100) {
-      console.log("Limpieza con IA exitosa.");
-      return cleanedHtml; // ? vino bien
+    if (output && output.trim().length > 100) {
+        console.log('Limpieza con IA exitosa.');
+        return output;
+    } else {
+        console.warn('La salida de la IA no es válida, usando fallback de Cheerio.');
     }
-  } catch (error) {
-    console.warn("Fallo en la limpieza con IA, usando fallback.", error);
+  } catch (aiError) {
+      console.warn('Fallo en la limpieza con IA, usando fallback de Cheerio.', aiError);
   }
   
-  // Fallback CSS: borramos selectores conocidos
-  console.log("Usando fallback de limpieza con Cheerio.");
+  // Fallback con Cheerio si la IA falla o devuelve un resultado pobre
   const $ = cheerio.load(originalHtml);
   [
+    'header', 'footer', 'nav', 'script', 'style', 'iframe', 'noscript',
+    '.header', '.footer', '.navbar', '.sidebar', '.agent-card', '.contact-form',
+    '.share-buttons', '.similar-properties', '.recommended-properties',
+    '#header', '#footer', '#sidebar', '#contact-form',
+    '[class*="contact"]', '[id*="contact"]',
+    '[class*="share"]', '[id*="share"]',
+    '[class*="agent"]', '[id*="agent"]',
+    '[class*="social"]', '[id*="social"]',
     '.Header__logo', '.AgentCard', '.ContactForm', '.FloatingCTA',
-    'header', 'footer', '.social-share', '.share-buttons',
-    'nav', '#header', '#footer', '.navbar', '.sidebar',
-    '#contact-form', '.similar-properties', '.recommended-properties',
-    'script', 'iframe', 'noscript', 'style'
   ].forEach(sel => $(sel).remove());
-  return $.html(); // ? siempre devuelve string
+
+  return $.html();
 }

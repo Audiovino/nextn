@@ -2,15 +2,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cleanFicha } from '@/ai/flows/cleanFicha';
 import puppeteer from 'puppeteer';
-import { getAuth } from '@clerk/nextjs/server';
 
 export async function POST(req: NextRequest) {
-  // Authentication check can be added here if needed, e.g., using Clerk
-  // const { userId } = getAuth(req);
-  // if (!userId) {
-  //   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  // }
-  
   const { url } = await req.json();
   if (!url) {
     return NextResponse.json({ error: 'URL is required' }, { status: 400 });

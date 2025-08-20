@@ -32,36 +32,46 @@ export default function FichaLimpiaPage() {
       });
       return;
     }
+     if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Error de Autenticación',
+        description: 'No se pudo verificar tu identidad. Por favor, iniciá sesión de nuevo.',
+      });
+      return;
+    }
 
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/clean', {
+      const response = await fetch('/api/clean', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ url }),
-        headers: { 'Content-Type': 'application/json' }
       });
 
-      if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.error || 'No se pudo generar el PDF');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Falló la generación del PDF');
       }
-
-      const blob = await res.blob();
+      
+      const blob = await response.blob();
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = 'ficha-limpia.pdf';
+      link.setAttribute('download', 'ficha-limpia.pdf');
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      URL.revokeObjectURL(link.href);
       
       toast({
         title: '¡PDF Generado!',
-        description: 'Tu ficha limpia está lista para descargar.',
+        description: 'Tu ficha limpia está lista y se está descargando.',
       });
 
     } catch (err: any) {
+      console.error('Error generating PDF:', err);
       toast({
         variant: 'destructive',
         title: 'Error al generar el PDF',
