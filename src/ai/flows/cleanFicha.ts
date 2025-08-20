@@ -1,7 +1,7 @@
 
 'use server';
 import { cleanHtmlPrompt } from '@/prompts/cleanHtmlPrompt';
-import cheerio from 'cheerio';
+import * as cheerio from 'cheerio';
 
 export async function cleanFicha(originalHtml: string): Promise<string> {
   try {
