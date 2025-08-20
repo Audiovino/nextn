@@ -12,36 +12,32 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
     const cleanBrowserExtensions = () => {
       const html = document.documentElement;
       const attributesToRemove = [
-        'data-lt-installed', 
+        'data-lt-installed',
         'data-grammarly-shadow-root',
         'data-new-gr-c-s-check-loaded',
         'data-gr-ext-installed'
       ];
-      
+
       attributesToRemove.forEach(attr => {
-          if (html.hasAttribute(attr)) html.removeAttribute(attr);
+        if (html.hasAttribute(attr)) {
+            html.removeAttribute(attr);
+        }
       });
-      
+
+      // Busca CUALQUIER elemento con el atributo problemático
       const rogueElements = document.querySelectorAll('[rtrvr-listeners]');
       rogueElements.forEach(el => el.removeAttribute('rtrvr-listeners'));
     };
 
-    // Run cleanup immediately on mount
+    // Ejecuta la limpieza inicial
     cleanBrowserExtensions();
 
-    // Set up a MutationObserver to watch for attributes being added and remove them.
+    // Observador para cambios futuros (más robusto)
     const observer = new MutationObserver((mutations) => {
         let shouldClean = false;
         for (const mutation of mutations) {
-            if (mutation.type === 'attributes') {
-                if (mutation.attributeName === 'rtrvr-listeners' || 
-                    mutation.attributeName?.startsWith('data-gr') ||
-                    mutation.attributeName === 'data-lt-installed') {
-                    shouldClean = true;
-                    break;
-                }
-            }
-             if (mutation.type === 'childList') {
+            // Si un atributo cambia o se añaden/quitan nodos, volvemos a limpiar
+            if (mutation.type === 'attributes' || mutation.type === 'childList') {
                 shouldClean = true;
                 break;
             }
@@ -55,9 +51,9 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
       childList: true,
       subtree: true,
       attributes: true,
+      attributeFilter: ['rtrvr-listeners', 'data-lt-installed', 'data-grammarly-shadow-root'] // Opcional: enfocar en atributos comunes
     });
 
-    // Disconnect the observer when the component unmounts
     return () => observer.disconnect();
   }, []);
 
@@ -72,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#673AB7" />
       </head>
-      <body 
+      <body
         className="font-body antialiased"
         suppressHydrationWarning={true}
       >
