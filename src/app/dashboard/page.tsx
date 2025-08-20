@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, PlusCircle, Star, Copy, MessageSquare, Info, Swords } from "lucide-react";
+import { Search, PlusCircle, Star, Copy, MessageSquare, Info, Swords, FileText } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -400,15 +400,16 @@ export default function AsesorDashboard() {
                             <p className="text-xs text-white opacity-90">Calculadora de posición solar</p>
                         </div>
                     </div>
-                    
-                    {/* Placeholder para más herramientas */}
-                    <div className="bg-muted/50 p-4 rounded-lg opacity-50 border-2 border-dashed border-muted-foreground/20">
-                        <div className="text-2xl mb-2 text-muted-foreground">📄</div>
-                        <div className="text-left">
-                            <h4 className="font-semibold text-sm text-muted-foreground">Reportes</h4>
-                            <p className="text-xs text-muted-foreground">Próximamente</p>
+                     {/* Nueva herramienta - Ficha Limpia */}
+                    <Link href="/dashboard/ficha-limpia" className="group bg-gradient-to-br from-cyan-500 to-blue-500 p-4 rounded-lg text-white hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 flex flex-col justify-between">
+                        <div className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 rounded-lg mb-3">
+                            <FileText className="w-6 h-6 text-white"/>
                         </div>
-                    </div>
+                        <div className="text-left">
+                            <h4 className="font-semibold text-sm">Ficha Limpia</h4>
+                            <p className="text-xs opacity-90">Generar PDF sin logos</p>
+                        </div>
+                    </Link>
                 </div>
             </CardContent>
         </Card>
