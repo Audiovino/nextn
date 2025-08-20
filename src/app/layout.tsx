@@ -26,21 +26,35 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
       rogueElements.forEach(el => el.removeAttribute('rtrvr-listeners'));
     };
 
-    // Run cleanup immediately
+    // Run cleanup immediately on mount
     cleanBrowserExtensions();
 
-    // Set up a MutationObserver to watch for changes and clean them up
+    // Set up a MutationObserver to watch for attributes being added and remove them.
     const observer = new MutationObserver((mutations) => {
-      // We can run the cleanup function on any mutation.
-      // It's lightweight and ensures we catch attributes added dynamically.
-      cleanBrowserExtensions();
+        let shouldClean = false;
+        for (const mutation of mutations) {
+            if (mutation.type === 'attributes') {
+                if (mutation.attributeName === 'rtrvr-listeners' || 
+                    mutation.attributeName?.startsWith('data-gr') ||
+                    mutation.attributeName === 'data-lt-installed') {
+                    shouldClean = true;
+                    break;
+                }
+            }
+             if (mutation.type === 'childList') {
+                shouldClean = true;
+                break;
+            }
+        }
+        if (shouldClean) {
+            cleanBrowserExtensions();
+        }
     });
 
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['rtrvr-listeners', 'data-lt-installed', 'data-grammarly-shadow-root'] 
     });
 
     // Disconnect the observer when the component unmounts
