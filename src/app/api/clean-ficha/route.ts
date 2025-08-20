@@ -1,5 +1,4 @@
-'use server';
-
+// src/app/api/clean-ficha/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
@@ -10,112 +9,123 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'URL requerida' }, { status: 400 });
     }
 
+    console.log('Procesando URL:', url);
+
     // 1. Obtener el HTML de la página
     const response = await fetch(url, {
       headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+        'Accept-Language': 'es-ES,es;q=0.8,en;q=0.6',
+        'Cache-Control': 'no-cache'
       }
     });
 
     if (!response.ok) {
-      throw new Error('No se pudo obtener la página');
+      console.error('Error fetching URL:', response.status, response.statusText);
+      throw new Error(`No se pudo obtener la página: ${response.status}`);
     }
 
     const html = await response.text();
+    console.log('HTML obtenido, longitud:', html.length);
 
-    // 2. Limpiar el HTML usando RegEx (sin cheerio)
-    let cleanHtml = html
-      // Remover scripts y styles
-      .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-      .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-      // Remover elementos específicos de inmobiliarias
-      .replace(/<header[^>]*>[\s\S]*?<\/header>/gi, '')
-      .replace(/<footer[^>]*>[\s\S]*?<\/footer>/gi, '')
-      .replace(/<nav[^>]*>[\s\S]*?<\/nav>/gi, '')
-      .replace(/class="[^"]*(?:contact|agent|share|social|cta|footer|header)[^"]*"/gi, '')
-      // Remover formularios de contacto
-      .replace(/<form[^>]*contact[^>]*>[\s\S]*?<\/form>/gi, '')
-      .replace(/<div[^>]*contact[^>]*>[\s\S]*?<\/div>/gi, '')
-      // Limpiar comentarios y espacios
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    // 2. Limpiar el HTML de forma simple y efectiva
+    let cleanHtml = html;
 
-    // 3. Crear HTML limpio con estilos básicos
-    const cleanDocument = `
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <meta charset="UTF-8">
-      <title>Ficha Limpia</title>
-      <style>
-        body { 
-          font-family: Arial, sans-serif; 
-          max-width: 800px; 
-          margin: 0 auto; 
-          padding: 20px; 
-          line-height: 1.6;
-          color: #333;
-        }
-        img { max-width: 100%; height: auto; }
-        .contact, .agent, .share, .social, .cta { display: none !important; }
-        .header, .footer, .nav { display: none !important; }
-      </style>
-    </head>
-    <body>
-      ${cleanHtml}
-    </body>
-    </html>`;
+    // Remover scripts peligrosos primero
+    cleanHtml = cleanHtml.replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '');
+    cleanHtml = cleanHtml.replace(/<noscript[^>]*>[\s\S]*?<\/noscript>/gi, '');
+    
+    // Remover elementos por clase común en inmobiliarias
+    const removePatterns = [
+      // Headers y navegación
+      /<header[^>]*>[\s\S]*?<\/header>/gi,
+      /<nav[^>]*>[\s\S]*?<\/nav>/gi,
+      /<footer[^>]*>[\s\S]*?<\/footer>/gi,
+      
+      // Elementos con clases específicas
+      /<[^>]*class="[^"]*(?:header|nav|footer|contact|agent|share|social|cta|sidebar)[^"]*"[^>]*>[\s\S]*?<\/[^>]*>/gi,
+      
+      // Formularios
+      /<form[^>]*>[\s\S]*?<\/form>/gi,
+      
+      // Comentarios HTML
+      /<!--[\s\S]*?-->/g,
+      
+      // iframes y embeds
+      /<iframe[^>]*>[\s\S]*?<\/iframe>/gi,
+      /<embed[^>]*>/gi,
+      /<object[^>]*>[\s\S]*?<\/object>/gi
+    ];
 
-    // 4. Usar una API externa para generar PDF (sin Puppeteer)
-    const pdfResponse = await fetch('https://api.htmlcsstoimage.com/v1/image', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': 'Bearer ' + process.env.HTML_CSS_TO_IMAGE_API_KEY
-      },
-      body: JSON.stringify({
-        html: cleanDocument,
-        format: 'pdf',
-        quality: 100,
-        device_scale_factor: 1,
-        viewport_width: 1200,
-        viewport_height: 800
-      })
+    removePatterns.forEach(pattern => {
+      cleanHtml = cleanHtml.replace(pattern, '');
     });
 
-    if (!pdfResponse.ok) {
-      // Fallback: devolver el HTML limpio
-      return new NextResponse(cleanDocument, {
-        headers: {
-          'Content-Type': 'text/html',
-          'Content-Disposition': 'attachment; filename="ficha-limpia.html"'
-        }
-      });
+    // 3. Crear documento HTML simple
+    const cleanDocument = `<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha Limpia</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      line-height: 1.6;
+      color: #333;
+      background: white;
     }
+    img { 
+      max-width: 100%; 
+      height: auto; 
+      display: block;
+      margin: 10px 0;
+    }
+    h1, h2, h3 { color: #2c3e50; margin: 20px 0 10px 0; }
+    p { margin: 10px 0; }
+    .hidden, .contact, .agent, .share, .social, .cta, 
+    .header, .footer, .nav, .sidebar { display: none !important; }
+    @media print {
+      body { margin: 0; padding: 15px; }
+      img { max-height: 300px; }
+    }
+  </style>
+</head>
+<body>
+${cleanHtml}
+</body>
+</html>`;
 
-    const pdfBuffer = await pdfResponse.arrayBuffer();
+    console.log('Documento limpio generado, longitud:', cleanDocument.length);
 
-    return new NextResponse(pdfBuffer, {
+    // 4. Devolver HTML limpio (funciona siempre)
+    return new NextResponse(cleanDocument, {
+      status: 200,
       headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': 'attachment; filename="ficha-limpia.pdf"'
+        'Content-Type': 'text/html; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="ficha-limpia.html"',
+        'Cache-Control': 'no-cache'
       }
     });
 
-  } catch (error) {
-    console.error('Error:', error);
+  } catch (error: any) {
+    console.error('Error completo:', error);
     return NextResponse.json(
-      { error: 'Error al procesar la página' }, 
+      { error: `Error al procesar la página: ${error.message}` }, 
       { status: 500 }
     );
   }
 }
 
-// Alternativa SIMPLE sin APIs externas
 export async function GET() {
   return NextResponse.json({ 
-    message: 'Endpoint para limpiar fichas inmobiliarias',
-    usage: 'POST con { "url": "https://..." }'
+    status: 'OK',
+    message: 'API de Ficha Limpia funcionando',
+    usage: 'POST con { "url": "https://ejemplo.com" }'
   });
 }

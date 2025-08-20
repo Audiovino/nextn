@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -7,15 +6,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Download, Link as LinkIcon, Loader2, FileText, AlertCircle } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
-import { useRouter } from 'next/navigation';
 
 export default function FichaLimpiaPage() {
   const [url, setUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
-  const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
 
   const handleClean = async () => {
     if (!url.trim()) {
@@ -59,8 +54,8 @@ export default function FichaLimpiaPage() {
       
       const link = document.createElement('a');
       link.href = downloadUrl;
-      const fileExtension = response.headers.get('Content-Type')?.includes('pdf') ? 'pdf' : 'html';
-      link.download = `ficha-limpia-${Date.now()}.${fileExtension}`;
+      
+      link.download = `ficha-limpia-${Date.now()}.html`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -69,7 +64,7 @@ export default function FichaLimpiaPage() {
       
       toast({
         title: "¡Éxito!",
-        description: `Tu ficha limpia se ha generado y descargado como .${fileExtension}`,
+        description: `Tu ficha limpia se ha generado como .html. Puedes imprimirla a PDF desde el navegador.`,
       });
       
     } catch (error) {
@@ -84,10 +79,6 @@ export default function FichaLimpiaPage() {
       setLoading(false);
     }
   };
-
-  if (authLoading) {
-    return <div className="text-center p-8">Verificando sesión...</div>;
-  }
   
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -97,7 +88,7 @@ export default function FichaLimpiaPage() {
             <FileText /> Ficha Limpia
           </CardTitle>
           <CardDescription>
-            Pegá el link de una publicación (Zonaprop, Argenprop, etc.) y obtené un PDF limpio, sin logos ni datos de contacto, listo para compartir con tus clientes.
+            Pegá el link de una publicación (Zonaprop, Argenprop, etc.) y obtené un archivo HTML limpio, sin logos ni datos de contacto, listo para compartir o imprimir como PDF.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -123,7 +114,7 @@ export default function FichaLimpiaPage() {
               ) : (
                  <>
                   <Download className="w-4 h-4 mr-2" />
-                  Limpiar y Generar Archivo
+                  Limpiar y Descargar HTML
                 </>
               )}
             </Button>
@@ -139,8 +130,8 @@ export default function FichaLimpiaPage() {
                   <p className="font-medium mb-2 text-card-foreground">¿Cómo funciona?</p>
                   <ul className="space-y-1 list-disc list-inside">
                     <li>Introduce la URL completa de la publicación.</li>
-                    <li>El sistema intenta generar un PDF limpio. Si falla, te dará un archivo HTML.</li>
-                    <li>Se eliminan logos, formularios de contacto y datos del agente.</li>
+                    <li>El sistema genera un archivo HTML sin logos, formularios de contacto ni datos del agente.</li>
+                    <li>Puedes abrir el archivo HTML en tu navegador e imprimirlo como PDF (Ctrl+P o Cmd+P).</li>
                     <li>Compatible con los principales portales inmobiliarios de Argentina.</li>
                   </ul>
                 </div>
