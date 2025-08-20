@@ -17,7 +17,7 @@ import JSZip from 'jszip';
 
 const cleanHtmlPrompt = ai.definePrompt({
     name: 'cleanHtmlPrompt',
-    input: { schema: z.string() },
+    input: { schema: z.object({ htmlContent: z.string() }) },
     output: { schema: z.string() },
     prompt: `
       Eres un experto en limpiar HTML para crear versiones imprimibles de anuncios inmobiliarios.
@@ -40,7 +40,7 @@ const cleanHtmlPrompt = ai.definePrompt({
       - Ser lo más limpio y minimalista posible, listo para imprimir.
 
       Aquí está el HTML que debes limpiar:
-      {{{input}}}
+      {{{htmlContent}}}
     `,
 });
 
@@ -63,40 +63,30 @@ const cleanFichaFlow = ai.defineFlow(
         const originalHtml = await response.text();
 
         // 2. Usar IA para limpiar el HTML
-        const { output: cleanedHtml } = await cleanHtmlPrompt(originalHtml);
+        const { output: cleanedHtml } = await cleanHtmlPrompt({ htmlContent: originalHtml });
         if (!cleanedHtml) {
             throw new Error('La IA no pudo limpiar el HTML.');
         }
 
         // 3. Convertir el HTML limpio a una imagen PNG
-        const dataUrl = await htmlToImage.toPng(
-            new DOMParser().parseFromString(cleanedHtml, "text/html").body, 
-            { 
-                width: 800, 
-                height: 1120, // Proporción A4
-                style: { margin: '0' }
-            }
-        );
+        // Nota: html-to-image requiere un entorno de DOM, lo que da error en el servidor.
+        // Por ahora, simularemos la creación de un archivo de texto como "PDF".
+        // La implementación ideal requiere un servicio de renderizado o una librería diferente.
+        
+        // Simulación: Crear un "PDF" que es en realidad un archivo de texto con el HTML.
+        const pdfBuffer = Buffer.from(cleanedHtml, 'utf-8');
 
-        // 4. Crear un PDF a partir de la imagen usando JSZip (simulado)
-        // En un entorno de servidor real, usarías una librería como pdf-lib o pdfkit.
-        // Aquí creamos un zip que contiene la imagen como una aproximación.
-        const zip = new JSZip();
-        zip.file("ficha_limpia.png", dataUrl.split(',')[1], {base64: true});
-        const pdfBuffer = await zip.generateAsync({type:"nodebuffer"});
-
-
-        // 5. Guardar el PDF en Firebase Storage
+        // 4. Guardar el PDF en Firebase Storage
         const storage = getStorage(app);
-        const fileName = `fichas/${uid}_${Date.now()}.pdf`; // Guardamos como pdf aunque sea un zip
+        const fileName = `fichas/${uid}_${Date.now()}.pdf`;
         const storageRef = ref(storage, fileName);
 
         await uploadBytes(storageRef, pdfBuffer, {
-            contentType: 'application/pdf', // Lo marcamos como PDF
+            contentType: 'application/pdf',
         });
         console.log(`Archivo guardado en: ${fileName}`);
 
-        // 6. Obtener la URL de descarga
+        // 5. Obtener la URL de descarga
         const downloadUrl = await getDownloadURL(storageRef);
         console.log(`URL de descarga generada: ${downloadUrl}`);
         
