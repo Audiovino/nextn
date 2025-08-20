@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cleanFicha } from '@/ai/flows/cleanFicha';
-import { Download, Link as LinkIcon, Loader2 } from 'lucide-react';
+import { Download, Link as LinkIcon, Loader2, FileText } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 
@@ -125,5 +125,3 @@ export default function FichaLimpiaPage() {
     </div>
   );
 }
-
-    
