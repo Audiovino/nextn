@@ -40,6 +40,23 @@ function RegisterForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
 
+    const handleGoogleSignInEncargado = async (onboardingData: any = null) => {
+        try {
+            await signInWithGoogle('encargado', onboardingData);
+            toast({
+                title: "¡Bienvenido/a!",
+                description: "Has iniciado sesión correctamente.",
+            });
+            // La redirección se gestiona en el AuthContext
+        } catch (error: any) {
+            console.error("Error en Google Sign In (Encargado):", error);
+            toast({
+                variant: "destructive",
+                title: "Error de autenticación",
+                description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
+            });
+        }
+    };
 
     const handleEncargadoFirstTimeSubmit = async () => {
         if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
@@ -53,37 +70,36 @@ function RegisterForm() {
 
         setIsSubmitting(true);
         try {
-            // 1. Check if whatsapp already exists
             const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
+            
             if (exists) {
+                setRegisterModalOpen(false);
                 toast({
-                    variant: "destructive",
-                    title: "Usuario ya registrado",
-                    description: "Ya existe una cuenta con este número de WhatsApp. Por favor, iniciá sesión.",
+                    title: "Cuenta existente",
+                    description: "Ya tenés una cuenta. Iniciando sesión con Google...",
                 });
-                setIsSubmitting(false);
+                await handleGoogleSignInEncargado();
                 return;
             }
             
-            // 2. Simulate saving to Google Sheet
-            console.log("Simulating save to Google Sheet:", {
+            const onboardingData = {
                 name: encargadoName,
                 address: encargadoBuildingAddress,
                 whatsapp: encargadoWhatsapp,
-            });
-            await new Promise(resolve => setTimeout(resolve, 1500)); 
-
+            };
+            
+            setRegisterModalOpen(false);
             toast({
-                title: "¡Registro exitoso!",
-                description: "Ahora podés acceder usando tu cuenta de Google.",
+                title: "¡Último paso!",
+                description: "Completá el registro iniciando sesión con tu cuenta de Google.",
             });
-            setRegisterModalOpen(false); // Close modal on success
+            await handleGoogleSignInEncargado(onboardingData);
             
         } catch (error) {
             toast({
                 variant: "destructive",
                 title: "Error en el registro",
-                description: "No se pudo guardar la información. Por favor, intentá de nuevo.",
+                description: "No se pudo verificar la información. Por favor, intentá de nuevo.",
             });
         } finally {
             setIsSubmitting(false);
@@ -204,7 +220,7 @@ function RegisterForm() {
                                         </div>
                                         <DialogFooter>
                                         <Button onClick={handleEncargadoFirstTimeSubmit} disabled={isSubmitting}>
-                                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : "Guardar Información"}
+                                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : "Guardar y Continuar con Google"}
                                         </Button>
                                         </DialogFooter>
                                     </DialogContent>
@@ -215,10 +231,8 @@ function RegisterForm() {
                                     <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
                                 </div>
                                
-                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" asChild>
-                                    <Link href="/login">
-                                        ¿Ya tenés cuenta? Ingresá acá
-                                    </Link>
+                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" onClick={() => handleGoogleSignInEncargado()}>
+                                    ¿Ya tenés cuenta? Ingresá acá
                                 </Button>
                             </div>
                         </TabsContent>
