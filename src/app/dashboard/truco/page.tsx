@@ -456,25 +456,29 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, waitingFor } = gameData.envidoState;
-    const botTeamPlayers = gameData.players.filter(p => p.team === waitingFor);
-    if (active && waitingFor && botTeamPlayers.some(p => p.isBot)) {
-        const timeoutId = setTimeout(() => {
-            const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, gameData.envidoState.points);
-            handleEnvidoResponse(response);
-        }, 2000 + Math.random() * 2000);
-        return () => clearTimeout(timeoutId);
+    if (active && waitingFor) {
+        const botTeamPlayers = gameData.players.filter(p => p.team === waitingFor && p.isBot);
+        if (botTeamPlayers.length > 0) {
+            const timeoutId = setTimeout(() => {
+                const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, gameData.envidoState.points);
+                handleEnvidoResponse(response);
+            }, 2000 + Math.random() * 2000);
+            return () => clearTimeout(timeoutId);
+        }
     }
   }, [gameData.envidoState.active, gameData.envidoState.waitingFor]);
 
   useEffect(() => {
     const { active, waitingFor, level } = gameData.trucoState;
-    const botTeamPlayers = gameData.players.filter(p => p.team === waitingFor);
-     if (active && waitingFor && botTeamPlayers.some(p => p.isBot)) {
-        const timeoutId = setTimeout(() => {
-            const response = getBotTrucoResponse(waitingFor, level);
-            handleTrucoResponse(response);
-        }, 2000 + Math.random() * 2000);
-        return () => clearTimeout(timeoutId);
+    if (active && waitingFor) {
+        const botTeamPlayers = gameData.players.filter(p => p.team === waitingFor && p.isBot);
+        if (botTeamPlayers.length > 0) {
+            const timeoutId = setTimeout(() => {
+                const response = getBotTrucoResponse(waitingFor, level);
+                handleTrucoResponse(response);
+            }, 2000 + Math.random() * 2000);
+            return () => clearTimeout(timeoutId);
+        }
     }
   }, [gameData.trucoState.active, gameData.trucoState.waitingFor]);
 
@@ -1561,3 +1565,4 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 };
 
 export default TrucoApp;
+
