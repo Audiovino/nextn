@@ -274,18 +274,16 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
     const Comp = isPlayable ? 'button' : 'div';
     
     if (isFaceDown) {
-        return <div className={cn("w-20 md:w-24 h-28 md:h-32 bg-blue-800 border-2 border-blue-900 rounded-lg shadow-md", className)} />;
+        return <div className={cn("w-16 h-24 md:w-24 md:h-32 bg-blue-800 border-2 border-blue-900 rounded-lg shadow-md", className)} />;
     }
     
-    if (!card) return <div className={cn("w-20 md:w-24 h-28 md:h-32", className)} />;
+    if (!card) return <div className={cn("w-16 h-24 md:w-24 md:h-32", className)} />;
 
     const getCardImageUrl = (card: CardType) => {
-      const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2F";
-      // Formato: `cartas/oros/oros_1.png`
-      const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
-      // Este es un token común para una carpeta pública. Reemplazar si tus reglas de Storage son diferentes.
-      const token = "ca339965-9839-4456-912f-4a378e974252"; 
-      return `${baseUrl}${cardPath}?alt=media&token=${token}`;
+        const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2F";
+        const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
+        const token = "ca339965-9839-4456-912f-4a378e974252"; 
+        return `${baseUrl}${cardPath}?alt=media&token=${token}`;
     };
 
     const imageUrl = getCardImageUrl(card);
@@ -295,7 +293,7 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
         onClick={onPlay} 
         disabled={!isPlayable}
         className={cn(
-          "w-20 md:w-24 h-28 md:h-32 bg-white rounded-lg shadow-lg relative text-gray-800 font-bold border-2 border-slate-300 overflow-hidden",
+          "w-16 h-24 md:w-24 md:h-32 bg-white rounded-lg shadow-lg relative text-gray-800 font-bold border-2 border-slate-300 overflow-hidden",
           isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150",
           className
         )}
@@ -304,8 +302,8 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
             src={imageUrl}
             alt={`${card.value} de ${card.suit}`}
             layout="fill"
-            objectFit="cover"
-            unoptimized // Usar si el host de imágenes (Firebase Storage) no optimiza
+            objectFit="contain"
+            unoptimized
         />
       </Comp>
     );
@@ -361,7 +359,7 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
     }
   
   return (
-    <div className="w-full h-full md:h-[calc(100vh-10rem)] bg-[#0f3d23] text-white font-sans flex flex-col p-1 md:p-2 gap-2 overflow-hidden">
+    <div className="w-full h-full bg-[#0f3d23] text-white font-sans flex flex-col p-1 md:p-2 gap-2 overflow-hidden">
         {/* Header */}
         <div className="bg-black/20 p-2 rounded-lg flex flex-col md:flex-row justify-between items-center text-xs md:text-sm gap-2">
             <div className="font-bold text-lg">
@@ -369,61 +367,47 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
                 <span className='mx-2'>-</span>
                 <span>Ellos: {state.teams[1].score}</span>
             </div>
-             <div className="bg-yellow-500/90 text-black font-bold p-2 rounded text-center order-first w-full md:order-none md:w-auto text-shadow shadow-lg">
+             <div className="bg-yellow-500/90 text-black font-bold p-2 rounded text-center order-first w-full md:order-none md:w-auto text-shadow shadow-lg truncate">
                 {state.gameMessage}
              </div>
             <Button size="sm" variant="destructive" onClick={onExit}>Salir</Button>
         </div>
 
         {/* Game Table */}
-        <div className="flex-grow bg-green-800/80 rounded-lg relative border-4 border-yellow-900/70 p-4 grid grid-cols-5 grid-rows-3 gap-2">
-            {/* Player Top */}
-            <div className="col-start-3 col-span-1 row-start-1 flex flex-col items-center justify-start">
-                 <div className={cn("bg-black/40 px-3 py-1 text-sm rounded-full", state.currentTurnIndex === 2 && "ring-2 ring-yellow-400")}>{getPlayerByPosition('top')?.name}</div>
-                 <div className="flex gap-2 mt-2">
-                     {getPlayerByPosition('top')?.cards.map((_, i) => <CardDisplay key={i} isFaceDown />)}
-                 </div>
-            </div>
-
-            {/* Player Left */}
-            <div className="col-start-1 col-span-1 row-start-2 flex flex-col items-center justify-center">
-                 <div className={cn("bg-black/40 px-3 py-1 text-sm rounded-full", state.currentTurnIndex === 1 && "ring-2 ring-yellow-400")}>{getPlayerByPosition('left')?.name}</div>
-                 <div className="flex gap-2 mt-2">
-                     {getPlayerByPosition('left')?.cards.map((_, i) => <CardDisplay key={i} isFaceDown />)}
-                 </div>
-            </div>
-
-            {/* Player Right */}
-            <div className="col-start-5 col-span-1 row-start-2 flex flex-col items-center justify-center">
-                <div className={cn("bg-black/40 px-3 py-1 text-sm rounded-full", state.currentTurnIndex === 3 && "ring-2 ring-yellow-400")}>{getPlayerByPosition('right')?.name}</div>
-                <div className="flex gap-2 mt-2">
-                     {getPlayerByPosition('right')?.cards.map((_, i) => <CardDisplay key={i} isFaceDown />)}
-                 </div>
+        <div className="flex-grow bg-green-800/80 rounded-lg relative border-4 border-yellow-900/70 p-1 md:p-4 flex flex-col items-center justify-between">
+            {/* Opponents */}
+            <div className="w-full flex justify-around items-start">
+                {getPlayerByPosition('left') && 
+                    <PlayerDisplay player={getPlayerByPosition('left')!} state={state} />
+                }
+                 {getPlayerByPosition('top') && 
+                    <PlayerDisplay player={getPlayerByPosition('top')!} state={state} />
+                }
+                 {getPlayerByPosition('right') && 
+                    <PlayerDisplay player={getPlayerByPosition('right')!} state={state} />
+                }
             </div>
 
             {/* Table Center */}
-            <div className="col-start-2 col-span-3 row-start-2 flex items-center justify-center bg-green-900/50 rounded-full border-2 border-yellow-800/50">
-                 <div className="flex gap-4">
-                    <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('left'), state.round)} />
-                    <div className="flex flex-col items-center">
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                 <div className="w-4/5 h-3/5 bg-green-900/50 rounded-full border-2 border-yellow-800/50 flex items-center justify-center gap-2 md:gap-4">
+                     <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('left'), state.round)} />
+                     <div className="flex flex-col gap-2">
                         <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('top'), state.round)} />
                         <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('bottom'), state.round)} />
-                    </div>
-                    <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('right'), state.round)} />
+                     </div>
+                     <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('right'), state.round)} />
                  </div>
             </div>
 
             {/* Human Player */}
-            <div className="col-start-3 col-span-1 row-start-3 flex flex-col items-center justify-end">
-                 <div className="flex gap-2 mb-2">
-                     {getPlayerByPosition('bottom')?.cards.map(card => <CardDisplay key={card.id} card={card} isPlayable={isMyTurn} onPlay={() => handlePlayCard(card)} />)}
-                 </div>
-                 <div className={cn("bg-black/40 px-3 py-1 text-sm rounded-full", state.currentTurnIndex === 0 && "ring-2 ring-yellow-400")}>{getPlayerByPosition('bottom')?.name}</div>
-            </div>
+            {getPlayerByPosition('bottom') && 
+                <PlayerDisplay player={getPlayerByPosition('bottom')!} state={state} onCardPlay={handlePlayCard} />
+            }
         </div>
 
         {/* Action Area */}
-        <div className="bg-black/20 p-2 rounded-md flex justify-center items-center gap-2 flex-wrap">
+        <div className="bg-black/20 p-2 rounded-md flex justify-center items-center gap-2 flex-wrap sticky bottom-0">
             {state.gameState === 'waiting_for_play' && isMyTurn && (
                 <>
                     <Button size="sm" disabled={!!state.activeCanto?.type.startsWith('truco')} onClick={() => dispatch({ type: 'CANTA', cantoType: 'truco', playerIndex: humanPlayerIndex })}>Truco</Button>
@@ -455,6 +439,27 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
   );
 }
 
+const PlayerDisplay = ({ player, state, onCardPlay }: { player: Player, state: GameState, onCardPlay?: (card: CardType) => void}) => {
+    const isMyTurn = state.currentTurnIndex === state.players.findIndex(p => p.id === player.id);
+    const isHuman = player.position === 'bottom';
+
+    return (
+        <div className="flex flex-col items-center gap-1 md:gap-2">
+            <div className={cn("bg-black/40 px-3 py-1 text-xs md:text-sm rounded-full", isMyTurn && "ring-2 ring-yellow-400")}>{player.name}</div>
+            <div className="flex gap-1 md:gap-2 justify-center">
+                {player.cards.map((card, i) => (
+                    <CardDisplay 
+                        key={card.id || i} 
+                        card={card} 
+                        isPlayable={isHuman && isMyTurn} 
+                        isFaceDown={!isHuman}
+                        onPlay={onCardPlay ? () => onCardPlay(card) : undefined}
+                    />
+                ))}
+            </div>
+        </div>
+    )
+}
 
 // --- Componente Principal ---
 export default function TrucoApp() {
@@ -487,9 +492,15 @@ export default function TrucoApp() {
     }
   }, [user, loading, authChecked, router]);
 
+  useEffect(() => {
+    if (appState === 'playing') {
+        dispatch({ type: 'DEAL_NEW_HAND' });
+    }
+  }, [appState]);
+
   if (loading || !authChecked) {
       return (
-          <div className="flex h-[calc(100vh-10rem)] w-full items-center justify-center bg-[#0f3d23]">
+          <div className="flex h-full w-full items-center justify-center bg-[#0f3d23]">
               <Loader2 className="h-8 w-8 animate-spin text-white" />
               <p className="ml-2 text-white">Verificando sesión...</p>
           </div>
