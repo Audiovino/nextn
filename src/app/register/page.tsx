@@ -9,11 +9,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Home } from "lucide-react";
+import { Home, Loader2 } from "lucide-react";
 import React, { Suspense, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
 
 
 function RegisterForm() {
@@ -37,6 +38,47 @@ function RegisterForm() {
     const [encargadoBuildingAddress, setEncargadoBuildingAddress] = useState('');
     const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
     const [encargadoTos, setEncargadoTos] = useState(false);
+
+    const [isVerifyingWhatsapp, setIsVerifyingWhatsapp] = useState(false);
+    const [isWhatsappVerified, setIsWhatsappVerified] = useState(false);
+
+
+    const handleVerifyWhatsapp = async () => {
+        if (!encargadoWhatsapp.trim()) {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Por favor, ingresá un número de WhatsApp."
+            });
+            return;
+        }
+
+        setIsVerifyingWhatsapp(true);
+        try {
+            const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
+            if (exists) {
+                toast({
+                    title: "Usuario ya registrado",
+                    description: "Ya existe una cuenta con este número de WhatsApp. Por favor, iniciá sesión.",
+                });
+                setIsWhatsappVerified(false);
+            } else {
+                 toast({
+                    title: "¡WhatsApp verificado!",
+                    description: "Podés continuar con el registro.",
+                });
+                setIsWhatsappVerified(true);
+            }
+        } catch (error) {
+             toast({
+                variant: "destructive",
+                title: "Error de verificación",
+                description: "No se pudo verificar el número. Intentá de nuevo.",
+            });
+        } finally {
+            setIsVerifyingWhatsapp(false);
+        }
+    };
 
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -109,8 +151,8 @@ function RegisterForm() {
         }
     };
     
-    const isEncargadoFormValid = encargadoEmail && encargadoPassword && encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos;
-    const isEncargadoGoogleFormValid = encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos;
+    const isEncargadoFormValid = encargadoEmail && encargadoPassword && encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos && isWhatsappVerified;
+    const isEncargadoGoogleFormValid = encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos && isWhatsappVerified;
     const isAsesorFormValid = asesorEmail && asesorPassword && asesorAgency && asesorTos;
 
     return (
@@ -160,52 +202,57 @@ function RegisterForm() {
                             </form>
                         </TabsContent>
                         <TabsContent value="encargado">
-                             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="name-encargado" className="text-slate-100">Nombre Completo</Label>
-                                    <Input id="name-encargado" type="text" placeholder="Ej: Juan Pérez" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoName} onChange={e => setEncargadoName(e.target.value)} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="address-encargado" className="text-slate-100">Dirección del Edificio</Label>
-                                    <Input id="address-encargado" type="text" placeholder="Ej: Av. Corrientes 1234, CABA" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoBuildingAddress} onChange={e => setEncargadoBuildingAddress(e.target.value)} />
-                                </div>
+                            <div className="space-y-4 pt-4">
                                  <div className="grid gap-2">
                                     <Label htmlFor="whatsapp-encargado" className="text-slate-100">WhatsApp</Label>
-                                    <Input id="whatsapp-encargado" type="tel" placeholder="+54 9 11 1234-5678" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoWhatsapp} onChange={e => setEncargadoWhatsapp(e.target.value)} />
+                                    <div className="flex gap-2">
+                                        <Input id="whatsapp-encargado" type="tel" placeholder="+54 9 11 1234-5678" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoWhatsapp} onChange={e => setEncargadoWhatsapp(e.target.value)} disabled={isWhatsappVerified} />
+                                        <Button onClick={handleVerifyWhatsapp} disabled={isVerifyingWhatsapp || isWhatsappVerified}>
+                                            {isVerifyingWhatsapp ? <Loader2 className="h-4 w-4 animate-spin"/> : (isWhatsappVerified ? "Verificado" : "Verificar")}
+                                        </Button>
+                                    </div>
+                                    <p className="text-xs text-slate-400">Usaremos tu WhatsApp para verificar si ya tenés cuenta.</p>
                                 </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="email-encargado" className="text-slate-100">Email</Label>
-                                    <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoEmail} onChange={e => setEncargadoEmail(e.target.value)} />
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="password-encargado" className="text-slate-100">Contraseña</Label>
-                                    <Input id="password-encargado" type="password" required className="bg-slate-800/50 border-slate-600 text-white" value={encargadoPassword} onChange={e => setEncargadoPassword(e.target.value)} />
-                                </div>
-                                 <div className="items-top flex space-x-2">
-                                    <Checkbox id="tos-encargado" required checked={encargadoTos} onCheckedChange={checked => setEncargadoTos(Boolean(checked))} />
-                                    <Label htmlFor="tos-encargado" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100">
-                                      Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
-                                    </Label>
-                                </div>
-                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isEncargadoFormValid}>Crear cuenta de Encargado</Button>
-                            </form>
+                                {isWhatsappVerified && (
+                                     <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="name-encargado" className="text-slate-100">Nombre Completo</Label>
+                                            <Input id="name-encargado" type="text" placeholder="Ej: Juan Pérez" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoName} onChange={e => setEncargadoName(e.target.value)} />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="address-encargado" className="text-slate-100">Dirección del Edificio</Label>
+                                            <Input id="address-encargado" type="text" placeholder="Ej: Av. Corrientes 1234, CABA" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoBuildingAddress} onChange={e => setEncargadoBuildingAddress(e.target.value)} />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="email-encargado" className="text-slate-100">Email</Label>
+                                            <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoEmail} onChange={e => setEncargadoEmail(e.target.value)} />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="password-encargado" className="text-slate-100">Contraseña</Label>
+                                            <Input id="password-encargado" type="password" required className="bg-slate-800/50 border-slate-600 text-white" value={encargadoPassword} onChange={e => setEncargadoPassword(e.target.value)} />
+                                        </div>
+                                        <div className="items-top flex space-x-2">
+                                            <Checkbox id="tos-encargado" required checked={encargadoTos} onCheckedChange={checked => setEncargadoTos(Boolean(checked))} />
+                                            <Label htmlFor="tos-encargado" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100">
+                                            Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
+                                            </Label>
+                                        </div>
+                                        <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isEncargadoFormValid}>Crear cuenta de Encargado</Button>
+                                    
+                                         <div className="relative my-4">
+                                            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
+                                            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
+                                        </div>
+
+                                        <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating || !isEncargadoGoogleFormValid}>
+                                            <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+                                            Registrarse con Google
+                                        </Button>
+                                    </form>
+                                )}
+                            </div>
                         </TabsContent>
                     </Tabs>
-
-                    <div className="relative my-4">
-                        <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
-                        <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
-                    </div>
-
-                    <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating || (role === 'encargado' && !isEncargadoGoogleFormValid)}>
-                        <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-                        Continuar con Google
-                    </Button>
-                     {role === 'encargado' && (
-                        <p className="mt-2 text-xs text-center text-slate-400">
-                            Completa tus datos primero. Si ya tenés cuenta, se iniciará sesión.
-                        </p>
-                    )}
                     <div className="mt-4 text-center text-sm text-slate-300">
                         ¿Ya tenés una cuenta?{" "}
                         <Link href="/login" className="underline hover:text-primary">
