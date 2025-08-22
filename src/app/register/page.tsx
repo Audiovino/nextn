@@ -83,10 +83,15 @@ function RegisterForm() {
 
     const handleGoogleSignIn = async () => {
         try {
-            const result = await signInWithGoogle(role as 'asesor' | 'encargado');
-            // For new 'encargado' users via Google, we would need to collect additional info.
-            // This is simplified for now. In a real app, we'd check if it's a new user
-            // and redirect to an onboarding form if they are an 'encargado'.
+            const result = await signInWithGoogle(
+              role as 'asesor' | 'encargado', 
+              role === 'encargado' ? { 
+                name: encargadoName, 
+                buildingAddress: encargadoBuildingAddress, 
+                whatsapp: encargadoWhatsapp 
+              } : undefined
+            );
+
             toast({
                 title: "¡Registro/Login exitoso!",
                 description: "Bienvenido/a a EncaProp.",
@@ -104,6 +109,10 @@ function RegisterForm() {
         }
     };
     
+    const isEncargadoFormValid = encargadoEmail && encargadoPassword && encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos;
+    const isEncargadoGoogleFormValid = encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos;
+    const isAsesorFormValid = asesorEmail && asesorPassword && asesorAgency && asesorTos;
+
     return (
         <div className="flex items-center justify-center min-h-screen p-4 bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
             <div className="absolute top-4 left-4">
@@ -147,7 +156,7 @@ function RegisterForm() {
                                       Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
                                     </Label>
                                 </div>
-                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !asesorEmail || !asesorPassword || !asesorAgency || !asesorTos}>Crear cuenta de Asesor</Button>
+                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isAsesorFormValid}>Crear cuenta de Asesor</Button>
                             </form>
                         </TabsContent>
                         <TabsContent value="encargado">
@@ -178,7 +187,7 @@ function RegisterForm() {
                                       Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
                                     </Label>
                                 </div>
-                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !encargadoEmail || !encargadoPassword || !encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp || !encargadoTos}>Crear cuenta de Encargado</Button>
+                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isEncargadoFormValid}>Crear cuenta de Encargado</Button>
                             </form>
                         </TabsContent>
                     </Tabs>
@@ -188,10 +197,15 @@ function RegisterForm() {
                         <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
                     </div>
 
-                    <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating}>
+                    <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating || (role === 'encargado' && !isEncargadoGoogleFormValid)}>
                         <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
                         Continuar con Google
                     </Button>
+                     {role === 'encargado' && (
+                        <p className="mt-2 text-xs text-center text-slate-400">
+                            Completa tus datos primero. Si ya tenés cuenta, se iniciará sesión.
+                        </p>
+                    )}
                     <div className="mt-4 text-center text-sm text-slate-300">
                         ¿Ya tenés una cuenta?{" "}
                         <Link href="/login" className="underline hover:text-primary">
@@ -217,5 +231,3 @@ export default function RegisterPage() {
     </Suspense>
   );
 }
-
-    
