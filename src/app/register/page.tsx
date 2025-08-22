@@ -21,7 +21,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 function RegisterForm() {
     const router = useRouter();
     const { toast } = useToast();
-    const { signUpWithEmail, signInWithGoogle, isAuthenticating, completeOnboarding } = useAuth();
+    const { signUpWithEmail, signInWithGoogle, isAuthenticating } = useAuth();
     const searchParams = useSearchParams();
 
     const initialRole = searchParams.get('role') === 'encargado' ? 'encargado' : 'asesor';
@@ -120,7 +120,7 @@ function RegisterForm() {
                 description: "Ahora serás redirigido.",
             });
             
-            router.push('/dashboard');
+            // La redirección se gestiona en el AuthContext
 
         } catch (error: any) {
             let description = "No se pudo crear la cuenta. Por favor, intentá de nuevo.";

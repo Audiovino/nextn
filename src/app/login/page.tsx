@@ -12,28 +12,16 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { AuthProvider } from "@/context/AuthContext";
-
 
 function LoginContent() {
-  const { user, loading, loginWithEmail, signInWithGoogle, userRole, isAuthenticating, authChecked } = useAuth();
+  const { user, loading, loginWithEmail, signInWithGoogle, isAuthenticating, authChecked } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (authChecked && user && userRole) {
-      const redirectPath = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
-      router.push(redirectPath);
-    }
-  }, [user, userRole, authChecked, router]);
-  
 
   const handleGoogleSignIn = async () => {
     try {
-        // Por defecto, el login general es para asesores. El login de encargado está en /register
         const result = await signInWithGoogle('asesor');
         if (result.user) {
             toast({
@@ -80,7 +68,7 @@ function LoginContent() {
     }
   }
 
-  if (loading || (isAuthenticating && !authChecked) ) {
+  if (loading || (isAuthenticating && !authChecked) || (!authChecked && !user) ) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
@@ -91,6 +79,7 @@ function LoginContent() {
     );
   }
 
+  // AuthProvider se encarga de la redirección, pero podemos mostrar un mensaje mientras ocurre.
   if (user && authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
@@ -202,10 +191,9 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
+    // Removido el AuthProvider de aquí, ya que estará en RootLayout
     <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
-      <AuthProvider>
         <LoginContent />
-      </AuthProvider>
     </Suspense>
   );
 }

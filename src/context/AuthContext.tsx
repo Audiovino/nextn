@@ -14,7 +14,7 @@ import {
   getAdditionalUserInfo,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 // SIMULACIÓN DE BASE DE DATOS
 const checkUserOnboarding = async (uid: string): Promise<boolean> => {
@@ -48,6 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authChecked, setAuthChecked] = useState(false);
   const [onboardingComplete, setOnboardingComplete] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   
   const handleUserAuth = useCallback(async (firebaseUser: User | null) => {
     setLoading(true);
@@ -77,6 +78,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const unsubscribe = onAuthStateChanged(auth, handleUserAuth);
     return () => unsubscribe();
   }, [handleUserAuth]);
+
+  // Efecto para la redirección centralizada
+  useEffect(() => {
+    if (loading || isAuthenticating || !authChecked) return;
+
+    const isAuthPage = pathname.startsWith('/login') || pathname.startsWith('/register');
+
+    if (user && userRole) {
+      // Si el usuario está logueado y en una página de autenticación
+      if (isAuthPage) {
+        const redirectPath = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+        router.push(redirectPath);
+      }
+    } else {
+      // Si el usuario no está logueado y está en una página protegida
+      if (pathname.startsWith('/dashboard')) {
+        router.push('/login');
+      }
+    }
+  }, [user, userRole, loading, authChecked, isAuthenticating, pathname, router]);
 
 
   const signInWithGoogle = async (role: 'asesor' | 'encargado', onboardingData?: any) => {
