@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useReducer, useEffect, useMemo, useCallback } from 'react';
+import React, { useReducer, useEffect, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -37,7 +37,7 @@ type Action =
     | { type: 'PLAY_CARD'; playerIndex: number; card: CardType }
     | { type: 'EVALUATE_ROUND' }
     | { type: 'CANTA'; cantoType: Canto['type']; playerIndex: number }
-    | { type: 'RESPONSE_CANTO'; response: 'quiero' | 'no-quiero' | 'retruco' | 'vale-cuatro' | 'envido' | 'real-envido' | 'falta-envido' }
+    | { type: 'RESPONSE_CANTO'; response: 'quiero' | 'no-quiero' }
     | { type: 'SET_GAME_MESSAGE'; message: string };
 
 const cardStrengths: { [key: string]: { strength: number, value: CardValue, suit: Suit} } = {
@@ -178,7 +178,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
             responderIndex = (responderIndex + 1) % 4;
         }
 
-        const puntosMap = { truco: 2, retruco: 3, 'vale-cuatro': 4, envido: 2, 'real-envido': 3, 'falta-envido': 5 };
+        const puntosMap: {[key: string]: number} = { truco: 2, retruco: 3, 'vale-cuatro': 4, envido: 2, 'real-envido': 3, 'falta-envido': 5 };
 
         return {
             ...state,
@@ -190,7 +190,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
                 puntos: puntosMap[cantoType],
                 aceptado: false
             },
-            gameMessage: `${player.name} cantó ${cantoType.toUpperCase()}. Responde ${state.players[responderIndex].name}`
+            gameMessage: `${player.name} cantó ${cantoType.replace('-', ' ').toUpperCase()}. Responde ${state.players[responderIndex].name}`
         }
     }
 
@@ -241,7 +241,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 // --- Componentes de UI ---
 
 const SuitIcon = ({ suit, className }: { suit: Suit; className?: string }) => {
-    const commonClasses = "h-4 w-4 md:h-5 md:w-5 fill-current";
+    const commonClasses = "h-4 w-4 fill-current";
     const suitPaths = {
         oro: <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 14c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z" />,
         copa: <path d="M18 3H6c-1.1 0-2 .9-2 2v8c0 2.76 2.24 5 5 5h6c2.76 0 5-2.24 5-5V5c0-1.1-.9-2-2-2zM9 13.5c-1.1 0-2-.9-2-2V5h2v6.5c0 .55.45 1 1 1s1-.45 1-1V5h2v6.5c0 1.1-.9 2-2 2H9z" />,
@@ -254,12 +254,7 @@ const SuitIcon = ({ suit, className }: { suit: Suit; className?: string }) => {
         espada: "text-blue-500",
         basto: "text-green-600"
     }
-
-    return (
-        <svg viewBox="0 0 24 24" className={cn(commonClasses, suitColors[suit], className)}>
-            {suitPaths[suit]}
-        </svg>
-    )
+    return <svg viewBox="0 0 24 24" className={cn(commonClasses, suitColors[suit], className)}>{suitPaths[suit]}</svg>
 };
 
 
@@ -267,10 +262,10 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
     const Comp = isPlayable ? 'button' : 'div';
     
     if (isFaceDown) {
-        return <div className={cn("w-14 h-20 md:w-20 md:h-28 bg-blue-800 border-2 border-blue-900 rounded-lg shadow-md", className)} />;
+        return <div className={cn("w-16 h-24 bg-blue-800 border-2 border-blue-900 rounded-lg shadow-md", className)} />;
     }
     
-    if (!card) return <div className={cn("w-14 h-20 md:w-20 md:h-28", className)} />;
+    if (!card) return <div className={cn("w-16 h-24", className)} />;
 
     const getCardDisplayValue = (value: CardValue) => {
         if (value === 10) return 'SOTA';
@@ -279,7 +274,6 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
         if (value === 1) return 'AS';
         return value;
     }
-
     const displayValue = getCardDisplayValue(card.value);
 
     return (
@@ -287,20 +281,14 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
         onClick={onPlay} 
         disabled={!isPlayable}
         className={cn(
-          "w-14 h-20 md:w-20 md:h-28 bg-white rounded-lg shadow-lg flex flex-col justify-between p-1.5 relative text-gray-800 font-bold border-2 border-slate-300",
+          "w-16 h-24 bg-white rounded-lg shadow-lg flex flex-col justify-between p-1 relative text-gray-800 font-bold border-2 border-slate-300",
           isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150",
           className
         )}
       >
-        <div className="flex justify-start text-base md:text-xl leading-none items-center">
-          <span className='w-full text-left'>{displayValue}</span>
-        </div>
-        <div className="flex justify-center">
-           <SuitIcon suit={card.suit} />
-        </div>
-        <div className="flex justify-end text-base md:text-xl leading-none items-center transform rotate-180">
-          <span className='w-full text-left'>{displayValue}</span>
-        </div>
+        <div className="flex justify-start text-lg leading-none items-center"><span className='w-full text-left'>{displayValue}</span></div>
+        <div className="flex justify-center"><SuitIcon suit={card.suit} /></div>
+        <div className="flex justify-end text-lg leading-none items-center transform rotate-180"><span className='w-full text-left'>{displayValue}</span></div>
       </Comp>
     );
 });
@@ -372,38 +360,35 @@ export default function TrucoApp() {
   const humanPlayerIndex = state.players.findIndex(p => p.isHuman);
   const isMyTurn = state.currentTurnIndex === humanPlayerIndex;
 
-  const getPlayerByPosition = (position: 'top' | 'left' | 'right' | 'bottom') => {
-      return state.players.find(p => p.position === position);
-  }
+  const getPlayerByPosition = (position: Player['position']) => state.players.find(p => p.position === position);
 
-  const getPlayedCardForPlayerInCurrentRound = (player: Player | undefined) => {
+  const getPlayedCardForPlayer = (player: Player | undefined) => {
     if (!player) return undefined;
-    const roundStartIndex = (state.round - 1) * state.players.length;
-    const cardsOnTableThisRound = state.cardsOnTable.slice(roundStartIndex);
-    return cardsOnTableThisRound.find(c => c.playerId === player.id)?.card;
+    return state.cardsOnTable.find(c => c.playerId === player.id)?.card;
   }
   
-  const PlayerComponent = ({ position }: { position: Player['position']}) => {
-    const player = getPlayerByPosition(position);
-    if (!player) return null;
+  const getPlayerPositionStyle = (position: Player['position']) => {
+    switch (position) {
+        case 'bottom': return 'bottom-0 left-1/2 -translate-x-1/2';
+        case 'left': return 'top-1/2 -translate-y-1/2 left-0';
+        case 'top': return 'top-0 left-1/2 -translate-x-1/2';
+        case 'right': return 'top-1/2 -translate-y-1/2 right-0';
+        default: return '';
+    }
+  };
 
-    const isTurn = state.players[state.currentTurnIndex]?.id === player.id;
-
-    return (
-        <div className={cn("flex flex-col items-center justify-center space-y-1", isTurn && "scale-105 transition-transform")}>
-            <span className={cn("text-xs md:text-sm font-semibold text-white/80 px-2 py-1 rounded", isTurn && "bg-yellow-400/30 shadow-lg text-white")}>{player.name}</span>
-             <div className="flex justify-center items-center gap-1">
-                {player.isHuman 
-                  ? player.cards.map(card => <CardDisplay key={card.id} card={card} isPlayable={isMyTurn} onPlay={() => handlePlayCard(card)} />)
-                  : Array.from({length: player.cards.length}).map((_, i) => <CardDisplay key={i} isFaceDown />)
-                }
-            </div>
-        </div>
-    );
+  const getCardOnTablePosition = (position: Player['position']) => {
+      switch (position) {
+          case 'bottom': return 'bottom-1/4 left-1/2 -translate-x-1/2';
+          case 'left': return 'top-1/2 -translate-y-1/2 left-1/4';
+          case 'top': return 'top-1/4 left-1/2 -translate-x-1/2';
+          case 'right': return 'top-1/2 -translate-y-1/2 right-1/4';
+          default: return '';
+      }
   }
   
   return (
-    <div className="w-full h-[calc(100vh-10rem)] bg-[#0f3d23] text-white font-sans flex flex-col p-1 md:p-2 gap-2 overflow-auto">
+    <div className="w-full h-[calc(100vh-10rem)] bg-[#0f3d23] text-white font-sans flex flex-col p-1 md:p-2 gap-2 overflow-hidden">
         {/* Header */}
         <div className="bg-black/20 p-2 rounded-lg flex flex-col md:flex-row justify-between items-center text-xs md:text-sm gap-2">
             <div className="font-bold">
@@ -418,36 +403,30 @@ export default function TrucoApp() {
         </div>
 
         {/* Game Table */}
-        <div className="flex-grow bg-green-700/60 rounded-lg relative border-2 border-yellow-800/50 p-4 flex flex-col">
-            <div className="relative flex-1 grid grid-cols-3 grid-rows-3">
-                {/* Top Player */}
-                <div className="col-start-2 row-start-1 flex justify-center items-start pt-2">
-                    <PlayerComponent position="top" />
-                </div>
-                {/* Left Player */}
-                <div className="col-start-1 row-start-2 flex justify-start items-center pl-2">
-                    <PlayerComponent position="left" />
-                </div>
-                {/* Right Player */}
-                <div className="col-start-3 row-start-2 flex justify-end items-center pr-2">
-                    <PlayerComponent position="right" />
-                </div>
-
-                {/* Mesa (Center) */}
-                <div className="col-start-2 row-start-2 flex items-center justify-center">
-                    <div className="w-48 h-48 md:w-64 md:h-64 bg-black/20 rounded-full border-2 border-yellow-700/50 flex items-center justify-center gap-2 md:gap-4 p-2 relative">
-                        <CardDisplay card={getPlayedCardForPlayerInCurrentRound(getPlayerByPosition('top'))} className="absolute -top-10" />
-                        <CardDisplay card={getPlayedCardForPlayerInCurrentRound(getPlayerByPosition('left'))} className="absolute -left-10" />
-                        <CardDisplay card={getPlayedCardForPlayerInCurrentRound(getPlayerByPosition('bottom'))} className="absolute -bottom-10" />
-                        <CardDisplay card={getPlayedCardForPlayerInCurrentRound(getPlayerByPosition('right'))} className="absolute -right-10" />
+        <div className="flex-grow bg-green-700/80 rounded-lg relative border-4 border-yellow-900/70 p-4">
+            <div className="absolute inset-1/2 -translate-x-1/2 -translate-y-1/2 w-3/5 h-3/5 border-2 border-yellow-800/50 rounded-full"></div>
+            {state.players.map(player => (
+                <div key={player.id} className={cn("absolute m-4", getPlayerPositionStyle(player.position))}>
+                    <div className="flex flex-col items-center gap-2">
+                       <span className="bg-black/40 px-2 py-1 text-sm rounded">{player.name}</span>
+                       <div className="flex gap-2">
+                           {player.isHuman 
+                             ? player.cards.map(card => <CardDisplay key={card.id} card={card} isPlayable={isMyTurn} onPlay={() => handlePlayCard(card)} />)
+                             : Array.from({length: player.cards.length}).map((_, i) => <CardDisplay key={i} isFaceDown />)
+                           }
+                       </div>
                     </div>
                 </div>
-
-                 {/* Bottom Player (You) */}
-                <div className="col-start-2 row-start-3 flex justify-center items-end pb-2">
-                     <PlayerComponent position="bottom" />
-                </div>
-            </div>
+            ))}
+            {state.players.map(player => {
+                const card = getPlayedCardForPlayer(player);
+                if (!card) return null;
+                return (
+                    <div key={`played-${player.id}`} className={cn("absolute", getCardOnTablePosition(player.position))}>
+                        <CardDisplay card={card} />
+                    </div>
+                )
+            })}
         </div>
 
         {/* Human Player Action Area */}
@@ -455,7 +434,6 @@ export default function TrucoApp() {
             <div className="flex justify-center gap-2 mt-2 flex-wrap">
                 <Button size="sm" disabled={!isMyTurn || state.gameState === 'waiting_for_response' || !!state.activeCanto?.type.startsWith('truco')} onClick={() => dispatch({type: 'CANTA', cantoType: 'truco', playerIndex: humanPlayerIndex })}>Truco</Button>
                 <Button size="sm" variant="secondary" disabled={!isMyTurn || !state.isEnvidoAllowed || state.gameState === 'waiting_for_response'} onClick={() => dispatch({type: 'CANTA', cantoType: 'envido', playerIndex: humanPlayerIndex })}>Envido</Button>
-                
                  {state.gameState === 'waiting_for_response' && state.players.find(p => p.id === state.activeCanto?.respondedor)?.isHuman && (
                      <>
                         <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => dispatch({type: 'RESPONSE_CANTO', response: 'quiero'})}>Quiero</Button>
