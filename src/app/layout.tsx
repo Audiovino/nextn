@@ -10,23 +10,31 @@ import { AuthProvider } from '@/context/AuthContext';
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
   useEffect(() => {
     const cleanBrowserExtensions = () => {
-      const html = document.documentElement;
+      // Atributos comunes añadidos por extensiones
       const attributesToRemove = [
         'data-lt-installed',
         'data-grammarly-shadow-root',
         'data-new-gr-c-s-check-loaded',
-        'data-gr-ext-installed'
+        'data-gr-ext-installed',
+        'rtrvr-listeners' // El atributo específico del error
       ];
 
+      // Limpia el elemento <html>
+      const html = document.documentElement;
       attributesToRemove.forEach(attr => {
         if (html.hasAttribute(attr)) {
             html.removeAttribute(attr);
         }
       });
-
-      // Busca CUALQUIER elemento con el atributo problemático
-      const rogueElements = document.querySelectorAll('[rtrvr-listeners]');
-      rogueElements.forEach(el => el.removeAttribute('rtrvr-listeners'));
+      
+      // Limpia CUALQUIER elemento dentro del body que tenga los atributos
+      document.body.querySelectorAll('*').forEach(el => {
+        attributesToRemove.forEach(attr => {
+            if (el.hasAttribute(attr)) {
+                el.removeAttribute(attr);
+            }
+        })
+      });
     };
 
     // Ejecuta la limpieza inicial
@@ -34,24 +42,13 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
 
     // Observador para cambios futuros (más robusto)
     const observer = new MutationObserver((mutations) => {
-        let shouldClean = false;
-        for (const mutation of mutations) {
-            // Si un atributo cambia o se añaden/quitan nodos, volvemos a limpiar
-            if (mutation.type === 'attributes' || mutation.type === 'childList') {
-                shouldClean = true;
-                break;
-            }
-        }
-        if (shouldClean) {
-            cleanBrowserExtensions();
-        }
+        cleanBrowserExtensions();
     });
 
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['rtrvr-listeners', 'data-lt-installed', 'data-grammarly-shadow-root'] // Opcional: enfocar en atributos comunes
     });
 
     return () => observer.disconnect();
