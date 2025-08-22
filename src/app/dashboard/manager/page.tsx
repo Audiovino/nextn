@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Loader2 } from "lucide-react";
+import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Loader2, Swords } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -423,6 +423,21 @@ export default function ManagerDashboard() {
             </CardContent>
         </Card>
 
+        {/* Sección de Juego de Truco */}
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Swords /> Juego de Truco</CardTitle>
+                <CardDescription>¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Button asChild className="w-full sm:w-auto">
+                    <Link href="/dashboard/truco">
+                        <Swords className="mr-2 h-4 w-4" /> Jugar al Truco
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+
         {buildings.map(building => (
         <Card key={building.id} className="flex flex-col">
             <CardHeader className="flex flex-row justify-between items-start">
@@ -473,3 +488,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
