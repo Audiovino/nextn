@@ -366,7 +366,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       const actionTimeout = setTimeout(() => {
           if (gData.envidoState.active && gData.envidoState.waitingFor === currentPlayer.team) {
               const response = getBotEnvidoResponse(currentPlayer.team, gData.envidoState.currentBid, 0);
-              handleEnvidoResponse(response);
+              handleEnvidoResponse(response, true);
           } else if (gData.trucoState.active && !gData.trucoState.accepted && gData.trucoState.turnToRespond === currentPlayer.team) {
               const response = getBotTrucoResponse(currentPlayer.team, gData.trucoState.level);
               handleTrucoResponse(response);
@@ -403,7 +403,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
-    if (currentPlayer && currentPlayer.isBot) {
+    if (currentPlayer && currentPlayer.isBot && !gameData.gameFinished && !gameData.showHandResult && !gameData.showRoundResult) {
         handleBotAction(gameData);
     }
   }, [gameData.currentTurn, handleBotAction]);
@@ -462,31 +462,28 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, waitingFor } = gameData.envidoState;
-    if (active && waitingFor) {
-        const botTeamShouldRespond = gameData.players.filter(p => p.team === waitingFor && p.isBot).length > 0;
-        if (botTeamShouldRespond) {
-            const timeoutId = setTimeout(() => {
-                const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, 0);
-                handleEnvidoResponse(response);
-            }, 2000 + Math.random() * 2000);
-            return () => clearTimeout(timeoutId);
-        }
+    const botTeamShouldRespond = gameData.players.filter((p:any) => p.isBot && p.team === waitingFor).length > 0;
+    if (active && waitingFor && botTeamShouldRespond) {
+        const timeoutId = setTimeout(() => {
+            const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, 0);
+            handleEnvidoResponse(response, true);
+        }, 2000 + Math.random() * 2000);
+        return () => clearTimeout(timeoutId);
     }
   }, [gameData.envidoState]);
 
   useEffect(() => {
-    const { active, waitingFor, level, accepted } = gameData.trucoState;
-    if (active && waitingFor && !accepted) {
-        const botTeamShouldRespond = gameData.players.filter(p => p.team === waitingFor && p.isBot).length > 0;
-        if (botTeamShouldRespond) {
-            const timeoutId = setTimeout(() => {
-                const response = getBotTrucoResponse(waitingFor, level);
-                handleTrucoResponse(response);
-            }, 2000 + Math.random() * 2000);
-            return () => clearTimeout(timeoutId);
-        }
+    const { active, turnToRespond } = gameData.trucoState;
+    const botTeamShouldRespond = gameData.players.filter((p:any) => p.isBot && p.team === turnToRespond).length > 0;
+
+    if (active && !gameData.trucoState.accepted && turnToRespond && botTeamShouldRespond) {
+        const timeoutId = setTimeout(() => {
+            const response = getBotTrucoResponse(turnToRespond, gameData.trucoState.level);
+            handleTrucoResponse(response);
+        }, 2000 + Math.random() * 2000);
+        return () => clearTimeout(timeoutId);
     }
-  }, [gameData.trucoState]);
+}, [gameData.trucoState]);
 
 
   const handleBotEnvido = (gData: any) => {
@@ -644,7 +641,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     const completedRounds = gData.completedRounds;
     
     const getRoundWinnerTeam = (round) => {
-        if (!round || round.isTie) return 'TIE';
+        if (!round) return 'TIE'; // Handle undefined round
+        if (round.isTie) return 'TIE';
         const winnerPlayer = players.find(p => p.id === round.winner);
         return winnerPlayer?.team;
     };
@@ -659,29 +657,35 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     
     if (teamAWins >= 2) {
         handWinnerTeam = 'A';
-        message = 'Mano ganada por Nosotros (2 rondas ganadas)';
+        message = 'Mano ganada por Nosotros';
     } else if (teamBWins >= 2) {
         handWinnerTeam = 'B';
-        message = 'Mano ganada por Ellos (2 rondas ganadas)';
-    } else if (completedRounds.length >= 2 && roundWinners[0] === 'TIE') {
-        const secondRoundWinner = roundWinners[1];
-        if (secondRoundWinner !== 'TIE') {
-            handWinnerTeam = secondRoundWinner;
-            message = `Mano ganada por ${secondRoundWinner === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 1 empatada, Ronda 2 ganada)`;
-        }
+        message = 'Mano ganada por Ellos';
+    } else if (completedRounds.length === 2 && roundWinners[0] === 'TIE') {
+        handWinnerTeam = roundWinners[1];
+        message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 1 empatada)`;
+    } else if (completedRounds.length === 3 && roundWinners[1] === 'TIE') {
+        handWinnerTeam = roundWinners[0]; // Winner of the first round wins
+        message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 2 empatada)`;
+    } else if (completedRounds.length === 3 && roundWinners[2] === 'TIE') {
+        handWinnerTeam = roundWinners[0]; // Winner of the first round wins
+        message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 3 empatada)`;
+    }
+    
+    if (gData.round > 3 && !handWinnerTeam) {
+      const firstRoundWinner = getRoundWinnerTeam(completedRounds[0]);
+      if (firstRoundWinner !== 'TIE') {
+          handWinnerTeam = firstRoundWinner;
+          message = 'Mano decidida por la primera ronda';
+      } else {
+          const handDealerTeam = players.find(p => p.id === gData.handDealer)?.team;
+          handWinnerTeam = handDealerTeam;
+          message = 'Mano empatada, gana el que es mano';
+      }
     }
     
     if (handWinnerTeam) {
         return evaluateHand(gData, handWinnerTeam, message);
-    }
-
-    if (gData.round > 3) {
-      const firstRoundWinner = completedRounds[0].isTie ? null : players.find(p => p.id === completedRounds[0].winner)?.team;
-      if (firstRoundWinner) {
-          return evaluateHand(gData, firstRoundWinner, 'Mano decidida por la primera ronda');
-      }
-      const handDealerTeam = players.find(p => p.id === gData.handDealer)?.team;
-      return evaluateHand(gData, handDealerTeam, 'Mano empatada, gana el que es mano');
     }
     
     const nextPlayer = gData.players.find(p => p.id === gData.currentTurn);
@@ -759,10 +763,14 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
     const firstPlayer = resetPlayers.find((p: any) => p.id === nextFirstToPlay);
     
-    const newTeams = isFirstHand ? gameData.teams : {
+    const newTeams = {
         A: { ...gameData.teams.A },
         B: { ...gameData.teams.B }
     };
+    if (isFirstHand) {
+        newTeams.A.points = 0;
+        newTeams.B.points = 0;
+    }
 
 
     const newGData = {
@@ -861,36 +869,30 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     }));
   };
 
-  const handleEnvidoResponse = (response: string) => {
-    const respondingPlayer = gameData.players.find((p: any) => p.team === gameData.envidoState.waitingFor && p.isBot);
-    const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
-
+  const handleEnvidoResponse = (response: string, isBotResponse = false) => {
     let winnerTeam: 'A' | 'B';
     let pointsToAdd = 0;
     let message = '';
+    const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
     
     if (response === 'quiero') {
-      if (respondingPlayer) addChatMessage(respondingPlayer.name, 'Quiero');
-      
       const playerTeamA = gameData.players.filter((p: any) => p.team === 'A');
       const playerTeamB = gameData.players.filter((p: any) => p.team === 'B');
       
       const maxA = Math.max(...playerTeamA.map((p: any) => p.envidoPoints));
       const maxB = Math.max(...playerTeamB.map((p: any) => p.envidoPoints));
       
-      winnerTeam = maxA >= maxB ? 'A' : 'B'; // >= to give priority to "mano"
+      winnerTeam = maxA >= maxB ? 'A' : 'B';
       pointsToAdd = gameData.envidoState.points;
-      message = `Envido ganado por equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (${winnerTeam === 'A' ? maxA : maxB} puntos) +${pointsToAdd}`;
+      message = `Envido querido. Gana equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (${winnerTeam === 'A' ? maxA : maxB} pts). +${pointsToAdd}`;
 
-    } else if (response === 'real_envido') {
+    } else if (response === 'real_envido' && !isBotResponse) {
       handleRealEnvido();
       return;
-    } else if (response === 'falta_envido') {
+    } else if (response === 'falta_envido' && !isBotResponse) {
       handleFaltaEnvido();
       return;
     } else { // No quiero
-      if (respondingPlayer) addChatMessage(respondingPlayer.name, 'No quiero');
-      
       winnerTeam = gameData.envidoState.waitingFor === 'A' ? 'B' : 'A';
       pointsToAdd = 1;
       message = `Envido no querido. +${pointsToAdd} para el equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'}`;
@@ -1575,4 +1577,3 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
 export default TrucoApp;
 
-    
