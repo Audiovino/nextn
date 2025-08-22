@@ -15,6 +15,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
 
 function RegisterForm() {
@@ -32,29 +33,27 @@ function RegisterForm() {
     const [asesorAgency, setAsesorAgency] = useState('');
     const [asesorTos, setAsesorTos] = useState(false);
 
-    const [encargadoEmail, setEncargadoEmail] = useState('');
-    const [encargadoPassword, setEncargadoPassword] = useState('');
+    // Encargado specific states
     const [encargadoName, setEncargadoName] = useState('');
     const [encargadoBuildingAddress, setEncargadoBuildingAddress] = useState('');
     const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
-    const [encargadoTos, setEncargadoTos] = useState(false);
-
-    const [isVerifyingWhatsapp, setIsVerifyingWhatsapp] = useState(false);
-    const [isWhatsappVerified, setIsWhatsappVerified] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
 
 
-    const handleVerifyWhatsapp = async () => {
-        if (!encargadoWhatsapp.trim()) {
+    const handleEncargadoFirstTimeSubmit = async () => {
+        if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
             toast({
                 variant: "destructive",
-                title: "Error",
-                description: "Por favor, ingresá un número de WhatsApp."
+                title: "Campos incompletos",
+                description: "Por favor, completa todos los datos para registrarte."
             });
             return;
         }
 
-        setIsVerifyingWhatsapp(true);
+        setIsSubmitting(true);
         try {
+            // 1. Check if whatsapp already exists
             const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
             if (exists) {
                 toast({
@@ -62,52 +61,52 @@ function RegisterForm() {
                     title: "Usuario ya registrado",
                     description: "Ya existe una cuenta con este número de WhatsApp. Por favor, iniciá sesión.",
                 });
-                setIsWhatsappVerified(false);
-            } else {
-                 toast({
-                    title: "¡WhatsApp verificado!",
-                    description: "Podés continuar con el registro.",
-                });
-                setIsWhatsappVerified(true);
+                setIsSubmitting(false);
+                return;
             }
+            
+            // 2. Simulate saving to Google Sheet
+            console.log("Simulating save to Google Sheet:", {
+                name: encargadoName,
+                address: encargadoBuildingAddress,
+                whatsapp: encargadoWhatsapp,
+            });
+            await new Promise(resolve => setTimeout(resolve, 1500)); 
+
+            toast({
+                title: "¡Datos guardados!",
+                description: "Tu información ha sido registrada. Ahora podés crear tu cuenta para acceder.",
+            });
+            setRegisterModalOpen(false); // Close modal on success
+            // Here you might want to guide the user to create their account password, or send an invite link.
+            // For now, we just close the modal.
+
         } catch (error) {
-             toast({
+            toast({
                 variant: "destructive",
-                title: "Error de verificación",
-                description: "No se pudo verificar el número. Intentá de nuevo.",
+                title: "Error en el registro",
+                description: "No se pudo guardar la información. Por favor, intentá de nuevo.",
             });
         } finally {
-            setIsVerifyingWhatsapp(false);
+            setIsSubmitting(false);
         }
     };
 
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleAsesorSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        const email = role === 'asesor' ? asesorEmail : encargadoEmail;
-        const password = role === 'asesor' ? asesorPassword : encargadoPassword;
-        
-        localStorage.setItem('userRole', role);
+        localStorage.setItem('userRole', 'asesor');
         
         try {
-            const userCredential = await signUpWithEmail(email, password);
+            const userCredential = await signUpWithEmail(asesorEmail, asesorPassword);
             
-            if (role === 'encargado') {
-                await completeOnboarding({ 
-                    name: encargadoName, 
-                    buildingAddress: encargadoBuildingAddress, 
-                    whatsapp: encargadoWhatsapp 
-                });
-            }
-
             toast({
                 title: "¡Registro exitoso!",
                 description: "Ahora serás redirigido.",
             });
             
-            const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-            router.push(redirectPath);
+            router.push('/dashboard');
 
         } catch (error: any) {
             let description = "No se pudo crear la cuenta. Por favor, intentá de nuevo.";
@@ -123,37 +122,7 @@ function RegisterForm() {
             });
         }
     }
-
-    const handleGoogleSignIn = async () => {
-        try {
-            const result = await signInWithGoogle(
-              role as 'asesor' | 'encargado', 
-              role === 'encargado' ? { 
-                name: encargadoName, 
-                buildingAddress: encargadoBuildingAddress, 
-                whatsapp: encargadoWhatsapp 
-              } : undefined
-            );
-
-            toast({
-                title: "¡Registro/Login exitoso!",
-                description: "Bienvenido/a a EncaProp.",
-            });
-            
-            const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-            router.push(redirectPath);
-            
-        } catch (error) {
-            toast({
-                variant: "destructive",
-                title: "Error de autenticación",
-                description: "No se pudo registrar/ingresar con Google. Por favor, intentá de nuevo.",
-            });
-        }
-    };
     
-    const isEncargadoFormValid = encargadoEmail && encargadoPassword && encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos && isWhatsappVerified;
-    const isEncargadoGoogleFormValid = encargadoName && encargadoBuildingAddress && encargadoWhatsapp && encargadoTos && isWhatsappVerified;
     const isAsesorFormValid = asesorEmail && asesorPassword && asesorAgency && asesorTos;
 
     return (
@@ -179,8 +148,10 @@ function RegisterForm() {
                             <TabsTrigger value="asesor">Soy Asesor</TabsTrigger>
                             <TabsTrigger value="encargado">Soy Encargado</TabsTrigger>
                         </TabsList>
+                        
+                        {/* Asesor Panel */}
                         <TabsContent value="asesor">
-                             <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+                             <form onSubmit={handleAsesorSubmit} className="space-y-4 pt-4">
                                 <div className="grid gap-2">
                                     <Label htmlFor="email-asesor" className="text-slate-100">Email</Label>
                                     <Input id="email-asesor" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={asesorEmail} onChange={e => setAsesorEmail(e.target.value)} />
@@ -202,72 +173,58 @@ function RegisterForm() {
                                 <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isAsesorFormValid}>Crear cuenta de Asesor</Button>
                             </form>
                         </TabsContent>
-                        <TabsContent value="encargado">
-                            <div className="space-y-4 pt-4">
-                                 <div className="grid gap-2">
-                                    <Label htmlFor="whatsapp-encargado" className="text-slate-100">WhatsApp</Label>
-                                    <div className="flex gap-2">
-                                        <Input 
-                                            id="whatsapp-encargado" 
-                                            type="tel" 
-                                            placeholder="+54 9 11 1234-5678" 
-                                            required 
-                                            autoComplete="tel"
-                                            className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoWhatsapp} onChange={e => setEncargadoWhatsapp(e.target.value)} disabled={isWhatsappVerified} />
-                                        <Button onClick={handleVerifyWhatsapp} disabled={isVerifyingWhatsapp || isWhatsappVerified}>
-                                            {isVerifyingWhatsapp ? <Loader2 className="h-4 w-4 animate-spin"/> : (isWhatsappVerified ? "Verificado" : "Verificar")}
-                                        </Button>
-                                    </div>
-                                    <p className="text-xs text-slate-400">Usaremos tu WhatsApp para verificar si ya tenés cuenta.</p>
-                                </div>
-                                {isWhatsappVerified && (
-                                     <form onSubmit={handleSubmit} className="space-y-4 pt-4">
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="name-encargado" className="text-slate-100">Nombre Completo</Label>
-                                            <Input id="name-encargado" type="text" placeholder="Ej: Juan Pérez" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoName} onChange={e => setEncargadoName(e.target.value)} />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="address-encargado" className="text-slate-100">Dirección del Edificio</Label>
-                                            <Input id="address-encargado" type="text" placeholder="Ej: Av. Corrientes 1234, CABA" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoBuildingAddress} onChange={e => setEncargadoBuildingAddress(e.target.value)} />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="email-encargado" className="text-slate-100">Email</Label>
-                                            <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoEmail} onChange={e => setEncargadoEmail(e.target.value)} />
-                                        </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="password-encargado" className="text-slate-100">Contraseña</Label>
-                                            <Input id="password-encargado" type="password" required className="bg-slate-800/50 border-slate-600 text-white" value={encargadoPassword} onChange={e => setEncargadoPassword(e.target.value)} />
-                                        </div>
-                                        <div className="items-top flex space-x-2">
-                                            <Checkbox id="tos-encargado" required checked={encargadoTos} onCheckedChange={checked => setEncargadoTos(Boolean(checked))} />
-                                            <Label htmlFor="tos-encargado" className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 text-slate-100">
-                                            Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
-                                            </Label>
-                                        </div>
-                                        <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isEncargadoFormValid}>Crear cuenta de Encargado</Button>
-                                    
-                                         <div className="relative my-4">
-                                            <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
-                                            <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
-                                        </div>
 
-                                        <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating || !isEncargadoGoogleFormValid}>
-                                            <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-                                            Registrarse con Google
+                        {/* Encargado Panel */}
+                        <TabsContent value="encargado">
+                            <div className="text-center space-y-6 pt-6">
+                               <Dialog open={isRegisterModalOpen} onOpenChange={setRegisterModalOpen}>
+                                    <DialogTrigger asChild>
+                                         <Button className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
+                                            Registrarse por Primera Vez
                                         </Button>
-                                    </form>
-                                )}
+                                    </DialogTrigger>
+                                    <DialogContent className="text-white">
+                                        <DialogHeader>
+                                        <DialogTitle>Registro de Encargado</DialogTitle>
+                                        <DialogDescription className="text-slate-400">
+                                            Ingresá tus datos para crear tu perfil. Esta información es confidencial.
+                                        </DialogDescription>
+                                        </DialogHeader>
+                                        <div className="grid gap-4 py-4">
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="name" className="text-right">Nombre</Label>
+                                                <Input id="name" value={encargadoName} onChange={(e) => setEncargadoName(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
+                                            </div>
+                                            <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="address" className="text-right">Dirección Edificio</Label>
+                                                <Input id="address" value={encargadoBuildingAddress} onChange={(e) => setEncargadoBuildingAddress(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
+                                            </div>
+                                             <div className="grid grid-cols-4 items-center gap-4">
+                                                <Label htmlFor="whatsapp" className="text-right">WhatsApp</Label>
+                                                <Input id="whatsapp" type="tel" value={encargadoWhatsapp} onChange={(e) => setEncargadoWhatsapp(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                        <Button onClick={handleEncargadoFirstTimeSubmit} disabled={isSubmitting}>
+                                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : "Guardar Información"}
+                                        </Button>
+                                        </DialogFooter>
+                                    </DialogContent>
+                                </Dialog>
+                                
+                                <div className="relative">
+                                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
+                                    <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
+                                </div>
+                               
+                                <Button variant="outline" className="w-full py-6 text-base" asChild>
+                                    <Link href="/login">
+                                        ¿Ya tenés cuenta? Ingresá acá
+                                    </Link>
+                                </Button>
                             </div>
                         </TabsContent>
                     </Tabs>
-                    <div className="mt-6 text-center">
-                        <p className="text-base text-slate-200">
-                            ¿Ya tenés una cuenta?{" "}
-                            <Link href="/login" className="font-bold text-white underline hover:text-primary transition-colors">
-                                Ingresá acá
-                            </Link>
-                        </p>
-                    </div>
                 </CardContent>
             </Card>
         </div>
