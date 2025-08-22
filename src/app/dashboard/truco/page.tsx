@@ -23,8 +23,6 @@ const TrucoApp = () => {
     );
   }
 
-  // Since this page is within a protected layout, user should exist.
-  // If not, the layout's auth check would have redirected.
   if (!user) {
      return (
         <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 flex items-center justify-center">
@@ -403,14 +401,14 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
-    if (currentPlayer && currentPlayer.isBot && !gameData.gameFinished && !gameData.showHandResult && !gameData.showRoundResult) {
+    if (currentPlayer && currentPlayer.isBot && !gameData.gameFinished && !gameData.showHandResult && !gameData.showRoundResult && !gameData.envidoState.active && !gameData.trucoState.active) {
         handleBotAction(gameData);
     }
   }, [gameData.currentTurn, gameData.gameFinished, gameData.showHandResult, gameData.showRoundResult, handleBotAction]);
 
 
   useEffect(() => {
-    startNewHand(true); // First hand
+    startNewHand(true);
   }, []);
 
   const getBotEnvidoResponse = (botTeam: string, currentBid: string, envidoPoints: number) => {
@@ -462,7 +460,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, waitingFor } = gameData.envidoState;
-    const botTeamShouldRespond = gameData.players.filter((p) => p.isBot && p.team === waitingFor).length > 0;
+    const botTeamShouldRespond = gameData.players.filter((p: any) => p.isBot && p.team === waitingFor).length > 0;
 
     if (active && waitingFor && botTeamShouldRespond) {
         const timeoutId = setTimeout(() => {
@@ -475,7 +473,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, turnToRespond } = gameData.trucoState;
-    const botTeamShouldRespond = gameData.players.filter((p) => p.isBot && p.team === turnToRespond).length > 0;
+    const botTeamShouldRespond = gameData.players.filter((p: any) => p.isBot && p.team === turnToRespond).length > 0;
 
     if (active && !gameData.trucoState.accepted && turnToRespond && botTeamShouldRespond) {
         const timeoutId = setTimeout(() => {
@@ -664,9 +662,11 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     } else if (teamBWins >= 2) {
         handWinnerTeam = 'B';
         message = 'Mano ganada por Ellos';
-    } else if (completedRounds.length === 2 && roundWinners[0] === 'TIE' && roundWinners[1] !== 'TIE') {
-        handWinnerTeam = roundWinners[1];
-        message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 1 empatada)`;
+    } else if (completedRounds.length >= 1 && roundWinners[0] === 'TIE') {
+        if (completedRounds.length >= 2 && roundWinners[1] !== 'TIE') {
+            handWinnerTeam = roundWinners[1];
+            message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 1 empatada)`;
+        }
     } else if (completedRounds.length >= 2 && roundWinners[0] !== 'TIE' && roundWinners[1] === 'TIE') {
         handWinnerTeam = roundWinners[0]; // Winner of the first round wins
         message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 2 empatada)`;
@@ -791,9 +791,12 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
     if (isFirstHand) {
         newGData.teams = {
+          ...gameData.teams,
           A: { ...gameData.teams.A, points: 0 },
           B: { ...gameData.teams.B, points: 0 }
         };
+    } else {
+       newGData.teams = { ...gameData.teams };
     }
 
 
@@ -801,6 +804,13 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
   };
 
   const startNewGame = () => {
+    setGameData((prevData: any) => ({
+        ...prevData,
+        teams: {
+            A: { points: 0, name: 'Nosotros' },
+            B: { points: 0, name: 'Ellos' }
+        },
+    }));
     startNewHand(true);
   };
 
@@ -867,8 +877,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     let winnerTeam: 'A' | 'B' | null = null;
     let pointsToAdd = 0;
     let message = '';
-    const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
-    
+    const respondingTeam = isBotResponse ? gameData.envidoState.waitingFor : (gameData.envidoState.waitingFor === 'A' ? 'B' : 'A');
+
     if (response === 'quiero') {
         addChatMessage(isBotResponse ? 'Bot' : 'Tú', 'Quiero');
         const playerTeamA = gameData.players.filter((p: any) => p.team === 'A');
@@ -886,7 +896,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       winnerTeam = gameData.envidoState.waitingFor === 'A' ? 'B' : 'A';
       pointsToAdd = 1;
       message = `Envido no querido. +${pointsToAdd} para el equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'}`;
-    } else { // It's a re-raise from the player
+    } else { 
       if (response === 'real_envido') handleRealEnvido();
       if (response === 'falta_envido') handleFaltaEnvido();
       return;
@@ -998,7 +1008,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
         ...gameData,
         trucoState: { 
             ...gameData.trucoState, 
-            active: true, // It is still active in a way, just accepted
+            active: true,
             accepted: true,
             waitingFor: null,
             turnToRespond: gameData.trucoState.lastCaller === 'A' ? 'B' : 'A',
@@ -1338,7 +1348,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       );
     }
     
-    // Player can raise the bet
     if (gameData.trucoState.accepted && gameData.trucoState.turnToRespond === playerTeam) {
          return (
             <div className="bg-black/30 backdrop-blur-md rounded-xl p-3 border border-yellow-400/30">
@@ -1582,5 +1591,3 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 };
 
 export default TrucoApp;
-
-    
