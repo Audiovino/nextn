@@ -1,22 +1,67 @@
 
 "use client"
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
-import { BarChart, CheckCircle, Gamepad, GraduationCap, Medal, Trophy } from 'lucide-react';
+import { BarChart, CheckCircle, Gamepad, GraduationCap, Medal, Shield, Trophy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-// --- Mock Data for Friday, August 22, 2025 ---
-const initialMatches = [
-    { id: 'match_1', homeTeam: 'Vélez Sarsfield', awayTeam: 'Huracán', homeShort: 'VEL', awayShort: 'HUR', date: '22/08/2025', time: '19:00', stadium: 'Estadio José Amalfitani', status: 'finished', result: { home: 2, away: 1}, liveScore: null },
-    { id: 'match_2', homeTeam: 'Boca Juniors', awayTeam: 'Racing Club', homeShort: 'BOC', awayShort: 'RAC', date: '22/08/2025', time: '21:15', stadium: 'Estadio La Bombonera', status: 'live', result: null, liveScore: { home: 1, away: 1} },
-    { id: 'match_3', homeTeam: 'Independiente', awayTeam: 'Rosario Central', homeShort: 'IND', awayShort: 'ROS', date: '22/08/2025', time: '21:15', stadium: 'Estadio Libertadores de América', status: 'scheduled', result: null },
-    { id: 'match_4', homeTeam: 'River Plate', awayTeam: 'San Lorenzo', homeShort: 'RIV', awayShort: 'SLO', date: '22/08/2025', time: '23:00', stadium: 'Estadio Mâs Monumental', status: 'scheduled', result: null }
-];
+// --- Mock Data ---
+const allMatches = [
+  // Fecha 6 (24/08/2025)
+  { id: 'f6_1', fecha: 6, zone: 'Zona A', homeTeam: 'Barracas Central', awayTeam: 'Defensa y Justicia', date: '24/08/2025' },
+  { id: 'f6_2', fecha: 6, zone: 'Zona A', homeTeam: 'Belgrano', awayTeam: 'Central Córdoba', date: '24/08/2025' },
+  { id: 'f6_3', fecha: 6, zone: 'Zona A', homeTeam: 'Estudiantes', awayTeam: 'Aldosivi', date: '24/08/2025' },
+  { id: 'f6_4', fecha: 6, zone: 'Zona A', homeTeam: 'Boca', awayTeam: 'Banfield', date: '24/08/2025' },
+  { id: 'f6_5', fecha: 6, zone: 'Zona A', homeTeam: 'Tigre', awayTeam: 'Independiente Rivadavia', date: '24/08/2025' },
+  { id: 'f6_6', fecha: 6, zone: 'Zona A', homeTeam: 'Argentinos', awayTeam: 'Racing', date: '24/08/2025' },
+  { id: 'f6_7', fecha: 6, zone: 'Zona A', homeTeam: 'Unión', awayTeam: 'Huracán', date: '24/08/2025' },
+  { id: 'f6_8', fecha: 6, zone: 'Zona B', homeTeam: 'Deportivo Riestra', awayTeam: 'Sarmiento', date: '24/08/2025' },
+  { id: 'f6_9', fecha: 6, zone: 'Zona B', homeTeam: 'Atlético Tucumán', awayTeam: 'Talleres', date: '24/08/2025' },
+  { id: 'f6_10', fecha: 6, zone: 'Zona B', homeTeam: 'San Martín (SJ)', awayTeam: 'Gimnasia', date: '24/08/2025' },
+  { id: 'f6_11', fecha: 6, zone: 'Zona B', homeTeam: 'Lanús', awayTeam: 'River', date: '24/08/2025' },
+  { id: 'f6_12', fecha: 6, zone: 'Zona B', homeTeam: 'Godoy Cruz', awayTeam: 'Vélez', date: '24/08/2025' },
+  { id: 'f6_13', fecha: 6, zone: 'Zona B', homeTeam: 'Independiente', awayTeam: 'Platense', date: '24/08/2025' },
+  { id: 'f6_14', fecha: 6, zone: 'Zona B', homeTeam: 'San Lorenzo', awayTeam: 'Instituto', date: '24/08/2025' },
+  { id: 'f6_15', fecha: 6, zone: 'Interzonal', homeTeam: 'Rosario Central', awayTeam: 'Newell’s', date: '24/08/2025' },
+  // Fecha 7 (31/08/2025)
+  { id: 'f7_1', fecha: 7, zone: 'Zona A', homeTeam: 'Racing', awayTeam: 'Unión', date: '31/08/2025' },
+  { id: 'f7_2', fecha: 7, zone: 'Zona A', homeTeam: 'Independiente Rivadavia', awayTeam: 'Argentinos', date: '31/08/2025' },
+  { id: 'f7_3', fecha: 7, zone: 'Zona A', homeTeam: 'Banfield', awayTeam: 'Tigre', date: '31/08/2025' },
+  { id: 'f7_4', fecha: 7, zone: 'Zona A', homeTeam: 'Aldosivi', awayTeam: 'Boca', date: '31/08/2025' },
+  { id: 'f7_5', fecha: 7, zone: 'Zona A', homeTeam: 'Central Córdoba', awayTeam: 'Estudiantes', date: '31/08/2025' },
+  { id: 'f7_6', fecha: 7, zone: 'Zona A', homeTeam: 'Defensa y Justicia', awayTeam: 'Belgrano', date: '31/08/2025' },
+  { id: 'f7_7', fecha: 7, zone: 'Zona A', homeTeam: 'Newell’s', awayTeam: 'Barracas Central', date: '31/08/2025' },
+  { id: 'f7_8', fecha: 7, zone: 'Zona B', homeTeam: 'Instituto', awayTeam: 'Independiente', date: '31/08/2025' },
+  { id: 'f7_9', fecha: 7, zone: 'Zona B', homeTeam: 'Platense', awayTeam: 'Godoy Cruz', date: '31/08/2025' },
+  { id: 'f7_10', fecha: 7, zone: 'Zona B', homeTeam: 'Vélez', awayTeam: 'Lanús', date: '31/08/2025' },
+  { id: 'f7_11', fecha: 7, zone: 'Zona B', homeTeam: 'River', awayTeam: 'San Martín (SJ)', date: '31/08/2025' },
+  { id: 'f7_12', fecha: 7, zone: 'Zona B', homeTeam: 'Gimnasia', awayTeam: 'Atlético Tucumán', date: '31/08/2025' },
+  { id: 'f7_13', fecha: 7, zone: 'Zona B', homeTeam: 'Talleres', awayTeam: 'Deportivo Riestra', date: '31/08/2025' },
+  { id: 'f7_14', fecha: 7, zone: 'Zona B', homeTeam: 'Sarmiento', awayTeam: 'Rosario Central', date: '31/08/2025' },
+  { id: 'f7_15', fecha: 7, zone: 'Interzonal', homeTeam: 'San Lorenzo', awayTeam: 'Huracán', date: '31/08/2025' },
+  // Fecha 8 (14/09/2025)
+  { id: 'f8_1', fecha: 8, zone: 'Interzonal', homeTeam: 'Independiente', awayTeam: 'Banfield', date: '14/09/2025' },
+  { id: 'f8_2', fecha: 8, zone: 'Interzonal', homeTeam: 'Estudiantes', awayTeam: 'River', date: '14/09/2025' },
+  { id: 'f8_3', fecha: 8, zone: 'Interzonal', homeTeam: 'Huracán', awayTeam: 'Vélez', date: '14/09/2025' },
+  { id: 'f8_4', fecha: 8, zone: 'Interzonal', homeTeam: 'Godoy Cruz', awayTeam: 'Barracas Central', date: '14/09/2025' },
+  { id: 'f8_5', fecha: 8, zone: 'Interzonal', homeTeam: 'Lanús', awayTeam: 'Independiente Rivadavia', date: '14/09/2025' },
+  { id: 'f8_6', fecha: 8, zone: 'Interzonal', homeTeam: 'Newell’s', awayTeam: 'Atlético Tucumán', date: '14/09/2025' },
+  { id: 'f8_7', fecha: 8, zone: 'Interzonal', homeTeam: 'Instituto', awayTeam: 'Argentinos', date: '14/09/2025' },
+  { id: 'f8_8', fecha: 8, zone: 'Interzonal', homeTeam: 'Defensa y Justicia', awayTeam: 'Platense', date: '14/09/2025' },
+  { id: 'f8_9', fecha: 8, zone: 'Interzonal', homeTeam: 'Gimnasia', awayTeam: 'Unión', date: '14/09/2025' },
+  { id: 'f8_10', fecha: 8, zone: 'Interzonal', homeTeam: 'Tigre', awayTeam: 'Talleres', date: '14/09/2025' },
+  { id: 'f8_11', fecha: 8, zone: 'Interzonal', homeTeam: 'Deportivo Riestra', awayTeam: 'Central Córdoba', date: '14/09/2025' },
+  { id: 'f8_12', fecha: 8, zone: 'Interzonal', homeTeam: 'Racing', awayTeam: 'San Lorenzo', date: '14/09/2025' },
+  { id: 'f8_13', fecha: 8, zone: 'Interzonal', homeTeam: 'Belgrano', awayTeam: 'San Martín (SJ)', date: '14/09/2025' },
+  { id: 'f8_14', fecha: 8, zone: 'Interzonal', homeTeam: 'Rosario Central', awayTeam: 'Boca', date: '14/09/2025' },
+  { id: 'f8_15', fecha: 8, zone: 'Interzonal', homeTeam: 'Sarmiento', awayTeam: 'Aldosivi', date: '14/09/2025' },
+].map(m => ({ ...m, homeShort: m.homeTeam.substring(0, 3).toUpperCase(), awayShort: m.awayTeam.substring(0, 3).toUpperCase() }));
+
 
 const rankingData = [
     { position: 1, name: 'María González', points: 1456, exactResults: 31, successRate: 78, lastFive: [12, 5, 12, 5, 0] },
@@ -32,8 +77,8 @@ const rankingData = [
 ];
 
 const teamOptions = [
-    { value: "river", label: "River Plate" },
-    { value: "boca", label: "Boca Juniors" },
+    { value: "river", label: "River" },
+    { value: "boca", label: "Boca" },
     { value: "racing", label: "Racing" },
     { value: "estudiantes", label: "Estudiantes" },
     { value: "velez", label: "Vélez" },
@@ -48,6 +93,14 @@ const pointsSystem = [
     { points: 2, title: "GOLES PARCIAL", description: "Goles correctos de un equipo", color: "from-orange-400 to-red-500" },
     { points: 5, title: "PENALES", description: "Ganador por penales correcto", color: "from-rose-400 to-fuchsia-500" }
 ];
+
+const teamNameMapping: { [key: string]: string } = {
+    'Boca': 'Boca Juniors',
+    'River': 'River Plate',
+    'Independiente Rivadavia': 'Ind. Rivadavia'
+};
+
+const getTeamDisplayName = (teamName: string) => teamNameMapping[teamName] || teamName;
 
 // --- Sub-components ---
 const SectionButton = ({ sectionId, currentSection, setSection, icon: Icon, children }: { sectionId: string, currentSection: string, setSection: (section: string) => void, icon: React.ElementType, children: React.ReactNode }) => (
@@ -66,21 +119,20 @@ const SectionButton = ({ sectionId, currentSection, setSection, icon: Icon, chil
 
 const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePrediction }: { match: any, prediction: any, onPredictionChange: (matchId: string, team: 'home' | 'away', value: string) => void, onSavePrediction: (matchId: string) => void }) => {
     const isSaved = !!prediction?.saved;
-    const isLive = match.status === 'live';
-    const isFinished = match.status === 'finished';
-    const isDisabled = isLive || isFinished;
+    // For this simulation, all matches are in the future, so they are always editable.
+    const isDisabled = false; 
 
     return (
         <div className="bg-black/30 backdrop-blur-md rounded-2xl p-4 border border-yellow-400/30 space-y-4">
             <div className="flex items-center justify-between">
                 <div className="text-center flex-1">
                     <div className="font-bold text-blue-400 text-lg">{match.homeShort}</div>
-                    <div className="text-xs text-slate-300 truncate">{match.homeTeam}</div>
+                    <div className="text-xs text-slate-300 truncate">{getTeamDisplayName(match.homeTeam)}</div>
                 </div>
                 <div className="text-xl font-bold text-slate-400 mx-4">VS</div>
                 <div className="text-center flex-1">
                     <div className="font-bold text-red-400 text-lg">{match.awayShort}</div>
-                    <div className="text-xs text-slate-300 truncate">{match.awayTeam}</div>
+                    <div className="text-xs text-slate-300 truncate">{getTeamDisplayName(match.awayTeam)}</div>
                 </div>
             </div>
             <div className="flex items-center justify-center space-x-2">
@@ -116,24 +168,31 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     {isSaved ? 'Actualizar' : 'Guardar'}
                 </Button>
             </div>
-            <div className="flex items-center justify-between text-xs">
-                <div className="text-slate-400 truncate">
-                    {match.date} {match.time} - {match.stadium}
-                </div>
-                <div className={cn(
-                    "text-white px-2 py-1 rounded-full font-bold text-[10px]",
-                    { 'bg-red-600 animate-pulse': isLive, 'bg-green-600': isFinished, 'bg-slate-600': match.status === 'scheduled'}
-                )}>
-                    {isLive ? `EN VIVO ${match.liveScore.home}-${match.liveScore.away}` : isFinished ? `FINALIZADO ${match.result.home}-${match.result.away}` : "PROGRAMADO"}
-                </div>
+            <div className="text-center text-xs text-slate-400 truncate">
+                 <span className="px-2 py-1 rounded-full font-bold text-[10px] bg-slate-600 text-white">
+                    PROGRAMADO
+                 </span>
             </div>
         </div>
     );
 };
 
+const groupMatchesByZone = (matches: any[]) => {
+    return matches.reduce((acc, match) => {
+        const zone = match.zone;
+        if (!acc[zone]) {
+            acc[zone] = [];
+        }
+        acc[zone].push(match);
+        return acc;
+    }, {});
+};
+
+
 // --- Main Component ---
 export default function FutbolPage() {
     const [currentSection, setSection] = useState('jugar');
+    const [selectedFecha, setSelectedFecha] = useState('6');
     const [predictions, setPredictions] = useState<{ [key: string]: { home: string | number; away: string | number; saved?: boolean } }>({});
     const [podium, setPodium] = useState<{ [key: number]: string }>({});
     const { toast } = useToast();
@@ -141,14 +200,14 @@ export default function FutbolPage() {
     // Load data from localStorage on mount
     useEffect(() => {
         try {
-            const savedPredictions = localStorage.getItem('futbol_predictions');
-            const savedPodium = localStorage.getItem('futbol_podium');
+            const savedPredictions = localStorage.getItem('futbol_predictions_v2');
+            const savedPodium = localStorage.getItem('futbol_podium_v2');
             if (savedPredictions) setPredictions(JSON.parse(savedPredictions));
             if (savedPodium) setPodium(JSON.parse(savedPodium));
         } catch (error) {
             console.error("Failed to parse data from localStorage", error);
-            localStorage.removeItem('futbol_predictions');
-            localStorage.removeItem('futbol_podium');
+            localStorage.removeItem('futbol_predictions_v2');
+            localStorage.removeItem('futbol_podium_v2');
         }
     }, []);
 
@@ -179,7 +238,7 @@ export default function FutbolPage() {
         };
 
         setPredictions(updatedPredictions);
-        localStorage.setItem('futbol_predictions', JSON.stringify(updatedPredictions));
+        localStorage.setItem('futbol_predictions_v2', JSON.stringify(updatedPredictions));
         toast({ title: "¡Guardado!", description: `Tu pronóstico para el partido fue guardado.` });
     }, [predictions, toast]);
 
@@ -198,11 +257,19 @@ export default function FutbolPage() {
             toast({ variant: "destructive", title: "Error", description: "No puedes seleccionar el mismo equipo dos veces." });
             return;
         }
-        localStorage.setItem('futbol_podium', JSON.stringify(podium));
+        localStorage.setItem('futbol_podium_v2', JSON.stringify(podium));
         toast({ title: "¡Podio Guardado!", description: "Tu predicción del podio ha sido guardada." });
     };
     
     const userStats = rankingData.find(p => p.isUser);
+    
+    const fechas = useMemo(() => Array.from(new Set(allMatches.map(m => m.fecha))), []);
+    const currentMatches = useMemo(() => allMatches.filter(m => m.fecha.toString() === selectedFecha), [selectedFecha]);
+    const groupedMatches = useMemo(() => groupMatchesByZone(currentMatches), [currentMatches]);
+    const zones = useMemo(() => Object.keys(groupedMatches), [groupedMatches]);
+    
+    const selectedFechaData = allMatches.find(m => m.fecha.toString() === selectedFecha);
+
 
     return (
         <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 p-4 md:p-6 space-y-6">
@@ -242,17 +309,37 @@ export default function FutbolPage() {
             {currentSection === 'jugar' && (
                 <div className="space-y-4">
                     <div className="text-center p-4 rounded-lg bg-black/30 border border-yellow-400/30">
-                        <h3 className="text-xl font-bold text-white">Fecha 7 - Torneo Clausura 2025</h3>
-                        <p className="text-sm text-yellow-300">Viernes 22 de Agosto 2025</p>
+                        <h3 className="text-xl font-bold text-white">Torneo Clausura 2025</h3>
+                        <div className="flex items-center justify-center gap-4 mt-2">
+                            <Select value={selectedFecha} onValueChange={setSelectedFecha}>
+                                <SelectTrigger className="w-[280px] bg-black/20 border-yellow-400/30 text-white mx-auto">
+                                    <SelectValue placeholder="Seleccionar fecha" />
+                                </SelectTrigger>
+                                <SelectContent className="bg-black/80 backdrop-blur-md border-yellow-400/30 text-white">
+                                    {fechas.map(fechaNum => (
+                                        <SelectItem key={fechaNum} value={fechaNum.toString()} className="focus:bg-yellow-500/20">
+                                            Fecha {fechaNum} ({allMatches.find(m => m.fecha === fechaNum)?.date})
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
-                    {initialMatches.map(match => (
-                        <MatchCardComponent
-                            key={match.id}
-                            match={match}
-                            prediction={predictions[match.id]}
-                            onPredictionChange={handlePredictionChange}
-                            onSavePrediction={handleSavePrediction}
-                        />
+                    {zones.map(zone => (
+                        <div key={zone}>
+                            <h4 className="text-lg font-semibold text-yellow-300 mb-2 pl-2 border-l-4 border-yellow-400">{zone}</h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {groupedMatches[zone].map((match: any) => (
+                                    <MatchCardComponent
+                                        key={match.id}
+                                        match={match}
+                                        prediction={predictions[match.id]}
+                                        onPredictionChange={handlePredictionChange}
+                                        onSavePrediction={handleSavePrediction}
+                                    />
+                                ))}
+                            </div>
+                        </div>
                     ))}
                 </div>
             )}
