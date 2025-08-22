@@ -98,12 +98,12 @@ function LoginContent() {
     );
   }
 
-  if (user && (hasRedirected || !authChecked)) {
+  if (user && !loading && authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-400 mx-auto"></div>
-          <p className="mt-4 text-lg">¡Bienvenido {user.email}!</p>
+          <p className="mt-4 text-lg">¡Bienvenido de vuelta, {user.displayName || user.email}!</p>
           <p className="text-sm mt-1">Accediendo al dashboard...</p>
         </div>
       </div>
