@@ -19,7 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 function RegisterForm() {
     const router = useRouter();
     const { toast } = useToast();
-    const { signUpWithEmail, signInWithGoogle, isAuthenticating } = useAuth();
+    const { signUpWithEmail, signInWithGoogle, isAuthenticating, completeOnboarding } = useAuth();
     const searchParams = useSearchParams();
 
     const initialRole = searchParams.get('role') === 'encargado' ? 'encargado' : 'asesor';
@@ -33,6 +33,9 @@ function RegisterForm() {
 
     const [encargadoEmail, setEncargadoEmail] = useState('');
     const [encargadoPassword, setEncargadoPassword] = useState('');
+    const [encargadoName, setEncargadoName] = useState('');
+    const [encargadoBuildingAddress, setEncargadoBuildingAddress] = useState('');
+    const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
     const [encargadoTos, setEncargadoTos] = useState(false);
 
 
@@ -45,17 +48,23 @@ function RegisterForm() {
         localStorage.setItem('userRole', role);
         
         try {
-            await signUpWithEmail(email, password);
+            const userCredential = await signUpWithEmail(email, password);
+            
+            if (role === 'encargado') {
+                await completeOnboarding({ 
+                    name: encargadoName, 
+                    buildingAddress: encargadoBuildingAddress, 
+                    whatsapp: encargadoWhatsapp 
+                });
+            }
+
             toast({
                 title: "¡Registro exitoso!",
                 description: "Ahora serás redirigido.",
             });
-
-            if (role === 'encargado') {
-                router.push('/register/welcome');
-            } else {
-                router.push('/dashboard');
-            }
+            
+            const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+            router.push(redirectPath);
 
         } catch (error: any) {
             let description = "No se pudo crear la cuenta. Por favor, intentá de nuevo.";
@@ -74,21 +83,23 @@ function RegisterForm() {
 
     const handleGoogleSignIn = async () => {
         try {
-            await signInWithGoogle(role as 'asesor' | 'encargado');
+            const result = await signInWithGoogle(role as 'asesor' | 'encargado');
+            // For new 'encargado' users via Google, we would need to collect additional info.
+            // This is simplified for now. In a real app, we'd check if it's a new user
+            // and redirect to an onboarding form if they are an 'encargado'.
             toast({
-                title: "¡Registro exitoso!",
+                title: "¡Registro/Login exitoso!",
                 description: "Bienvenido/a a EncaProp.",
             });
-            if (role === 'encargado') {
-                router.push('/register/welcome');
-            } else {
-                router.push('/dashboard');
-            }
+            
+            const redirectPath = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+            router.push(redirectPath);
+            
         } catch (error) {
             toast({
                 variant: "destructive",
                 title: "Error de autenticación",
-                description: "No se pudo registrar con Google. Por favor, intentá de nuevo.",
+                description: "No se pudo registrar/ingresar con Google. Por favor, intentá de nuevo.",
             });
         }
     };
@@ -142,6 +153,18 @@ function RegisterForm() {
                         <TabsContent value="encargado">
                              <form onSubmit={handleSubmit} className="space-y-4 pt-4">
                                 <div className="grid gap-2">
+                                    <Label htmlFor="name-encargado" className="text-slate-100">Nombre Completo</Label>
+                                    <Input id="name-encargado" type="text" placeholder="Ej: Juan Pérez" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoName} onChange={e => setEncargadoName(e.target.value)} />
+                                </div>
+                                <div className="grid gap-2">
+                                    <Label htmlFor="address-encargado" className="text-slate-100">Dirección del Edificio</Label>
+                                    <Input id="address-encargado" type="text" placeholder="Ej: Av. Corrientes 1234, CABA" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoBuildingAddress} onChange={e => setEncargadoBuildingAddress(e.target.value)} />
+                                </div>
+                                 <div className="grid gap-2">
+                                    <Label htmlFor="whatsapp-encargado" className="text-slate-100">WhatsApp</Label>
+                                    <Input id="whatsapp-encargado" type="tel" placeholder="+54 9 11 1234-5678" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoWhatsapp} onChange={e => setEncargadoWhatsapp(e.target.value)} />
+                                </div>
+                                <div className="grid gap-2">
                                     <Label htmlFor="email-encargado" className="text-slate-100">Email</Label>
                                     <Input id="email-encargado" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoEmail} onChange={e => setEncargadoEmail(e.target.value)} />
                                 </div>
@@ -155,7 +178,7 @@ function RegisterForm() {
                                       Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
                                     </Label>
                                 </div>
-                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !encargadoEmail || !encargadoPassword || !encargadoTos}>Crear cuenta de Encargado</Button>
+                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !encargadoEmail || !encargadoPassword || !encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp || !encargadoTos}>Crear cuenta de Encargado</Button>
                             </form>
                         </TabsContent>
                     </Tabs>
@@ -167,7 +190,7 @@ function RegisterForm() {
 
                     <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating}>
                         <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-                        Registrarse con Google
+                        Continuar con Google
                     </Button>
                     <div className="mt-4 text-center text-sm text-slate-300">
                         ¿Ya tenés una cuenta?{" "}
@@ -194,3 +217,5 @@ export default function RegisterPage() {
     </Suspense>
   );
 }
+
+    
