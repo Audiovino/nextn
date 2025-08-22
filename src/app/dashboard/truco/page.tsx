@@ -612,7 +612,9 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     
     if (winningCards.length > 1) {
       isTie = true;
-      winner = winningCards[0];
+      const firstPlayerCard = roundCards.find(c => c.playerId === gameData.firstToPlay);
+      const tieBreakerWinner = winningCards.find(wc => wc.playerId === firstPlayerCard.playerId)
+      winner = tieBreakerWinner || winningCards[0];
     } else {
       winner = winningCards[0];
     }
@@ -1609,3 +1611,5 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 };
 
 export default TrucoApp;
+
+    
