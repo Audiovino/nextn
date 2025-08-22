@@ -138,29 +138,29 @@ function DashboardLayoutContent({
                       <span>Haz Deportes</span>
                     </SidebarMenuButton>
                   </DialogTrigger>
-                  <DialogContent className="max-w-md bg-slate-900 border-slate-700 text-white">
-                    <Card className="bg-transparent border-0">
-                      <CardHeader>
-                        <CardTitle className="text-primary text-2xl">Centro Deportivo SUTERH</CardTitle>
-                        <CardDescription className="text-slate-400">Gimnasia, deportes y recreación para afiliados y la comunidad.</CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div>
-                          <h4 className="font-semibold text-white">Ubicación y Contacto</h4>
-                          <p className="text-slate-300">Dirección: Humahuaca 3850, CABA</p>
-                          <p className="text-slate-300">Teléfono: 4862-7925</p>
-                        </div>
-                        <div>
-                          <h4 className="font-semibold text-white">Características Principales</h4>
-                          <ul className="list-disc list-inside space-y-1 text-slate-300 mt-2">
-                            <li>Equipos de última generación.</li>
-                            <li>Tres piletas (una de competición).</li>
-                            <li>Coordinación deportiva por Megatlón.</li>
-                            <li>Beneficios para afiliados Suterh.</li>
-                          </ul>
-                        </div>
-                      </CardContent>
-                    </Card>
+                  <DialogContent className="max-w-md bg-white border-slate-200 text-slate-900">
+                      <Card className="bg-transparent border-0 shadow-none">
+                          <CardHeader className="p-4 text-center">
+                              <CardTitle className="text-primary text-2xl">Centro Deportivo SUTERH</CardTitle>
+                              <CardDescription className="text-slate-500">Gimnasia, deportes y recreación para afiliados y la comunidad.</CardDescription>
+                          </CardHeader>
+                          <CardContent className="p-4 space-y-4">
+                              <div>
+                                  <h4 className="font-semibold text-slate-800">Ubicación y Contacto</h4>
+                                  <p className="text-slate-600">Dirección: Humahuaca 3850, CABA</p>
+                                  <p className="text-slate-600">Teléfono: 4862-7925</p>
+                              </div>
+                              <div>
+                                  <h4 className="font-semibold text-slate-800">Características Principales</h4>
+                                  <ul className="list-disc list-inside space-y-1 text-slate-600 mt-2">
+                                      <li>Equipos de última generación.</li>
+                                      <li>Tres piletas (una de competición).</li>
+                                      <li>Coordinación deportiva por Megatlón.</li>
+                                      <li>Beneficios para afiliados Suterh.</li>
+                                  </ul>
+                              </div>
+                          </CardContent>
+                      </Card>
                   </DialogContent>
                 </Dialog>
             </SidebarMenuItem>
