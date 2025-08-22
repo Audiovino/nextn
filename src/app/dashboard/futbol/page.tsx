@@ -10,12 +10,12 @@ import { cn } from '@/lib/utils';
 import { BarChart, CheckCircle, Gamepad, GraduationCap, Medal, Trophy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-// --- Mock Data ---
+// --- Mock Data for Friday, August 22, 2025 ---
 const initialMatches = [
-    { id: 'match_1', homeTeam: 'Defensa y Justicia', awayTeam: "Newell's Old Boys", homeShort: 'DYJ', awayShort: 'NOB', time: '14:00', stadium: 'Estadio Norberto Tomaghello', status: 'live', result: null, liveScore: { home: 1, away: 0} },
-    { id: 'match_2', homeTeam: 'Gimnasia La Plata', awayTeam: 'Lanús', homeShort: 'GLP', awayShort: 'LAN', time: '14:00', stadium: 'Estadio Juan Carmelo Zerillo', status: 'live', result: null, liveScore: { home: 0, away: 0} },
-    { id: 'match_3', homeTeam: 'Central Córdoba', awayTeam: 'Barracas Central', homeShort: 'CTR', awayShort: 'BAR', time: '16:15', stadium: 'Estadio Único Madre de Ciudades', status: 'scheduled', result: null },
-    { id: 'match_4', homeTeam: 'Banfield', awayTeam: 'Estudiantes', homeShort: 'BAN', awayShort: 'EST', time: '21:15', stadium: 'Estadio Florencio Sola', status: 'scheduled', result: null }
+    { id: 'match_1', homeTeam: 'Vélez Sarsfield', awayTeam: 'Huracán', homeShort: 'VEL', awayShort: 'HUR', time: '19:00', stadium: 'Estadio José Amalfitani', status: 'finished', result: { home: 2, away: 1}, liveScore: null },
+    { id: 'match_2', homeTeam: 'Boca Juniors', awayTeam: 'Racing Club', homeShort: 'BOC', awayShort: 'RAC', time: '21:15', stadium: 'Estadio La Bombonera', status: 'live', result: null, liveScore: { home: 1, away: 1} },
+    { id: 'match_3', homeTeam: 'Independiente', awayTeam: 'Rosario Central', homeShort: 'IND', awayShort: 'ROS', time: '21:15', stadium: 'Estadio Libertadores de América', status: 'scheduled', result: null },
+    { id: 'match_4', homeTeam: 'River Plate', awayTeam: 'San Lorenzo', homeShort: 'RIV', awayShort: 'SLO', time: '23:00', stadium: 'Estadio Mâs Monumental', status: 'scheduled', result: null }
 ];
 
 const rankingData = [
@@ -124,7 +124,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     "text-white px-2 py-1 rounded-full font-bold text-[10px]",
                     { 'bg-red-600 animate-pulse': isLive, 'bg-green-600': isFinished, 'bg-slate-600': match.status === 'scheduled'}
                 )}>
-                    {isLive ? `EN VIVO ${match.liveScore.home}-${match.liveScore.away}` : isFinished ? "FINALIZADO" : "PROGRAMADO"}
+                    {isLive ? `EN VIVO ${match.liveScore.home}-${match.liveScore.away}` : isFinished ? `FINALIZADO ${match.result.home}-${match.result.away}` : "PROGRAMADO"}
                 </div>
             </div>
         </div>
@@ -242,8 +242,8 @@ export default function FutbolPage() {
             {currentSection === 'jugar' && (
                 <div className="space-y-4">
                     <div className="text-center p-4 rounded-lg bg-black/30 border border-yellow-400/30">
-                        <h3 className="text-xl font-bold text-white">Fecha 6 - Torneo Clausura 2025</h3>
-                        <p className="text-sm text-yellow-300">Domingo 17 de Agosto 2025</p>
+                        <h3 className="text-xl font-bold text-white">Fecha 7 - Torneo Clausura 2025</h3>
+                        <p className="text-sm text-yellow-300">Viernes 22 de Agosto 2025</p>
                     </div>
                     {initialMatches.map(match => (
                         <MatchCardComponent
