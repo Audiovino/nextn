@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { Download, Link as LinkIcon, Loader2, FileText, AlertCircle } from 'lucide-react';
+import { Download, Link as LinkIcon, Loader2, FileText, AlertCircle, AlertTriangle } from 'lucide-react';
+import Link from 'next/link';
 
 export default function FichaLimpiaPage() {
   const [url, setUrl] = useState('');
@@ -13,76 +14,28 @@ export default function FichaLimpiaPage() {
   const { toast } = useToast();
 
   const handleClean = async () => {
-    if (!url.trim()) {
-      toast({
-        variant: "destructive",
-        title: "URL inválida",
-        description: "Por favor ingresa una URL válida.",
-      });
-      return;
-    }
-
-    try {
-      new URL(url);
-    } catch {
-      toast({
-        variant: "destructive",
-        title: "URL inválida",
-        description: "Por favor ingresa una URL válida.",
-      });
-      return;
-    }
-
-    setLoading(true);
-    
-    try {
-      const response = await fetch('/api/clean-ficha', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ url: url.trim() })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Error al procesar la página');
-      }
-
-      const blob = await response.blob();
-      const downloadUrl = window.URL.createObjectURL(blob);
-      
-      const link = document.createElement('a');
-      link.href = downloadUrl;
-      
-      link.download = `ficha-limpia-${Date.now()}.html`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      
-      window.URL.revokeObjectURL(downloadUrl);
-      
-      toast({
-        title: "¡Éxito!",
-        description: `Tu ficha limpia se ha generado como .html. Puedes imprimirla a PDF desde el navegador.`,
-      });
-      
-    } catch (error) {
-      console.error('Error:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
-      toast({
-        variant: "destructive",
-        title: "Error al generar el archivo",
-        description: errorMessage,
-      });
-    } finally {
-      setLoading(false);
-    }
+    // This function is disabled
   };
   
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <Card>
+       <Card className="border-amber-500/50 bg-amber-500/10">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-amber-400">
+            <AlertTriangle /> Mantenimiento
+          </CardTitle>
+          <CardDescription className="text-amber-300/80">
+            Esta herramienta se encuentra temporalmente deshabilitada por mantenimiento. Disculpe las molestias.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+             <Button variant="outline" asChild>
+                <Link href="/dashboard">Volver al Panel</Link>
+            </Button>
+        </CardContent>
+      </Card>
+
+      <Card className="opacity-50 pointer-events-none">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileText /> Ficha Limpia
@@ -101,11 +54,11 @@ export default function FichaLimpiaPage() {
                 placeholder="https://www.zonaprop.com.ar/..."
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
-                disabled={loading}
+                disabled={true}
                 className="pl-10"
                 />
             </div>
-            <Button onClick={handleClean} disabled={loading || !url.trim()} className="shrink-0">
+            <Button onClick={handleClean} disabled={true} className="shrink-0">
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -122,7 +75,7 @@ export default function FichaLimpiaPage() {
         </CardContent>
       </Card>
       
-        <Card>
+        <Card className="opacity-50 pointer-events-none">
            <CardContent className="p-6">
              <div className="flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />

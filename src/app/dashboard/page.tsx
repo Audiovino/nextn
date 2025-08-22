@@ -402,8 +402,8 @@ export default function AsesorDashboard() {
                             <p className="text-xs text-white opacity-90">Calculadora de posición solar</p>
                         </div>
                     </div>
-                     {/* Nueva herramienta - Ficha Limpia */}
-                    <Link href="/dashboard/ficha-limpia" className="group bg-gradient-to-br from-cyan-500 to-blue-500 p-4 rounded-lg text-white hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 flex flex-col justify-between">
+                    {/*
+                     <Link href="/dashboard/ficha-limpia" className="group bg-gradient-to-br from-cyan-500 to-blue-500 p-4 rounded-lg text-white hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 flex flex-col justify-between">
                         <div className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 rounded-lg mb-3">
                             <FileText className="w-6 h-6 text-white"/>
                         </div>
@@ -412,6 +412,7 @@ export default function AsesorDashboard() {
                             <p className="text-xs opacity-90">Generar PDF sin logos</p>
                         </div>
                     </Link>
+                    */}
                 </div>
             </CardContent>
         </Card>
