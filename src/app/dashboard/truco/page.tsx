@@ -359,6 +359,19 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     return currentPlayerId === 4 ? 1 : currentPlayerId + 1;
   };
   
+  const advanceTurn = useCallback((gData: any) => {
+      const nextPlayerId = getNextPlayerId(gData.currentTurn);
+      const nextPlayer = gData.players.find((p: any) => p.id === nextPlayerId);
+      
+      const newGData = {
+          ...gData,
+          currentTurn: nextPlayerId,
+          gameMessage: `Turno de ${nextPlayer?.name || 'Indefinido'}`
+      };
+      
+      setGameData(newGData);
+  }, []);
+
   const handleBotAction = useCallback((gData: any) => {
       const currentPlayer = gData.players.find((p: any) => p.id === gData.currentTurn);
       if (!currentPlayer || !currentPlayer.isBot || gData.gameFinished) return;
@@ -386,27 +399,14 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       }, 1500 + Math.random() * 1500);
 
       return () => clearTimeout(actionTimeout);
-  }, []);
-
-  const advanceTurn = useCallback((gData: any) => {
-      const nextPlayerId = getNextPlayerId(gData.currentTurn);
-      const nextPlayer = gData.players.find((p: any) => p.id === nextPlayerId);
-      
-      const newGData = {
-          ...gData,
-          currentTurn: nextPlayerId,
-          gameMessage: `Turno de ${nextPlayer?.name || 'undefined'}`
-      };
-      
-      setGameData(newGData);
-  }, []);
+  }, [advanceTurn]);
 
   useEffect(() => {
     const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
     if (currentPlayer && currentPlayer.isBot && !gameData.gameFinished && !gameData.showHandResult && !gameData.showRoundResult) {
         handleBotAction(gameData);
     }
-  }, [gameData.currentTurn, handleBotAction]);
+  }, [gameData.currentTurn, gameData.gameFinished, gameData.showHandResult, gameData.showRoundResult, handleBotAction]);
 
 
   useEffect(() => {
@@ -462,7 +462,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, waitingFor } = gameData.envidoState;
-    const botTeamShouldRespond = gameData.players.filter((p:any) => p.isBot && p.team === waitingFor).length > 0;
+    const botTeamShouldRespond = gameData.players.filter((p) => p.isBot && p.team === waitingFor).length > 0;
+
     if (active && waitingFor && botTeamShouldRespond) {
         const timeoutId = setTimeout(() => {
             const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, 0);
@@ -474,7 +475,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, turnToRespond } = gameData.trucoState;
-    const botTeamShouldRespond = gameData.players.filter((p:any) => p.isBot && p.team === turnToRespond).length > 0;
+    const botTeamShouldRespond = gameData.players.filter((p) => p.isBot && p.team === turnToRespond).length > 0;
 
     if (active && !gameData.trucoState.accepted && turnToRespond && botTeamShouldRespond) {
         const timeoutId = setTimeout(() => {
@@ -488,6 +489,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   const handleBotEnvido = (gData: any) => {
     const currentPlayer = gData.players.find((p: any) => p.id === gData.currentTurn);
+    if(!currentPlayer) return;
     const waitingTeam = currentPlayer.team === 'A' ? 'B' : 'A';
     
     addChatMessage(currentPlayer.name, '¡Envido!');
@@ -509,6 +511,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   const handleBotTruco = (gData: any) => {
     const currentPlayer = gData.players.find((p: any) => p.id === gData.currentTurn);
+    if(!currentPlayer) return;
     const waitingTeam = currentPlayer.team === 'A' ? 'B' : 'A';
     
     addChatMessage(currentPlayer.name, '¡Truco!');
@@ -661,10 +664,10 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     } else if (teamBWins >= 2) {
         handWinnerTeam = 'B';
         message = 'Mano ganada por Ellos';
-    } else if (completedRounds.length === 2 && roundWinners[0] === 'TIE') {
+    } else if (completedRounds.length === 2 && roundWinners[0] === 'TIE' && roundWinners[1] !== 'TIE') {
         handWinnerTeam = roundWinners[1];
         message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 1 empatada)`;
-    } else if (completedRounds.length === 3 && roundWinners[1] === 'TIE') {
+    } else if (completedRounds.length >= 2 && roundWinners[0] !== 'TIE' && roundWinners[1] === 'TIE') {
         handWinnerTeam = roundWinners[0]; // Winner of the first round wins
         message = `Mano ganada por ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (Ronda 2 empatada)`;
     } else if (completedRounds.length === 3 && roundWinners[2] === 'TIE') {
@@ -693,7 +696,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
         ...gData, 
         showRoundResult: false, 
         currentRoundCards: [],
-        gameMessage: `Turno de ${nextPlayer?.name || 'undefined'}`
+        gameMessage: `Turno de ${nextPlayer?.name || 'Indefinido'}`
     };
     setGameData(newGData);
   };
@@ -763,19 +766,11 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
     const firstPlayer = resetPlayers.find((p: any) => p.id === nextFirstToPlay);
     
-    const newTeams = {
-        A: { ...gameData.teams.A },
-        B: { ...gameData.teams.B }
-    };
-    if (isFirstHand) {
-        newTeams.A.points = 0;
-        newTeams.B.points = 0;
-    }
-
-
     const newGData = {
-      ...gameData,
-      teams: newTeams,
+      // Keep persistent data
+      ...gameData, 
+      
+      // Reset hand-specific data
       players: resetPlayers,
       hand: gameData.hand + (isFirstHand ? 0 : 1),
       round: 1,
@@ -791,23 +786,24 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       isShuffling: false,
       showRoundResult: false,
       showHandResult: false,
-      showGameResult: false,
-      gameMessage: `Turno de ${firstPlayer?.name || 'undefined'}`
+      showGameResult: isFirstHand ? false : gameData.showGameResult, // Keep game result if already shown
+      gameFinished: isFirstHand ? false : gameData.gameFinished, // Keep game finished state
+      gameMessage: `Turno de ${firstPlayer?.name || 'Indefinido'}`
     };
+
+    if (isFirstHand) {
+        newGData.teams = {
+          A: { ...gameData.teams.A, points: 0 },
+          B: { ...gameData.teams.B, points: 0 }
+        };
+        newGData.hand = 1;
+    }
+
 
     setGameData(newGData);
   };
 
   const startNewGame = () => {
-    setGameData((prev) => ({
-        ...prev,
-        teams: {
-            A: { ...prev.teams.A, points: 0 },
-            B: { ...prev.teams.B, points: 0 }
-        },
-        hand: 0,
-        gameFinished: false,
-    }));
     startNewHand(true);
   };
 
@@ -815,6 +811,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     if (!gameData.envidoState.canCant || gameData.round > 1) return;
     
     const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
+    if (!currentPlayer) return;
     const waitingTeam = currentPlayer.team === 'A' ? 'B' : 'A';
     
     addChatMessage(currentPlayer.name, '¡Envido!');
@@ -870,7 +867,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
   };
 
   const handleEnvidoResponse = (response: string, isBotResponse = false) => {
-    let winnerTeam: 'A' | 'B';
+    let winnerTeam: 'A' | 'B' | null = null;
     let pointsToAdd = 0;
     let message = '';
     const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
@@ -898,6 +895,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       message = `Envido no querido. +${pointsToAdd} para el equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'}`;
     }
     
+    if (!winnerTeam) return;
+
     const currentPoints = gameData.teams[winnerTeam].points;
     const newTotalPoints = currentPoints + pointsToAdd;
 
@@ -911,7 +910,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
             }
         },
         envidoState: { active: false, currentBid: null, waitingFor: null, points: 0, declaredPoints: {}, canCant: false },
-        gameMessage: `${message}. Turno de ${currentPlayer?.name || 'undefined'}`
+        gameMessage: `${message}. Turno de ${currentPlayer?.name || 'Indefinido'}`
     };
     setGameData(newGData);
   };
@@ -921,6 +920,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     if (gameData.trucoState.level > 0 && gameData.trucoState.turnToRespond !== 'A') return;
     
     const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
+    if(!currentPlayer) return;
     const waitingTeam = currentPlayer.team === 'A' ? 'B' : 'A';
     
     addChatMessage(currentPlayer.name, '¡Truco!');
@@ -1004,7 +1004,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
             waitingFor: null,
             turnToRespond: gameData.trucoState.lastCaller === 'A' ? 'B' : 'A',
         },
-        gameMessage: `${gameData.trucoState.level === 1 ? 'Truco' : gameData.trucoState.level === 2 ? 'Retruco' : 'Vale Cuatro'} aceptado. Turno de ${currentPlayer?.name || 'undefined'}`
+        gameMessage: `${gameData.trucoState.level === 1 ? 'Truco' : gameData.trucoState.level === 2 ? 'Retruco' : 'Vale Cuatro'} aceptado. Turno de ${currentPlayer?.name || 'Indefinido'}`
       };
       setGameData(newGData);
 
@@ -1016,6 +1016,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       if (respondingPlayer) addChatMessage(respondingPlayer.name, 'No quiero');
       
       const winnerTeam = gameData.trucoState.lastCaller;
+      if (!winnerTeam) return;
+
       const pointsToAdd = gameData.trucoState.level === 0 ? 1 : gameData.trucoState.points -1;
       
       const newPoints = gameData.teams[winnerTeam].points + pointsToAdd;
@@ -1118,17 +1120,24 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
   const RoundResultModal = () => {
     if (!gameData.showRoundResult) return null;
     
+    const lastCompletedRound = gameData.completedRounds[gameData.completedRounds.length - 1];
+
+    if (!lastCompletedRound) return null;
+
+    const winnerPlayer = gameData.players.find(p => p.id === lastCompletedRound.winner);
+    const message = lastCompletedRound.isTie ? '🤝 Ronda empatada' : `🏆 ${winnerPlayer?.name || ''} ganó la ronda`;
+
     return (
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
         <div className="bg-black/30 backdrop-blur-md rounded-2xl p-8 border border-yellow-400/30 text-center max-w-md mx-4">
           <div className="text-6xl mb-4">
-            {gameData.roundWinner ? '🏆' : '🤝'}
+            {lastCompletedRound.isTie ? '🤝' : '🏆'}
           </div>
           <h3 className="text-white text-2xl font-bold mb-4">
-            {gameData.gameMessage}
+            {message}
           </h3>
           <div className="text-yellow-300 text-lg">
-            Ronda {gameData.round - 1} completada
+            Ronda {lastCompletedRound.roundNumber} completada
           </div>
         </div>
       </div>
@@ -1173,13 +1182,13 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
         <div className="bg-black/30 backdrop-blur-md rounded-2xl p-8 border border-yellow-400/30 text-center max-w-md mx-4">
           <div className="text-8xl mb-6">
-            {gameData.handWinner === 'A' ? '🎉' : '😔'}
+            {gameData.teams.A.points >= 30 ? '🎉' : '😔'}
           </div>
           <h3 className="text-white text-3xl font-bold mb-4">
             ¡Juego Terminado!
           </h3>
           <div className="text-yellow-300 text-xl mb-6">
-            Ganó el equipo {gameData.handWinner === 'A' ? 'Nosotros' : 'Ellos'}
+            Ganó el equipo {gameData.teams.A.points >= 30 ? 'Nosotros' : 'Ellos'}
           </div>
           <div className="flex justify-center gap-4 mb-6">
             <div className="bg-blue-600 px-6 py-3 rounded-lg text-center">
@@ -1286,7 +1295,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       );
     }
 
-    if (gameData.trucoState.active && gameData.trucoState.waitingFor === playerTeam) {
+    if (gameData.trucoState.active && !gameData.trucoState.accepted && gameData.trucoState.turnToRespond === playerTeam) {
       return (
         <div className="bg-black/30 backdrop-blur-md rounded-xl p-3 border border-yellow-400/30">
           <h4 className="text-white font-semibold mb-2 text-center text-sm">
