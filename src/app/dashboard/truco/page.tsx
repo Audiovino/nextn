@@ -6,7 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Swords, Crown, User, Shield, AlertTriangle, Spade, Heart, Diamond, Club } from 'lucide-react';
+import { Swords, Crown, User, Shield, AlertTriangle } from 'lucide-react';
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'espada' | 'basto' | 'oro' | 'copa';
@@ -249,11 +249,35 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 // --- Componentes de UI ---
 
 const SuitIcon = ({ suit, ...props }: { suit: Suit, className?: string }) => {
+    const commonClass = "fill-current";
     switch (suit) {
-        case 'espada': return <Spade {...props} />;
-        case 'basto': return <Club {...props} />;
-        case 'oro': return <Diamond {...props} />;
-        case 'copa': return <Heart {...props} />;
+        case 'espada': 
+            return (
+                <svg {...props} className={cn(commonClass, props.className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2L7 10l-5 2 5 2-2 8h14l-2-8 5-2-5-2z"/>
+                </svg>
+            );
+        case 'basto': 
+            return (
+                 <svg {...props} className={cn(commonClass, props.className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M15.34 6.2A4.5 4.5 0 0012 4.5a4.5 4.5 0 00-3.5 2.1L3 12l5.5 5.5a4.5 4.5 0 106-6.4L9 12l6.34-5.8z"/>
+                    <path d="M8.5 16.5a4.5 4.5 0 106-6.4L9 12"/>
+                </svg>
+            );
+        case 'oro': 
+            return (
+                <svg {...props} className={cn(commonClass, props.className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M12 2.5L16.5 7.5L12 12.5L7.5 7.5L12 2.5Z" />
+                    <path d="M12 12.5L16.5 17.5L12 22.5L7.5 17.5L12 12.5Z"/>
+                </svg>
+            );
+        case 'copa': 
+            return (
+                <svg {...props} className={cn(commonClass, props.className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                     <path d="M12 4.33C10 2.33 7 2.33 5 4.33S2.33 8.33 4.33 10.33L12 18l7.67-7.67C21.67 8.33 22 6.33 20 4.33S14 2.33 12 4.33z"/>
+                    <path d="M8 14h8"/>
+                </svg>
+            );
         default: return null;
     }
 };
