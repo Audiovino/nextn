@@ -270,7 +270,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     firstPlayerOfRound: 1,
     gameFinished: false,
     isShuffling: false,
-    handDealer: 4, // El jugador 1 empieza siendo mano
     isWaitingForBotAction: false,
     showRoundResult: false,
     showHandResult: false,
@@ -360,6 +359,45 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     return currentPlayerId === 4 ? 1 : currentPlayerId + 1;
   };
 
+  const handleBotAction = useCallback((gData: any) => {
+      const currentPlayer = gData.players.find((p: any) => p.id === gData.currentTurn);
+      if (!currentPlayer || !currentPlayer.isBot) return;
+
+      const actionTimeout = setTimeout(() => {
+          const shouldSingEnvido = gData.round === 1 && gData.envidoState.canCant && Math.random() > 0.8;
+          const shouldSingTruco = gData.trucoState.canCant && gData.trucoState.level === 0 && Math.random() > 0.9;
+          
+          if (shouldSingEnvido) {
+              handleBotEnvido(gData);
+          } else if (shouldSingTruco) {
+              handleBotTruco(gData);
+          } else {
+              const randomCard = currentPlayer.cards[Math.floor(Math.random() * currentPlayer.cards.length)];
+              playCard(randomCard.id, gData);
+          }
+      }, 1500 + Math.random() * 1500);
+
+      return () => clearTimeout(actionTimeout);
+  }, []);
+
+
+  const advanceTurn = useCallback((gData: any) => {
+      const nextPlayerId = getNextPlayer(gData.currentTurn);
+      const nextPlayer = gData.players.find((p: any) => p.id === nextPlayerId);
+      
+      const newGData = {
+          ...gData,
+          currentTurn: nextPlayerId,
+          gameMessage: `Turno de ${nextPlayer.name}`
+      };
+      
+      setGameData(newGData);
+
+      if (nextPlayer.isBot) {
+          handleBotAction(newGData);
+      }
+  }, [handleBotAction]);
+
   useEffect(() => {
     startNewHand(true); // First hand
   }, []);
@@ -433,65 +471,14 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     }
   }, [gameData.trucoState.active, gameData.trucoState.waitingFor]);
 
-  useEffect(() => {
-    const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-    const shouldBotAct =
-      currentPlayer?.isBot &&
-      !gameData.envidoState.active &&
-      !gameData.trucoState.active &&
-      !gameData.gameFinished &&
-      !gameData.isShuffling &&
-      !gameData.isWaitingForBotAction &&
-      !gameData.showRoundResult &&
-      !gameData.showHandResult &&
-      !gameData.showGameResult &&
-      currentPlayer.cards.length > 0;
-
-    if (shouldBotAct) {
-      setGameData((prev: any) => ({ ...prev, isWaitingForBotAction: true }));
-
-      const timeoutId = setTimeout(() => {
-        const shouldSingEnvido =
-          gameData.round === 1 &&
-          gameData.envidoState.canCant &&
-          Math.random() > 0.8;
-        const shouldSingTruco =
-          gameData.trucoState.canCant &&
-          gameData.trucoState.level === 0 &&
-          Math.random() > 0.9;
-
-        if (shouldSingEnvido) {
-          handleBotEnvido();
-        } else if (shouldSingTruco) {
-          handleBotTruco();
-        } else {
-          const randomCard =
-            currentPlayer.cards[Math.floor(Math.random() * currentPlayer.cards.length)];
-          playBotCard(randomCard);
-        }
-      }, 2000 + Math.random() * 3000);
-
-      return () => clearTimeout(timeoutId);
-    }
-  }, [
-    gameData.currentTurn,
-    gameData.envidoState.active,
-    gameData.trucoState.active,
-    gameData.isWaitingForBotAction,
-    gameData.showRoundResult,
-    gameData.showHandResult,
-    gameData.showGameResult,
-    gameData.round,
-  ]);
-
-  const handleBotEnvido = () => {
-    const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
+  const handleBotEnvido = (gData: any) => {
+    const currentPlayer = gData.players.find((p: any) => p.id === gData.currentTurn);
     const waitingTeam = currentPlayer.team === 'A' ? 'B' : 'A';
     
     addChatMessage(currentPlayer.name, '¡Envido!');
     
-    setGameData((prev: any) => ({
-      ...prev,
+    const newGData = {
+      ...gData,
       envidoState: {
         active: true,
         currentBid: 'envido',
@@ -501,18 +488,18 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
         canCant: false
       },
       gameMessage: `${currentPlayer.name} cantó Envido - Esperando respuesta`,
-      isWaitingForBotAction: false
-    }));
+    };
+    setGameData(newGData);
   };
 
-  const handleBotTruco = () => {
-    const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
+  const handleBotTruco = (gData: any) => {
+    const currentPlayer = gData.players.find((p: any) => p.id === gData.currentTurn);
     const waitingTeam = currentPlayer.team === 'A' ? 'B' : 'A';
     
     addChatMessage(currentPlayer.name, '¡Truco!');
     
-    setGameData((prev: any) => ({
-      ...prev,
+    const newGData = {
+      ...gData,
       trucoState: {
         active: true,
         level: 1,
@@ -524,88 +511,49 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
         turnToRespond: waitingTeam,
       },
       gameMessage: `${currentPlayer.name} cantó Truco - Esperando respuesta`,
-      isWaitingForBotAction: false
-    }));
+    };
+    setGameData(newGData);
   };
 
-  const playBotCard = (card: any) => {
-    const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-    
-    const updatedPlayers = gameData.players.map((player: any) => 
-      player.id === currentPlayer.id 
-        ? { 
-            ...player, 
-            cards: player.cards.filter((c: any) => c.id !== card.id)
-          }
-        : player
-    );
+  const playCard = (cardId: string, currentGData = gameData) => {
+      const currentPlayer = currentGData.players.find((p: any) => p.id === currentGData.currentTurn);
+      if (!currentPlayer) return;
+      if (currentPlayer.id !== 1 && !currentPlayer.isBot) return;
 
-    const newRoundCards = [...gameData.currentRoundCards, { ...card, playerId: currentPlayer.id }];
-    const nextPlayerId = getNextPlayer(gameData.currentTurn);
-    const nextPlayer = updatedPlayers.find((p: any) => p.id === nextPlayerId);
+      const card = currentPlayer.cards.find((c: any) => c.id === cardId);
+      if (!card) return;
 
-    setGameData((prev: any) => ({
-      ...prev,
-      players: updatedPlayers,
-      currentRoundCards: newRoundCards,
-      currentTurn: nextPlayerId,
-      gameMessage: `Turno de ${nextPlayer.name}`,
-      isWaitingForBotAction: false
-    }));
+      if (currentGData.envidoState.active || currentGData.trucoState.active) return;
+      
+      const updatedPlayers = currentGData.players.map((player: any) => 
+        player.id === currentPlayer.id 
+          ? { 
+              ...player, 
+              cards: player.cards.filter((c: any) => c.id !== cardId)
+            }
+          : player
+      );
 
-    if (newRoundCards.length === 4) {
-      setTimeout(() => {
-        evaluateRound(newRoundCards, updatedPlayers);
-      }, 2000);
-    }
+      const newRoundCards = [...currentGData.currentRoundCards, { ...card, playerId: currentPlayer.id }];
+      
+      const newGData = {
+          ...currentGData,
+          players: updatedPlayers,
+          currentRoundCards: newRoundCards
+      };
+
+      if (newRoundCards.length === 4) {
+          setGameData(newGData);
+          setTimeout(() => evaluateRound(newGData), 1500);
+      } else {
+          advanceTurn(newGData);
+      }
   };
 
-  const playCard = (cardId: string) => {
-    if (gameData.currentTurn !== 1 || 
-        gameData.envidoState.active || 
-        gameData.trucoState.active ||
-        gameData.gameFinished || 
-        gameData.isShuffling ||
-        gameData.isWaitingForBotAction ||
-        gameData.showRoundResult ||
-        gameData.showHandResult ||
-        gameData.showGameResult) return;
-    
-    const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-    if (currentPlayer?.isBot) return;
+  const evaluateRound = (gData: any) => {
+    let roundCards = gData.currentRoundCards;
+    let players = gData.players;
 
-    const card = currentPlayer.cards.find((c: any) => c.id === cardId);
-    if (!card) return;
-
-    const updatedPlayers = gameData.players.map((player: any) => 
-      player.id === currentPlayer.id 
-        ? { 
-            ...player, 
-            cards: player.cards.filter((c: any) => c.id !== cardId)
-          }
-        : player
-    );
-
-    const newRoundCards = [...gameData.currentRoundCards, { ...card, playerId: currentPlayer.id }];
-    const nextPlayerId = getNextPlayer(gameData.currentTurn);
-    const nextPlayer = updatedPlayers.find((p: any) => p.id === nextPlayerId);
-
-    setGameData((prev: any) => ({
-      ...prev,
-      players: updatedPlayers,
-      currentRoundCards: newRoundCards,
-      currentTurn: nextPlayerId,
-      gameMessage: `Turno de ${nextPlayer.name}`
-    }));
-
-    if (newRoundCards.length === 4) {
-      setTimeout(() => {
-        evaluateRound(newRoundCards, updatedPlayers);
-      }, 2000);
-    }
-  };
-
-  const evaluateRound = (roundCards: any[], players: any[]) => {
     const maxValue = Math.max(...roundCards.map(card => getTrucoCardValue(card)));
     const winningCards = roundCards.filter(card => getTrucoCardValue(card) === maxValue);
 
@@ -615,30 +563,31 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     if (winningCards.length === 1) {
       winnerId = winningCards[0].playerId;
     } else {
-      isTie = true;
-      const firstPlayerOfRound = gameData.firstPlayerOfRound;
-      // This logic is tricky. In case of a tie, the winner is the one who played earlier among the tied cards.
-      // We need to check the order of play.
+      const firstPlayerOfRound = gData.firstPlayerOfRound;
       const winningPlayerIdsInOrder = roundCards.filter(c => winningCards.some(wc => wc.id === c.id)).map(c => c.playerId);
-      const winnerByHandOrder = gameData.players.map(p => p.id)
+      const winnerByHandOrder = players.map(p => p.id)
         .sort((a,b) => {
-            const indexA = (a - gameData.handDealer + 4) % 4;
-            const indexB = (b - gameData.handDealer + 4) % 4;
+            const indexA = (a - gData.handDealer + 4) % 4;
+            const indexB = (b - gData.handDealer + 4) % 4;
             return indexA - indexB;
         })
         .find(playerId => winningPlayerIdsInOrder.includes(playerId));
-
-      winnerId = winnerByHandOrder;
-      isTie = false;
+      
+      if (winningCards.every(card => card.playerId === winningCards[0].playerId)) {
+          winnerId = winningCards[0].playerId;
+      } else {
+          isTie = true;
+          winnerId = firstPlayerOfRound;
+      }
     }
     
     const winnerPlayer = players.find(p => p.id === winnerId);
 
-    const newCompletedRounds = [...gameData.completedRounds, { 
+    const newCompletedRounds = [...gData.completedRounds, { 
       cards: roundCards, 
       winner: winnerId,
       isTie: isTie,
-      roundNumber: gameData.round
+      roundNumber: gData.round
     }];
 
     let gameMessage;
@@ -648,41 +597,34 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       gameMessage = `🏆 ${winnerPlayer.name} ganó la ronda`;
     }
 
-    let nextTurn;
-    if (isTie) {
-      nextTurn = gameData.firstPlayerOfRound;
-    } else {
-      nextTurn = winnerId;
+    let nextTurn = winnerId;
+    let firstPlayerOfNextRound = winnerId;
+    if(isTie){
+      nextTurn = gData.firstPlayerOfRound;
+      firstPlayerOfNextRound = gData.firstPlayerOfRound;
     }
 
-    setGameData((prev: any) => ({
-      ...prev,
-      players,
+
+    const newGData = {
+      ...gData,
       completedRounds: newCompletedRounds,
       currentTurn: nextTurn,
-      round: prev.round + 1,
+      round: gData.round + 1,
       roundWinner: winnerId,
       gameMessage: gameMessage,
       showRoundResult: true,
-      isWaitingForBotAction: false,
-      firstPlayerOfRound: nextTurn
-    }));
+      firstPlayerOfRound: firstPlayerOfNextRound
+    };
+    setGameData(newGData);
 
     setTimeout(() => {
-      const nextPlayer = players.find(p => p.id === nextTurn);
-      setGameData((prev: any) => ({ 
-          ...prev, 
-          showRoundResult: false, 
-          currentRoundCards: [],
-          gameMessage: `Turno de ${nextPlayer.name}` 
-      }));
-      setTimeout(() => {
-        checkHandEnd(newCompletedRounds, players);
-      }, 1000);
+      checkHandEnd(newGData);
     }, 3000);
   };
 
-  const checkHandEnd = (completedRounds: any[], players: any[]) => {
+  const checkHandEnd = (gData: any) => {
+    const players = gData.players;
+    const completedRounds = gData.completedRounds;
     const teamAWins = completedRounds.filter(round => {
       if (round.isTie) return false;
       const winnerPlayer = players.find(p => p.id === round.winner);
@@ -695,129 +637,67 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       return winnerPlayer?.team === 'B';
     }).length;
 
-    if (teamAWins === 2) {
-      evaluateHand(completedRounds, players, 'A', 'Mano ganada por equipo Nosotros (2 rondas ganadas)');
-      return;
+    if (teamAWins >= 2) {
+      return evaluateHand(gData, 'A', 'Mano ganada por equipo Nosotros (2 rondas ganadas)');
     }
-    
-    if (teamBWins === 2) {
-      evaluateHand(completedRounds, players, 'B', 'Mano ganada por equipo Ellos (2 rondas ganadas)');
-      return;
+    if (teamBWins >= 2) {
+      return evaluateHand(gData, 'B', 'Mano ganada por equipo Ellos (2 rondas ganadas)');
     }
 
-    if (completedRounds.length === 2) {
-      if (teamAWins === 1 && teamBWins === 0 && completedRounds.some(r=>r.isTie)) {
-        evaluateHand(completedRounds, players, 'A', 'Mano ganada por equipo Nosotros (1 ronda ganada, 1 empate)');
-        return;
+    if (gData.round > 3) {
+      const firstRoundWinner = completedRounds[0].isTie ? null : players.find(p => p.id === completedRounds[0].winner)?.team;
+      if (firstRoundWinner) {
+          return evaluateHand(gData, firstRoundWinner, 'Mano decidida por la primera ronda');
       }
-      
-      if (teamBWins === 1 && teamAWins === 0 && completedRounds.some(r=>r.isTie)) {
-        evaluateHand(completedRounds, players, 'B', 'Mano ganada por equipo Ellos (1 ronda ganada, 1 empate)');
-        return;
-      }
-      
-      if (teamAWins === 1 && teamBWins === 1) {
-        const nextPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-        setGameData((prev: any) => ({
-          ...prev,
-          gameMessage: `Empate 1-1. Turno de ${nextPlayer?.name}`,
-          roundWinner: null
-        }));
-        return;
-      }
-      
-      const nextPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-      setGameData((prev: any) => ({
-        ...prev,
-        gameMessage: `Dos empates. Turno de ${nextPlayer?.name}`,
-        roundWinner: null
-      }));
-      return;
+      const handDealerTeam = players.find(p => p.id === gData.handDealer)?.team;
+      return evaluateHand(gData, handDealerTeam, 'Mano empatada, gana el que es mano');
     }
 
-    if (completedRounds.length === 3) {
-      evaluateHandFinal(completedRounds, players);
-      return;
-    }
+    const nextPlayer = gData.players.find(p => p.id === gData.currentTurn);
+    const newGData = { 
+        ...gData, 
+        showRoundResult: false, 
+        currentRoundCards: [],
+        gameMessage: `Turno de ${nextPlayer.name}` 
+    };
+    setGameData(newGData);
 
-    const nextPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-    setGameData((prev: any) => ({
-      ...prev,
-      gameMessage: `Turno de ${nextPlayer?.name}`,
-      roundWinner: null
-    }));
+    if (nextPlayer.isBot) {
+        handleBotAction(newGData);
+    }
   };
 
-  const evaluateHandFinal = (completedRounds: any[], players: any[]) => {
-    const teamAWins = completedRounds.filter(round => {
-      if (round.isTie) return false;
-      const winnerPlayer = players.find(p => p.id === round.winner);
-      return winnerPlayer.team === 'A';
-    }).length;
+  const evaluateHand = (gData: any, handWinnerTeam: string, message: string) => {
+    const pointsToAdd = gData.trucoState.points;
+    const newTeamPoints = gData.teams[handWinnerTeam].points + pointsToAdd;
 
-    const teamBWins = completedRounds.filter(round => {
-      if (round.isTie) return false;
-      const winnerPlayer = players.find(p => p.id === round.winner);
-      return winnerPlayer.team === 'B';
-    }).length;
-
-    let handWinnerTeam = null;
-    let message = '';
-
-    if (teamAWins > teamBWins) {
-      handWinnerTeam = 'A';
-      message = 'Mano ganada por equipo Nosotros';
-    } else if (teamBWins > teamAWins) {
-      handWinnerTeam = 'B';
-      message = 'Mano ganada por equipo Ellos';
-    } else {
-      const firstRound = completedRounds[0];
-      if (firstRound.isTie) {
-        const startingPlayer = gameData.players.find((p: any) => p.id === gameData.handDealer);
-        handWinnerTeam = startingPlayer.team;
-        message = 'Mano empatada - Gana quien empezó la mano';
-      } else {
-        const firstWinner = players.find(p => p.id === firstRound.winner);
-        handWinnerTeam = firstWinner.team;
-        message = 'Mano decidida por la primera ronda';
-      }
-    }
-
-    evaluateHand(completedRounds, players, handWinnerTeam, message);
-  };
-
-  const evaluateHand = (completedRounds: any[], players: any[], handWinnerTeam: string, message: string) => {
-    const pointsToAdd = gameData.trucoState.points;
-    const newTeamPoints = gameData.teams[handWinnerTeam].points + pointsToAdd;
-
-    setGameData((prev: any) => ({
-      ...prev,
+    const finalGData = {
+      ...gData,
       teams: {
-        ...prev.teams,
+        ...gData.teams,
         [handWinnerTeam]: {
-          ...prev.teams[handWinnerTeam],
+          ...gData.teams[handWinnerTeam],
           points: newTeamPoints
         }
       },
       handWinner: handWinnerTeam,
       gameMessage: `${message}! (+${pointsToAdd} puntos)`,
       gameFinished: newTeamPoints >= 30,
-      showHandResult: true
-    }));
+      showHandResult: true,
+      showRoundResult: false,
+    };
+    setGameData(finalGData);
 
     setTimeout(() => {
-      setGameData((prev: any) => ({ ...prev, showHandResult: false }));
-      
-      if (newTeamPoints >= 30) {
-        setGameData((prev: any) => ({
-          ...prev,
+      if (finalGData.gameFinished) {
+        setGameData({
+          ...finalGData,
           gameMessage: `🎉 ¡Juego terminado! Ganó el equipo ${handWinnerTeam === 'A' ? 'Nosotros' : 'Ellos'}`,
-          showGameResult: true
-        }));
+          showGameResult: true,
+          showHandResult: false,
+        });
       } else {
-        setTimeout(() => {
-          startShufflingAnimation();
-        }, 2000);
+        startShufflingAnimation();
       }
     }, 4000);
   };
@@ -837,25 +717,25 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
   const startNewHand = (isFirstHand = false) => {
     const deck = generateDeck();
     
-    const nextDealer = isFirstHand ? 4 : (gameData.handDealer % 4) + 1;
-    const nextFirstToPlay = (nextDealer % 4) + 1;
+    const nextDealer = isFirstHand ? 4 : getNextPlayer(gameData.handDealer);
+    const nextFirstToPlay = getNextPlayer(nextDealer);
     
-    const resetPlayers = gameData.players.map((player: any, index: number) => {
-      const playerCards = deck.slice(index * 3, (index + 1) * 3);
-      return {
-        ...player,
-        cards: playerCards,
-        playedCards: [],
-        envidoPoints: calculateEnvido(playerCards)
-      };
+    const resetPlayers = gameData.players.map((p: any) => {
+        const playerCards = deck.splice(0,3);
+        return {
+            ...p,
+            cards: playerCards,
+            playedCards: [],
+            envidoPoints: calculateEnvido(playerCards)
+        }
     });
 
     const firstPlayerName = resetPlayers.find((p: any) => p.id === nextFirstToPlay)?.name;
 
-    setGameData((prev: any) => ({
-      ...prev,
+    const newGData = {
+      ...gameData,
       players: resetPlayers,
-      hand: prev.hand + (isFirstHand ? 0 : 1),
+      hand: gameData.hand + (isFirstHand ? 0 : 1),
       round: 1,
       currentRoundCards: [],
       completedRounds: [],
@@ -867,12 +747,18 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       firstPlayerOfRound: nextFirstToPlay,
       handDealer: nextDealer,
       isShuffling: false,
-      isWaitingForBotAction: false,
       showRoundResult: false,
       showHandResult: false,
       showGameResult: false,
       gameMessage: `Turno de ${firstPlayerName}`
-    }));
+    };
+
+    setGameData(newGData);
+
+    const firstPlayer = resetPlayers.find((p:any) => p.id === nextFirstToPlay);
+    if(firstPlayer?.isBot){
+        handleBotAction(newGData);
+    }
   };
 
   const startNewGame = () => {
@@ -963,7 +849,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       const maxA = Math.max(...playerTeamA.map((p: any) => p.envidoPoints));
       const maxB = Math.max(...playerTeamB.map((p: any) => p.envidoPoints));
       
-      winnerTeam = maxA > maxB ? 'A' : 'B';
+      winnerTeam = maxA >= maxB ? 'A' : 'B'; // >= to give priority to "mano"
       pointsToAdd = gameData.envidoState.points;
       message = `Envido ganado por equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (${winnerTeam === 'A' ? maxA : maxB} puntos) +${pointsToAdd}`;
 
@@ -981,18 +867,24 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       message = `Envido no querido. +${pointsToAdd} para el equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'}`;
     }
 
-    setGameData((prev: any) => ({
-        ...prev,
+    const newGData = {
+        ...gameData,
         teams: {
-            ...prev.teams,
+            ...gameData.teams,
             [winnerTeam]: {
-                ...prev.teams[winnerTeam],
-                points: prev.teams[winnerTeam].points + pointsToAdd
+                ...gameData.teams[winnerTeam],
+                points: gameData.teams[winnerTeam].points + pointsToAdd
             }
         },
         envidoState: { active: false, currentBid: null, waitingFor: null, points: 0, declaredPoints: {}, canCant: false },
         gameMessage: `${message}. Turno de ${currentPlayer.name}`
-    }));
+    };
+    setGameData(newGData);
+
+    const playerToPlay = newGData.players.find(p => p.id === newGData.currentTurn);
+    if (playerToPlay?.isBot) {
+        handleBotAction(newGData);
+    }
   };
 
   const handleTruco = () => {
@@ -1020,7 +912,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
   };
 
   const handleRetruco = () => {
-    if (!gameData.trucoState.accepted || gameData.trucoState.turnToRespond !== 'A' || gameData.trucoState.level !== 1) return;
+    if ((!gameData.trucoState.accepted && gameData.trucoState.level !== 1) || (gameData.trucoState.accepted && gameData.trucoState.turnToRespond !== 'A')) return;
     
     const callerTeam = 'A';
     const waitingTeam = 'B';
@@ -1044,8 +936,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
   };
 
   const handleValeCuatro = () => {
-    if (!gameData.trucoState.accepted || gameData.trucoState.turnToRespond !== 'A' || gameData.trucoState.level !== 2) return;
-    
+     if ((!gameData.trucoState.accepted && gameData.trucoState.level !== 2) || (gameData.trucoState.accepted && gameData.trucoState.turnToRespond !== 'A')) return;
+
     const callerTeam = 'A';
     const waitingTeam = 'B';
     
@@ -1074,16 +966,23 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     if (response === 'quiero') {
       if (respondingPlayer) addChatMessage(respondingPlayer.name, 'Quiero');
       
-      setGameData((prev: any) => ({
-        ...prev,
+      const newGData = {
+        ...gameData,
         trucoState: { 
-            ...prev.trucoState, 
+            ...gameData.trucoState, 
             active: false,
             accepted: true,
-            turnToRespond: prev.trucoState.lastCaller === 'A' ? 'B' : 'A',
+            turnToRespond: gameData.trucoState.lastCaller === 'A' ? 'B' : 'A',
         },
-        gameMessage: `${prev.trucoState.level === 1 ? 'Truco' : prev.trucoState.level === 2 ? 'Retruco' : 'Vale Cuatro'} aceptado. Turno de ${currentPlayer.name}`
-      }));
+        gameMessage: `${gameData.trucoState.level === 1 ? 'Truco' : gameData.trucoState.level === 2 ? 'Retruco' : 'Vale Cuatro'} aceptado. Turno de ${currentPlayer.name}`
+      };
+      setGameData(newGData);
+
+      const playerToPlay = newGData.players.find(p => p.id === newGData.currentTurn);
+      if (playerToPlay?.isBot) {
+          handleBotAction(newGData);
+      }
+
     } else if (response === 'retruco') {
       handleRetruco();
     } else if (response === 'vale4') {
@@ -1091,38 +990,37 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     } else { // No quiero
       if (respondingPlayer) addChatMessage(respondingPlayer.name, 'No quiero');
       
-      const winnerTeam = gameData.trucoState.waitingFor === 'A' ? 'B' : 'A';
-      const pointsToAdd = gameData.trucoState.level === 0 ? 1 : gameData.trucoState.level === 1 ? 1 : gameData.trucoState.points - 1;
+      const winnerTeam = gameData.trucoState.lastCaller;
+      const pointsToAdd = gameData.trucoState.level === 0 ? 1 : gameData.trucoState.points -1;
       
       const newPoints = gameData.teams[winnerTeam].points + pointsToAdd;
 
-      setGameData((prev: any) => ({
-        ...prev,
+      const finalGData = {
+        ...gameData,
         teams: {
-          ...prev.teams,
+          ...gameData.teams,
           [winnerTeam]: {
-            ...prev.teams[winnerTeam],
+            ...gameData.teams[winnerTeam],
             points: newPoints
           }
         },
         trucoState: { active: false, level: 0, waitingFor: null, points: 1, canCant: true, lastCaller: null, accepted: false, turnToRespond: null },
-        gameMessage: `${prev.trucoState.level === 1 ? 'Truco' : prev.trucoState.level === 2 ? 'Retruco' : 'Vale Cuatro'} no querido +${pointsToAdd}`,
+        gameMessage: `${gameData.trucoState.level === 1 ? 'Truco' : gameData.trucoState.level === 2 ? 'Retruco' : 'Vale Cuatro'} no querido +${pointsToAdd}`,
         gameFinished: newPoints >= 30,
         showHandResult: true
-      }));
+      };
+      setGameData(finalGData);
 
       setTimeout(() => {
-        setGameData((prev: any) => ({ ...prev, showHandResult: false }));
-        if (newPoints < 30) {
-            setTimeout(() => {
-                startShufflingAnimation();
-            }, 2000);
-        } else {
+        if (finalGData.gameFinished) {
              setGameData((prev: any) => ({
                 ...prev,
                 gameMessage: `🎉 ¡Juego terminado! Ganó el equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'}`,
-                showGameResult: true
+                showGameResult: true,
+                showHandResult: false
             }));
+        } else {
+            startShufflingAnimation();
         }
       }, 4000);
     }
@@ -1653,3 +1551,5 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 };
 
 export default TrucoApp;
+
+    
