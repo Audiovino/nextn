@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Crown, User, Shield, AlertTriangle, Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import Image from 'next/image';
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'oros' | 'copas' | 'espadas' | 'bastos';
@@ -268,22 +269,6 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 
 // --- Componentes de UI ---
-const SuitIcon = ({ suit, className }: { suit: Suit; className?: string }) => {
-    const suitPaths = {
-        oros: <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z" />,
-        copas: <path d="M4.33 2.02C3.84 3.3 4.1 5.03 5.04 6.3l.1.13C6.7 8.32 9.22 10 12 10s5.3-1.68 6.86-3.58l.1-.13c.94-1.27 1.2-3 .7-4.28C19.16.73 17.58 0 16 0H8C6.42 0 4.84.73 4.33 2.02zM12 12c-4.42 0-8 2.69-8 6v2a2 2 0 002 2h12a2 2 0 002-2v-2c0-3.31-3.58-6-8-6z"/>,
-        espadas: <path d="M12.59 1.59c-.38-.38-1.02-.38-1.41 0L3.34 9.41c-.5.5-.63 1.24-.34 1.87l6.5 10.99c.39.66 1.29.66 1.68 0l6.5-10.99c.29-.63.16-1.37-.34-1.87L12.59 1.59z"/>,
-        bastos: <path d="M15.46 15.65C13.16 17.54 10.04 18 8 18c-4.42 0-8-3.58-8-8s3.58-8 8-8c1.42 0 2.75.37 3.91 1.02.66.37 1.01 1.15.78 1.87L10.2 13.5c-.32.99.09 2.07.92 2.65l4.34 3.01c.75.52 1.76.36 2.33-.39.72-.96.46-2.31-.53-2.82l-2-1.38zM17 2c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
-    };
-    const suitColors = {
-        oros: "text-yellow-400 fill-current",
-        copas: "text-red-500 fill-current",
-        espadas: "text-slate-800 fill-current",
-        bastos: "text-green-600 fill-current"
-    };
-    return <svg viewBox="0 0 24 24" className={cn("h-6 w-6", suitColors[suit], className)}>{suitPaths[suit]}</svg>;
-};
-
 const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, className }: { card?: CardType, isPlayable?: boolean, onPlay?: () => void, isFaceDown?: boolean, className?: string }) => {
     const Comp = isPlayable ? 'button' : 'div';
     
@@ -293,24 +278,33 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
     
     if (!card) return <div className={cn("w-20 md:w-24 h-28 md:h-32", className)} />;
 
-    const getCardDisplayValue = (value: CardValue) => {
-        if (value === 10) return 'SOTA'; if (value === 11) return 'CAB'; if (value === 12) return 'REY'; if (value === 1) return 'AS'; return value;
-    }
-    const displayValue = getCardDisplayValue(card.value);
+    const getCardImageUrl = (card: CardType) => {
+      const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2F";
+      const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
+      // This is a common token for a public folder, replace if your rules are different.
+      const token = "ca339965-9839-4456-912f-4a378e974252";
+      return `${baseUrl}${cardPath}?alt=media&token=${token}`;
+    };
+
+    const imageUrl = getCardImageUrl(card);
 
     return (
       <Comp 
         onClick={onPlay} 
         disabled={!isPlayable}
         className={cn(
-          "w-20 md:w-24 h-28 md:h-32 bg-white rounded-lg shadow-lg flex flex-col justify-between p-1.5 relative text-gray-800 font-bold border-2 border-slate-300",
+          "w-20 md:w-24 h-28 md:h-32 bg-white rounded-lg shadow-lg relative text-gray-800 font-bold border-2 border-slate-300 overflow-hidden",
           isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150",
           className
         )}
       >
-        <div className="flex justify-start text-lg leading-none items-center"><span className='w-full text-left'>{displayValue}</span></div>
-        <div className="flex justify-center"><SuitIcon suit={card.suit} /></div>
-        <div className="flex justify-end text-lg leading-none items-center transform rotate-180"><span className='w-full text-left'>{displayValue}</span></div>
+        <Image
+            src={imageUrl}
+            alt={`${card.value} de ${card.suit}`}
+            layout="fill"
+            objectFit="cover"
+            unoptimized // Useful if the image host doesn't support optimization
+        />
       </Comp>
     );
 });
@@ -496,5 +490,7 @@ export default function TrucoApp() {
     </div>
   );
 };
+
+    
 
     
