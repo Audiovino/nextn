@@ -74,13 +74,11 @@ function RegisterForm() {
             await new Promise(resolve => setTimeout(resolve, 1500)); 
 
             toast({
-                title: "¡Datos guardados!",
-                description: "Tu información ha sido registrada. Ahora podés crear tu cuenta para acceder.",
+                title: "¡Registro exitoso!",
+                description: "Tus datos han sido guardados. Ahora podés acceder usando tu cuenta de Google.",
             });
             setRegisterModalOpen(false); // Close modal on success
-            // Here you might want to guide the user to create their account password, or send an invite link.
-            // For now, we just close the modal.
-
+            
         } catch (error) {
             toast({
                 variant: "destructive",
@@ -217,7 +215,7 @@ function RegisterForm() {
                                     <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
                                 </div>
                                
-                                <Button variant="outline" className="w-full py-6 text-base" asChild>
+                               <Button variant="outline" className="w-full py-6 text-base bg-transparent border-primary text-primary hover:bg-primary/10" asChild>
                                     <Link href="/login">
                                         ¿Ya tenés cuenta? Ingresá acá
                                     </Link>
