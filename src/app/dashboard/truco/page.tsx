@@ -363,6 +363,10 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       const currentPlayer = gData.players.find((p: any) => p.id === gData.currentTurn);
       if (!currentPlayer || !currentPlayer.isBot) return;
 
+      if (gData.isWaitingForBotAction) return;
+
+      setGameData((prev: any) => ({ ...prev, isWaitingForBotAction: true }));
+
       const actionTimeout = setTimeout(() => {
           const shouldSingEnvido = gData.round === 1 && gData.envidoState.canCant && Math.random() > 0.8;
           const shouldSingTruco = gData.trucoState.canCant && gData.trucoState.level === 0 && Math.random() > 0.9;
@@ -371,10 +375,11 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
               handleBotEnvido(gData);
           } else if (shouldSingTruco) {
               handleBotTruco(gData);
-          } else {
+          } else if (currentPlayer.cards.length > 0) {
               const randomCard = currentPlayer.cards[Math.floor(Math.random() * currentPlayer.cards.length)];
               playCard(randomCard.id, gData);
           }
+           setGameData((prev: any) => ({ ...prev, isWaitingForBotAction: false }));
       }, 1500 + Math.random() * 1500);
 
       return () => clearTimeout(actionTimeout);
@@ -451,7 +456,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, waitingFor } = gameData.envidoState;
-    if (active && waitingFor && gameData.players.find(p => p.team === waitingFor)?.some(p => p.isBot)) {
+    const botTeamPlayers = gameData.players.filter(p => p.team === waitingFor);
+    if (active && waitingFor && botTeamPlayers.some(p => p.isBot)) {
         const timeoutId = setTimeout(() => {
             const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, gameData.envidoState.points);
             handleEnvidoResponse(response);
@@ -462,7 +468,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, waitingFor, level } = gameData.trucoState;
-     if (active && waitingFor && gameData.players.some(p => p.team === waitingFor && p.isBot)) {
+    const botTeamPlayers = gameData.players.filter(p => p.team === waitingFor);
+     if (active && waitingFor && botTeamPlayers.some(p => p.isBot)) {
         const timeoutId = setTimeout(() => {
             const response = getBotTrucoResponse(waitingFor, level);
             handleTrucoResponse(response);
@@ -523,7 +530,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       const card = currentPlayer.cards.find((c: any) => c.id === cardId);
       if (!card) return;
 
-      if (currentGData.envidoState.active || currentGData.trucoState.active) return;
+      if (currentGData.envidoState.active || (currentGData.trucoState.active && !currentGData.trucoState.accepted)) return;
       
       const updatedPlayers = currentGData.players.map((player: any) => 
         player.id === currentPlayer.id 
@@ -563,21 +570,24 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     if (winningCards.length === 1) {
       winnerId = winningCards[0].playerId;
     } else {
-      const firstPlayerOfRound = gData.firstPlayerOfRound;
-      const winningPlayerIdsInOrder = roundCards.filter(c => winningCards.some(wc => wc.id === c.id)).map(c => c.playerId);
-      const winnerByHandOrder = players.map(p => p.id)
-        .sort((a,b) => {
-            const indexA = (a - gData.handDealer + 4) % 4;
-            const indexB = (b - gData.handDealer + 4) % 4;
-            return indexA - indexB;
-        })
-        .find(playerId => winningPlayerIdsInOrder.includes(playerId));
-      
-      if (winningCards.every(card => card.playerId === winningCards[0].playerId)) {
-          winnerId = winningCards[0].playerId;
+      const winningPlayerIds = winningCards.map(c => c.playerId);
+      const teamAWinners = winningPlayerIds.filter(id => players.find(p => p.id === id)?.team === 'A').length;
+      const teamBWinners = winningPlayerIds.filter(id => players.find(p => p.id === id)?.team === 'B').length;
+
+      if (teamAWinners > 0 && teamBWinners > 0) {
+        // Tie between teams
+        isTie = true;
+        winnerId = gData.firstPlayerOfRound; // "Mano" wins the tie
       } else {
-          isTie = true;
-          winnerId = firstPlayerOfRound;
+        // Tie within the same team, first to play wins
+        const firstPlayerOfRound = gData.firstPlayerOfRound;
+        let turnOrder = [];
+        let p = firstPlayerOfRound;
+        for(let i=0; i<4; i++){
+          turnOrder.push(p);
+          p = getNextPlayer(p);
+        }
+        winnerId = turnOrder.find(id => winningPlayerIds.includes(id));
       }
     }
     
@@ -1384,7 +1394,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
                   card={card} 
                   isPlayable={isCurrentTurn && 
                              !gameData.envidoState.active && 
-                             !gameData.trucoState.active && 
+                             !(gameData.trucoState.active && !gameData.trucoState.accepted) &&
                              !gameData.gameFinished && 
                              !gameData.isShuffling &&
                              !gameData.showRoundResult &&
@@ -1551,5 +1561,3 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 };
 
 export default TrucoApp;
-
-    
