@@ -123,24 +123,24 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = false; 
 
     return (
-        <div className="bg-black/30 backdrop-blur-md rounded-2xl p-4 border border-yellow-400/30 space-y-4">
+        <div className="bg-gradient-to-br from-slate-200 to-slate-400 rounded-2xl p-4 border border-slate-300 shadow-md space-y-4">
             <div className="flex items-center justify-between">
                 <div className="text-center flex-1">
-                    <div className="font-bold text-blue-400 text-lg">{match.homeShort}</div>
-                    <div className="text-xs text-slate-300 truncate">{getTeamDisplayName(match.homeTeam)}</div>
+                    <div className="font-bold text-blue-800 text-lg">{match.homeShort}</div>
+                    <div className="text-xs text-slate-600 truncate">{getTeamDisplayName(match.homeTeam)}</div>
                 </div>
-                <div className="text-xl font-bold text-slate-400 mx-4">VS</div>
+                <div className="text-xl font-bold text-slate-700 mx-4">VS</div>
                 <div className="text-center flex-1">
-                    <div className="font-bold text-red-400 text-lg">{match.awayShort}</div>
-                    <div className="text-xs text-slate-300 truncate">{getTeamDisplayName(match.awayTeam)}</div>
+                    <div className="font-bold text-red-800 text-lg">{match.awayShort}</div>
+                    <div className="text-xs text-slate-600 truncate">{getTeamDisplayName(match.awayTeam)}</div>
                 </div>
             </div>
             <div className="flex items-center justify-center space-x-2">
                 <Input
                     type="number"
                     className={cn(
-                        "w-16 h-12 text-center text-lg font-bold rounded-xl bg-black/20 border-yellow-400/30 text-white placeholder-slate-400 focus:ring-1 focus:ring-yellow-400",
-                        isSaved && "border-green-500/50 text-green-400"
+                        "w-16 h-12 text-center text-lg font-bold rounded-xl bg-white/50 border-slate-400 text-slate-800 placeholder-slate-500 focus:ring-1 focus:ring-yellow-500",
+                        isSaved && "border-green-600/70 text-green-700"
                     )}
                     placeholder="0"
                     min="0"
@@ -149,12 +149,12 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     onChange={(e) => onPredictionChange(match.id, 'home', e.target.value)}
                     disabled={isDisabled}
                 />
-                <span className="text-slate-400 font-bold text-xl">-</span>
+                <span className="text-slate-700 font-bold text-xl">-</span>
                 <Input
                     type="number"
                     className={cn(
-                        "w-16 h-12 text-center text-lg font-bold rounded-xl bg-black/20 border-yellow-400/30 text-white placeholder-slate-400 focus:ring-1 focus:ring-yellow-400",
-                        isSaved && "border-green-500/50 text-green-400"
+                        "w-16 h-12 text-center text-lg font-bold rounded-xl bg-white/50 border-slate-400 text-slate-800 placeholder-slate-500 focus:ring-1 focus:ring-yellow-500",
+                        isSaved && "border-green-600/70 text-green-700"
                     )}
                     placeholder="0"
                     min="0"
@@ -163,12 +163,12 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     onChange={(e) => onPredictionChange(match.id, 'away', e.target.value)}
                     disabled={isDisabled}
                 />
-                <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled} variant="ghost" className="bg-yellow-600/30 hover:bg-yellow-600/40 text-white">
+                <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled} variant="ghost" className="bg-slate-500/30 hover:bg-slate-500/40 text-slate-800">
                     <CheckCircle className="mr-2 h-4 w-4"/>
                     {isSaved ? 'Actualizar' : 'Guardar'}
                 </Button>
             </div>
-            <div className="text-center text-xs text-slate-400 truncate">
+            <div className="text-center text-xs text-slate-600 truncate">
                  <span className="px-2 py-1 rounded-full font-bold text-[10px] bg-slate-600 text-white">
                     PROGRAMADO
                  </span>
