@@ -12,10 +12,10 @@ import { useToast } from '@/hooks/use-toast';
 
 // --- Mock Data for Friday, August 22, 2025 ---
 const initialMatches = [
-    { id: 'match_1', homeTeam: 'Vélez Sarsfield', awayTeam: 'Huracán', homeShort: 'VEL', awayShort: 'HUR', time: '19:00', stadium: 'Estadio José Amalfitani', status: 'finished', result: { home: 2, away: 1}, liveScore: null },
-    { id: 'match_2', homeTeam: 'Boca Juniors', awayTeam: 'Racing Club', homeShort: 'BOC', awayShort: 'RAC', time: '21:15', stadium: 'Estadio La Bombonera', status: 'live', result: null, liveScore: { home: 1, away: 1} },
-    { id: 'match_3', homeTeam: 'Independiente', awayTeam: 'Rosario Central', homeShort: 'IND', awayShort: 'ROS', time: '21:15', stadium: 'Estadio Libertadores de América', status: 'scheduled', result: null },
-    { id: 'match_4', homeTeam: 'River Plate', awayTeam: 'San Lorenzo', homeShort: 'RIV', awayShort: 'SLO', time: '23:00', stadium: 'Estadio Mâs Monumental', status: 'scheduled', result: null }
+    { id: 'match_1', homeTeam: 'Vélez Sarsfield', awayTeam: 'Huracán', homeShort: 'VEL', awayShort: 'HUR', date: '22/08/2025', time: '19:00', stadium: 'Estadio José Amalfitani', status: 'finished', result: { home: 2, away: 1}, liveScore: null },
+    { id: 'match_2', homeTeam: 'Boca Juniors', awayTeam: 'Racing Club', homeShort: 'BOC', awayShort: 'RAC', date: '22/08/2025', time: '21:15', stadium: 'Estadio La Bombonera', status: 'live', result: null, liveScore: { home: 1, away: 1} },
+    { id: 'match_3', homeTeam: 'Independiente', awayTeam: 'Rosario Central', homeShort: 'IND', awayShort: 'ROS', date: '22/08/2025', time: '21:15', stadium: 'Estadio Libertadores de América', status: 'scheduled', result: null },
+    { id: 'match_4', homeTeam: 'River Plate', awayTeam: 'San Lorenzo', homeShort: 'RIV', awayShort: 'SLO', date: '22/08/2025', time: '23:00', stadium: 'Estadio Mâs Monumental', status: 'scheduled', result: null }
 ];
 
 const rankingData = [
@@ -118,7 +118,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
             </div>
             <div className="flex items-center justify-between text-xs">
                 <div className="text-slate-400 truncate">
-                    {match.time} - {match.stadium}
+                    {match.date} {match.time} - {match.stadium}
                 </div>
                 <div className={cn(
                     "text-white px-2 py-1 rounded-full font-bold text-[10px]",
