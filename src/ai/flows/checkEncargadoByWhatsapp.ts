@@ -5,18 +5,8 @@
  * This is a simulation and does not connect to a real database.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { CheckEncargadoInput, CheckEncargadoOutput } from '@/ai/schemas/checkEncargadoSchemas';
 
-export const CheckEncargadoInputSchema = z.object({
-  whatsapp: z.string().describe("The user's WhatsApp number to check."),
-});
-export type CheckEncargadoInput = z.infer<typeof CheckEncargadoInputSchema>;
-
-export const CheckEncargadoOutputSchema = z.object({
-  exists: z.boolean().describe('Whether or not the user exists.'),
-});
-export type CheckEncargadoOutput = z.infer<typeof CheckEncargadoOutputSchema>;
 
 // This is a list of dummy numbers that will be considered "already registered"
 const DUMMY_REGISTERED_NUMBERS = ['+5491111111111', '5491122222222'];
