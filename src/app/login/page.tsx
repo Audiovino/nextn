@@ -19,30 +19,23 @@ function LoginContent() {
   const { user, loading, loginWithEmail, signInWithGoogle, userRole, isAuthenticating, authChecked } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [hasRedirected, setHasRedirected] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
   useEffect(() => {
-    const roleParam = searchParams?.get('role');
-    
-    if (user && authChecked && !loading && !hasRedirected) {
-      setHasRedirected(true);
-      
-      const targetRole = userRole || roleParam;
-      const redirectPath = targetRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
-      
+    if (authChecked && user && userRole) {
+      const redirectPath = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
       router.push(redirectPath);
     }
-  }, [user, loading, authChecked, router, userRole, searchParams, hasRedirected]);
+  }, [user, userRole, authChecked, router]);
   
 
   const handleGoogleSignIn = async () => {
     try {
-        const result = await signInWithGoogle();
+        // Por defecto, el login general es para asesores. El login de encargado está en /register
+        const result = await signInWithGoogle('asesor');
         if (result.user) {
-            console.log("✅ Autenticación exitosa:", result.user);
             toast({
                 title: "¡Bienvenido/a!",
                 description: "Has iniciado sesión correctamente.",
@@ -87,24 +80,24 @@ function LoginContent() {
     }
   }
 
-  if (loading && !authChecked) {
+  if (loading || (isAuthenticating && !authChecked) ) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div>
-          <p className="mt-4 text-lg">Iniciando aplicación...</p>
+          <p className="mt-4 text-lg">Verificando sesión...</p>
         </div>
       </div>
     );
   }
 
-  if (user && !loading && authChecked) {
+  if (user && authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-400 mx-auto"></div>
           <p className="mt-4 text-lg">¡Bienvenido de vuelta, {user.displayName || user.email}!</p>
-          <p className="text-sm mt-1">Accediendo al dashboard...</p>
+          <p className="text-sm mt-1">Accediendo al panel...</p>
         </div>
       </div>
     );

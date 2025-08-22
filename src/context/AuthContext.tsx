@@ -50,6 +50,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   
   const handleUserAuth = useCallback(async (firebaseUser: User | null) => {
+    setLoading(true);
+    setIsAuthenticating(false);
     setUser(firebaseUser);
     
     if (firebaseUser) {
@@ -60,7 +62,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const isOnboarded = await checkUserOnboarding(firebaseUser.uid);
         setOnboardingComplete(isOnboarded);
       } else {
-        setOnboardingComplete(true); // Asesores no necesitan onboarding
+        setOnboardingComplete(true); // Asesores no necesitan onboarding por ahora
       }
     } else {
       setUserRole(null);
@@ -69,7 +71,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     
     setAuthChecked(true);
     setLoading(false);
-    setIsAuthenticating(false);
   }, []);
   
   useEffect(() => {
@@ -106,8 +107,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthenticating(true);
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const role = localStorage.getItem("userRole") || 'asesor';
-      localStorage.setItem("userRole", role);
+      // Asumimos que si loguea por email es asesor
+      localStorage.setItem("userRole", 'asesor');
       return userCredential;
     } catch(error) {
       setIsAuthenticating(false);
