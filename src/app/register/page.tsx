@@ -58,6 +58,7 @@ function RegisterForm() {
             const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
             if (exists) {
                 toast({
+                    variant: "destructive",
                     title: "Usuario ya registrado",
                     description: "Ya existe una cuenta con este número de WhatsApp. Por favor, iniciá sesión.",
                 });
@@ -206,7 +207,13 @@ function RegisterForm() {
                                  <div className="grid gap-2">
                                     <Label htmlFor="whatsapp-encargado" className="text-slate-100">WhatsApp</Label>
                                     <div className="flex gap-2">
-                                        <Input id="whatsapp-encargado" type="tel" placeholder="+54 9 11 1234-5678" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoWhatsapp} onChange={e => setEncargadoWhatsapp(e.target.value)} disabled={isWhatsappVerified} />
+                                        <Input 
+                                            id="whatsapp-encargado" 
+                                            type="tel" 
+                                            placeholder="+54 9 11 1234-5678" 
+                                            required 
+                                            autoComplete="tel"
+                                            className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={encargadoWhatsapp} onChange={e => setEncargadoWhatsapp(e.target.value)} disabled={isWhatsappVerified} />
                                         <Button onClick={handleVerifyWhatsapp} disabled={isVerifyingWhatsapp || isWhatsappVerified}>
                                             {isVerifyingWhatsapp ? <Loader2 className="h-4 w-4 animate-spin"/> : (isWhatsappVerified ? "Verificado" : "Verificar")}
                                         </Button>
