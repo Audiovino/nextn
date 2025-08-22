@@ -260,11 +260,13 @@ function RegisterForm() {
                             </div>
                         </TabsContent>
                     </Tabs>
-                    <div className="mt-4 text-center text-sm text-slate-300">
-                        ¿Ya tenés una cuenta?{" "}
-                        <Link href="/login" className="underline hover:text-primary">
-                            Ingresar
-                        </Link>
+                    <div className="mt-6 text-center">
+                        <p className="text-base text-slate-200">
+                            ¿Ya tenés una cuenta?{" "}
+                            <Link href="/login" className="font-bold text-white underline hover:text-primary transition-colors">
+                                Ingresá acá
+                            </Link>
+                        </p>
                     </div>
                 </CardContent>
             </Card>
