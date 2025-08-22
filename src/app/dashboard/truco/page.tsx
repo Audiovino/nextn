@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -414,27 +413,25 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const { active, waitingFor } = gameData.envidoState;
-    const isBotTurnToRespond = waitingFor && gameData.players.find(p => p.team === waitingFor)?.some(p => p.isBot)
-
-    if (active && isBotTurnToRespond) {
-        setTimeout(() => {
-          const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, gameData.envidoState.points);
-          handleEnvidoResponse(response);
+    if (active && waitingFor && gameData.players.find(p => p.team === waitingFor)?.some(p => p.isBot)) {
+        const timeoutId = setTimeout(() => {
+            const response = getBotEnvidoResponse(waitingFor, gameData.envidoState.currentBid, gameData.envidoState.points);
+            handleEnvidoResponse(response);
         }, 2000 + Math.random() * 2000);
+        return () => clearTimeout(timeoutId);
     }
-  }, [gameData.envidoState]);
+  }, [gameData.envidoState.active, gameData.envidoState.waitingFor]);
 
   useEffect(() => {
     const { active, waitingFor, level } = gameData.trucoState;
-    const isBotTurnToRespond = waitingFor && gameData.players.some(p => p.team === waitingFor && p.isBot);
-
-    if (active && waitingFor && isBotTurnToRespond) {
-        setTimeout(() => {
-          const response = getBotTrucoResponse(waitingFor, level);
-          handleTrucoResponse(response);
+     if (active && waitingFor && gameData.players.some(p => p.team === waitingFor && p.isBot)) {
+        const timeoutId = setTimeout(() => {
+            const response = getBotTrucoResponse(waitingFor, level);
+            handleTrucoResponse(response);
         }, 2000 + Math.random() * 2000);
+        return () => clearTimeout(timeoutId);
     }
-  }, [gameData.trucoState]);
+  }, [gameData.trucoState.active, gameData.trucoState.waitingFor]);
 
   useEffect(() => {
     const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
@@ -442,7 +439,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     if (currentPlayer?.isBot && 
         !gameData.envidoState.active && 
         !gameData.trucoState.active &&
-        !gameData.trucoState.accepted &&
         !gameData.gameFinished && 
         !gameData.isShuffling &&
         !gameData.isWaitingForBotAction &&
@@ -453,7 +449,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       
       setGameData((prev: any) => ({ ...prev, isWaitingForBotAction: true }));
       
-      setTimeout(() => {
+      const timeoutId = setTimeout(() => {
         const shouldSingEnvido = gameData.round === 1 && gameData.envidoState.canCant && Math.random() > 0.8;
         const shouldSingTruco = gameData.trucoState.canCant && gameData.trucoState.level === 0 && Math.random() > 0.9;
         
@@ -466,17 +462,16 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
           playBotCard(randomCard);
         }
       }, 2000 + Math.random() * 3000);
+      return () => clearTimeout(timeoutId);
     }
   }, [
     gameData.currentTurn, 
     gameData.envidoState.active, 
     gameData.trucoState.active,
-    gameData.trucoState.accepted,
     gameData.isWaitingForBotAction,
     gameData.showRoundResult,
     gameData.showHandResult,
     gameData.showGameResult,
-    gameData.currentRoundCards.length,
     gameData.round
   ]);
 
@@ -612,15 +607,20 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       winnerId = winningCards[0].playerId;
     } else {
       isTie = true;
-      const firstPlayerOfRound = roundCards[0].playerId;
-      const tieBreakerWinner = winningCards.find(wc => wc.playerId === firstPlayerOfRound);
+      const firstPlayerOfRound = gameData.firstPlayerOfRound;
+      // This logic is tricky. In case of a tie, the winner is the one who played earlier among the tied cards.
+      // We need to check the order of play.
+      const winningPlayerIdsInOrder = roundCards.filter(c => winningCards.some(wc => wc.id === c.id)).map(c => c.playerId);
+      const winnerByHandOrder = gameData.players.map(p => p.id)
+        .sort((a,b) => {
+            const indexA = (a - gameData.handDealer + 4) % 4;
+            const indexB = (b - gameData.handDealer + 4) % 4;
+            return indexA - indexB;
+        })
+        .find(playerId => winningPlayerIdsInOrder.includes(playerId));
 
-      if (tieBreakerWinner) {
-        winnerId = tieBreakerWinner.playerId;
-        isTie = false;
-      } else {
-         winnerId = null; // EMPATE
-      }
+      winnerId = winnerByHandOrder;
+      isTie = false;
     }
     
     const winnerPlayer = players.find(p => p.id === winnerId);
@@ -656,11 +656,17 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       gameMessage: gameMessage,
       showRoundResult: true,
       isWaitingForBotAction: false,
-      firstPlayerOfRound: nextTurn 
+      firstPlayerOfRound: nextTurn
     }));
 
     setTimeout(() => {
-      setGameData((prev: any) => ({ ...prev, showRoundResult: false, currentRoundCards: [] }));
+      const nextPlayer = players.find(p => p.id === nextTurn);
+      setGameData((prev: any) => ({ 
+          ...prev, 
+          showRoundResult: false, 
+          currentRoundCards: [],
+          gameMessage: `Turno de ${nextPlayer.name}` 
+      }));
       setTimeout(() => {
         checkHandEnd(newCompletedRounds, players);
       }, 1000);
@@ -1577,10 +1583,9 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
           <PlayerSection player={getPlayerByPosition('right')} position="right" />
         </div>
         
-        {gameData.currentRoundCards.length > 0 && gameData.round > 0 && (
-          <div className="bg-black/30 backdrop-blur-md rounded-xl p-4 border border-yellow-400/30">
-            <div className="text-center text-white mb-3 font-semibold text-lg">Mesa - Ronda {gameData.round}</div>
-            <div className="flex justify-center gap-3 flex-wrap">
+        <div className="bg-black/30 backdrop-blur-md rounded-xl p-4 border border-yellow-400/30">
+            <div className="text-center text-white mb-3 font-semibold text-lg">Mesa</div>
+            <div className="flex justify-center gap-3 flex-wrap min-h-[100px] items-center">
               {gameData.currentRoundCards.map((card, i) => (
                 <div key={i} className="text-center">
                   <CardComponent card={card} />
@@ -1591,7 +1596,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
               ))}
             </div>
           </div>
-        )}
 
         {gameData.completedRounds.length > 0 && (
           <div className="bg-black/20 backdrop-blur-md rounded-xl p-4 border border-yellow-400/20">
@@ -1641,7 +1645,4 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
 export default TrucoApp;
 
-
-
-
-
+    
