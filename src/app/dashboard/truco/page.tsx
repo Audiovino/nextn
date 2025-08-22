@@ -1,15 +1,15 @@
-
-
 "use client";
 
-import React, { useReducer, useEffect, useMemo, useCallback } from 'react';
+import React, { useReducer, useEffect, useMemo, useCallback, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Crown, User, Shield, AlertTriangle, Loader2 } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Crown, User, Shield, AlertTriangle, Loader2, Users, Computer, Plus, LogIn } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import Image from 'next/image';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'oros' | 'copas' | 'espadas' | 'bastos';
@@ -280,9 +280,10 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
 
     const getCardImageUrl = (card: CardType) => {
       const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2F";
+      // Formato: `cartas/oros/oros_1.png`
       const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
-      // This is a common token for a public folder, replace if your rules are different.
-      const token = "ca339965-9839-4456-912f-4a378e974252";
+      // Este es un token común para una carpeta pública. Reemplazar si tus reglas de Storage son diferentes.
+      const token = "ca339965-9839-4456-912f-4a378e974252"; 
       return `${baseUrl}${cardPath}?alt=media&token=${token}`;
     };
 
@@ -303,99 +304,61 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
             alt={`${card.value} de ${card.suit}`}
             layout="fill"
             objectFit="cover"
-            unoptimized // Useful if the image host doesn't support optimization
+            unoptimized // Usar si el host de imágenes (Firebase Storage) no optimiza
         />
       </Comp>
     );
 });
 CardDisplay.displayName = 'CardDisplay';
 
-
-// --- Componente Principal ---
-export default function TrucoApp() {
-  const { user, loading, authChecked } = useAuth();
-  const router = useRouter();
-
-  const initialPlayers: Player[] = useMemo(() => ([
-    { id: user?.uid || 'player1', name: 'Tú', isHuman: true, team: 0, position: 'bottom', cards: [] },
-    { id: 'bot1', name: 'Carlos', isHuman: false, team: 1, position: 'left', cards: [] },
-    { id: 'bot2', name: 'Ana', isHuman: false, team: 0, position: 'top', cards: [] },
-    { id: 'bot3', name: 'María', isHuman: false, team: 1, position: 'right', cards: [] },
-  ]), [user]);
-  
-  const initialState: GameState = {
-    players: initialPlayers,
-    teams: { 0: { name: 'Nosotros', score: 0 }, 1: { name: 'Ellos', score: 0 } },
-    dealerIndex: 3, manoIndex: 0, currentTurnIndex: 0, round: 0,
-    cardsOnTable: { 1: {}, 2: {}, 3: {} },
-    roundWinners: [], handWinner: null, activeCanto: null,
-    gameState: 'hand_end', isEnvidoAllowed: true,
-    gameMessage: "Iniciando partida...",
-  };
-
-  const [state, dispatch] = useReducer(gameReducer, initialState);
-  
-  useEffect(() => {
-    if (!loading && authChecked && !user) {
-        router.push('/login');
-    }
-  }, [user, loading, authChecked, router]);
-
-  useEffect(() => {
-    if (state.gameState === 'hand_end') {
-      const timeoutId = setTimeout(() => dispatch({ type: 'DEAL_NEW_HAND' }), 3000);
-      return () => clearTimeout(timeoutId);
-    }
-  }, [state.gameState]);
-
-  useEffect(() => {
-    if (state.gameState === 'round_end') {
-        const timeoutId = setTimeout(() => dispatch({ type: 'EVALUATE_ROUND' }), 2000);
-        return () => clearTimeout(timeoutId);
-    }
-    
-    const currentPlayer = state.players[state.currentTurnIndex];
-    if (state.gameState === 'waiting_for_play' && !currentPlayer?.isHuman) {
-      const timeoutId = setTimeout(() => {
-        const cardToPlay = currentPlayer.cards[0];
-        if(cardToPlay) {
-            dispatch({ type: 'PLAY_CARD', playerIndex: state.currentTurnIndex, card: cardToPlay });
+const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: React.Dispatch<Action>, onExit: () => void }) => {
+    useEffect(() => {
+        if (state.gameState === 'hand_end') {
+            const timeoutId = setTimeout(() => dispatch({ type: 'DEAL_NEW_HAND' }), 3000);
+            return () => clearTimeout(timeoutId);
         }
-      }, 1500);
-      return () => clearTimeout(timeoutId);
+    }, [state.gameState, dispatch]);
+
+    useEffect(() => {
+        if (state.gameState === 'round_end') {
+            const timeoutId = setTimeout(() => dispatch({ type: 'EVALUATE_ROUND' }), 2000);
+            return () => clearTimeout(timeoutId);
+        }
+
+        const currentPlayer = state.players[state.currentTurnIndex];
+        if (state.gameState === 'waiting_for_play' && !currentPlayer?.isHuman) {
+            const timeoutId = setTimeout(() => {
+                const cardToPlay = currentPlayer.cards[0];
+                if(cardToPlay) {
+                    dispatch({ type: 'PLAY_CARD', playerIndex: state.currentTurnIndex, card: cardToPlay });
+                }
+            }, 1500);
+            return () => clearTimeout(timeoutId);
+        }
+        if(state.gameState === 'waiting_for_response' && !state.players.find(p => p.id === state.activeCanto?.respondedor)?.isHuman) {
+            const timeoutId = setTimeout(() => {
+                dispatch({type: 'RESPONSE_CANTO', response: 'quiero'})
+            }, 1200);
+            return () => clearTimeout(timeoutId);
+        }
+    }, [state.gameState, state.currentTurnIndex, state.players, state.activeCanto, dispatch]);
+
+    const handlePlayCard = (card: CardType) => {
+        const playerIndex = state.players.findIndex(p => p.isHuman);
+        if(state.currentTurnIndex === playerIndex && state.gameState === 'waiting_for_play') {
+            dispatch({type: 'PLAY_CARD', playerIndex, card});
+        }
     }
-    if(state.gameState === 'waiting_for_response' && !state.players.find(p => p.id === state.activeCanto?.respondedor)?.isHuman) {
-        const timeoutId = setTimeout(() => {
-            dispatch({type: 'RESPONSE_CANTO', response: 'quiero'})
-        }, 1200);
-        return () => clearTimeout(timeoutId);
+
+    const humanPlayerIndex = state.players.findIndex(p => p.isHuman);
+    const isMyTurn = state.currentTurnIndex === humanPlayerIndex;
+
+    const getPlayerByPosition = (position: Player['position']) => state.players.find(p => p.position === position);
+    const getPlayedCardForRound = (player: Player | undefined, round: number) => {
+        if (!player || !state.cardsOnTable[round]) return undefined;
+        return state.cardsOnTable[round][player.id];
     }
-  }, [state.gameState, state.currentTurnIndex, state.players, state.activeCanto]);
   
-  const handlePlayCard = (card: CardType) => {
-    const playerIndex = state.players.findIndex(p => p.isHuman);
-    if(state.currentTurnIndex === playerIndex && state.gameState === 'waiting_for_play') {
-        dispatch({type: 'PLAY_CARD', playerIndex, card});
-    }
-  }
-
-  const humanPlayerIndex = state.players.findIndex(p => p.isHuman);
-  const isMyTurn = state.currentTurnIndex === humanPlayerIndex;
-
-  const getPlayerByPosition = (position: Player['position']) => state.players.find(p => p.position === position);
-  const getPlayedCardForRound = (player: Player | undefined, round: number) => {
-    if (!player || !state.cardsOnTable[round]) return undefined;
-    return state.cardsOnTable[round][player.id];
-  }
-  
-  if (loading || !authChecked) {
-      return (
-          <div className="flex h-[calc(100vh-10rem)] w-full items-center justify-center bg-[#0f3d23]">
-              <Loader2 className="h-8 w-8 animate-spin text-white" />
-          </div>
-      );
-  }
-
   return (
     <div className="w-full h-full md:h-[calc(100vh-10rem)] bg-[#0f3d23] text-white font-sans flex flex-col p-1 md:p-2 gap-2 overflow-hidden">
         {/* Header */}
@@ -408,7 +371,7 @@ export default function TrucoApp() {
              <div className="bg-yellow-500/90 text-black font-bold p-2 rounded text-center order-first w-full md:order-none md:w-auto text-shadow shadow-lg">
                 {state.gameMessage}
              </div>
-            <Button size="sm" variant="destructive" onClick={() => router.push('/dashboard')}>Salir</Button>
+            <Button size="sm" variant="destructive" onClick={onExit}>Salir</Button>
         </div>
 
         {/* Game Table */}
@@ -489,8 +452,79 @@ export default function TrucoApp() {
         </Dialog>
     </div>
   );
+}
+
+
+// --- Componente Principal ---
+export default function TrucoApp() {
+  const { user, loading, authChecked } = useAuth();
+  const router = useRouter();
+  const [appState, setAppState] = useState<'lobby' | 'playing'>('lobby');
+
+  const initialPlayers: Player[] = useMemo(() => ([
+    { id: user?.uid || 'player1', name: 'Tú', isHuman: true, team: 0, position: 'bottom', cards: [] },
+    { id: 'bot1', name: 'Carlos', isHuman: false, team: 1, position: 'left', cards: [] },
+    { id: 'bot2', name: 'Ana', isHuman: false, team: 0, position: 'top', cards: [] },
+    { id: 'bot3', name: 'María', isHuman: false, team: 1, position: 'right', cards: [] },
+  ]), [user]);
+  
+  const initialState: GameState = {
+    players: initialPlayers,
+    teams: { 0: { name: 'Nosotros', score: 0 }, 1: { name: 'Ellos', score: 0 } },
+    dealerIndex: 3, manoIndex: 0, currentTurnIndex: 0, round: 0,
+    cardsOnTable: { 1: {}, 2: {}, 3: {} },
+    roundWinners: [], handWinner: null, activeCanto: null,
+    gameState: 'hand_end', isEnvidoAllowed: true,
+    gameMessage: "Iniciando partida...",
+  };
+
+  const [state, dispatch] = useReducer(gameReducer, initialState);
+  
+  useEffect(() => {
+    if (!loading && authChecked && !user) {
+        router.push('/login');
+    }
+  }, [user, loading, authChecked, router]);
+
+  if (loading || !authChecked) {
+      return (
+          <div className="flex h-[calc(100vh-10rem)] w-full items-center justify-center bg-[#0f3d23]">
+              <Loader2 className="h-8 w-8 animate-spin text-white" />
+              <p className="ml-2 text-white">Verificando sesión...</p>
+          </div>
+      );
+  }
+
+  if (!user) {
+      return null; // Redirección manejada en el useEffect
+  }
+  
+  if (appState === 'lobby') {
+    return (
+        <div className="flex items-center justify-center h-full">
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle>Lobby de Truco</CardTitle>
+                    <CardDescription>Elegí una opción para empezar a jugar.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Button className="w-full" onClick={() => { /* Lógica para crear sala */ }}>
+                        <Plus className="mr-2 h-4 w-4" /> Crear Sala Multijugador
+                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Input placeholder="Código de la sala" className="flex-1" />
+                        <Button variant="outline">
+                            <LogIn className="mr-2 h-4 w-4" /> Unirse
+                        </Button>
+                    </div>
+                    <Button variant="secondary" className="w-full" onClick={() => setAppState('playing')}>
+                        <Computer className="mr-2 h-4 w-4" /> Jugar contra la Máquina
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+    )
+  }
+
+  return <GameTable state={state} dispatch={dispatch} onExit={() => setAppState('lobby')} />;
 };
-
-    
-
-    
