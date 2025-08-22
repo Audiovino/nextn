@@ -14,30 +14,32 @@ import { cn } from '@/lib/utils';
 type CardType = { id: string; value: number; suit: string; strength: number; played: boolean };
 type Player = { id: string; name: string; isHuman: boolean; team: 0 | 1; position: 'A' | 'B' | 'C' | 'D'; cards: CardType[]; envidoPoints: number; };
 type Teams = { 0: { name: 'Nosotros', score: number, members: string[] }; 1: { name: 'Ellos', score: number, members: string[] } };
+type Canto = { type: 'truco' | 'retruco' | 'vale-cuatro' | 'envido' | 'real-envido' | 'falta-envido'; cantadoPor: string; puntos: number } | null;
 type GameState = {
   players: Player[];
   teams: Teams;
-  currentTurn: number;
+  currentTurn: number; // index of player
   dealer: number;
   mano: number;
   round: number;
   cardsOnTable: Array<{ playerId: string; card: CardType }>;
   gameMessage: string;
-  roundWinner: Array<number | null>;
+  roundWinners: Array<number | null>; // team index or null for tie
   handWinner: number | null;
-  envido: { cantado: boolean; responded: boolean; type: string; points: number; singer: string | null; winner: number | null };
-  truco: { cantado: boolean; responded: boolean; level: number; points: number; singer: string | null; winner: number | null };
-  actionButtons: { type: 'truco' | 'envido' | 'general' | null; options: string[] };
+  activeCanto: Canto;
+  gameState: 'waiting_for_play' | 'waiting_for_response' | 'round_end' | 'hand_end' | 'game_over';
+  lastCantoResponse: 'quiero' | 'no-quiero' | null;
 };
 type Action = 
     | { type: 'SET_GAME_STATE', payload: Partial<GameState> }
-    | { type: 'PLAY_CARD', payload: { card: CardType, playerId: string } }
-    | { type: 'NEW_HAND' }
+    | { type: 'PLAY_CARD', payload: { card: CardType, playerIndex: number } }
+    | { type: 'EVALUATE_ROUND' }
+    | { type: 'START_NEW_HAND' }
     | { type: 'UPDATE_MESSAGE', payload: string }
-    | { type: 'CANTA_TRUCO', payload: { playerId: string } }
-    | { type: 'RESPONDE_TRUCO', payload: { response: 'quiero' | 'no-quiero' | 'retruco' } }
-    | { type: 'CANTA_ENVIDO', payload: { playerId: string; type: string } }
-    | { type: 'RESPONDE_ENVIDO', payload: { response: 'quiero' | 'no-quiero' } };
+    | { type: 'PLAYER_CANTA_TRUCO', payload: { playerIndex: number } }
+    | { type: 'BOT_RESPONDE_TRUCO', payload: { response: 'quiero' | 'no-quiero' | 'retruco' } }
+    | { type: 'PLAYER_RESPONDE_TRUCO', payload: { response: 'quiero' | 'no-quiero' | 'retruco'} };
+
 
 // --- Constants ---
 const suits = ['espada', 'basto', 'oro', 'copa'];
@@ -56,55 +58,121 @@ const cardStrengths: { [key: string]: number } = {
   '4-espada': 1, '4-basto': 1, '4-oro': 1, '4-copa': 1,
 };
 
+const TRUCO_POINTS = {
+    'truco': 2,
+    'retruco': 3,
+    'vale-cuatro': 4,
+};
+
 // --- Game Logic Reducer ---
 const gameReducer = (state: GameState, action: Action): GameState => {
   switch (action.type) {
     case 'SET_GAME_STATE':
         return { ...state, ...action.payload };
+    
     case 'PLAY_CARD': {
-        const { card, playerId } = action.payload;
-        const newPlayers = state.players.map(p => {
-            if (p.id === playerId) {
-                const newCards = p.cards.map(c => c.id === card.id ? { ...c, played: true } : c);
-                return { ...p, cards: newCards };
-            }
-            return p;
-        });
-        const newCardsOnTable = [...state.cardsOnTable, { playerId, card }];
-        return { ...state, players: newPlayers, cardsOnTable: newCardsOnTable };
-    }
-    case 'CANTA_TRUCO': {
+        const { card, playerIndex } = action.payload;
+        if (state.currentTurn !== playerIndex) return state; // Not your turn
+
+        const newPlayers = [...state.players];
+        const player = newPlayers[playerIndex];
+        const cardInHand = player.cards.find(c => c.id === card.id && !c.played);
+
+        if (!cardInHand) return state; // Card not in hand or already played
+
+        cardInHand.played = true;
+        const newCardsOnTable = [...state.cardsOnTable, { playerId: player.id, card }];
+        const nextTurn = (state.currentTurn + 1) % 4;
+
         return { 
             ...state, 
-            truco: { ...state.truco, cantado: true, singer: action.payload.playerId },
-            actionButtons: { type: 'truco', options: ['quiero', 'no-quiero', 'retruco'] },
-            gameMessage: `${state.players.find(p => p.id === action.payload.playerId)?.name} cantó TRUCO. Esperando respuesta...`
+            players: newPlayers, 
+            cardsOnTable: newCardsOnTable,
+            currentTurn: nextTurn,
+            gameMessage: `${player.name} jugó ${card.id}. Turno de ${newPlayers[nextTurn].name}.`,
+            gameState: newCardsOnTable.length === 4 ? 'round_end' : 'waiting_for_play'
         };
     }
-    case 'RESPONDE_TRUCO': {
-        if (action.payload.response === 'no-quiero') {
-            const winnerTeam = state.players.find(p => p.id === state.truco.singer)?.team === 0 ? 1 : 0;
-            const newTeams = { ...state.teams };
-            newTeams[winnerTeam as 0 | 1].score += state.truco.points - 1; // 1 punto por no querer
-             return { 
-                ...state, 
-                teams: newTeams,
-                gameMessage: "Truco no querido.",
-                actionButtons: { type: null, options: [] },
-                // Aquí debería empezar una nueva mano
-            };
+    
+    case 'EVALUATE_ROUND': {
+        const roundCards = state.cardsOnTable.slice(-4);
+        if (roundCards.length < 4) return state;
+
+        let highestCard = roundCards[0];
+        let winnerIndex = state.players.findIndex(p => p.id === highestCard.playerId);
+        let isTie = false;
+
+        for (let i = 1; i < roundCards.length; i++) {
+            const currentCard = roundCards[i];
+            if (currentCard.card.strength > highestCard.card.strength) {
+                highestCard = currentCard;
+                winnerIndex = state.players.findIndex(p => p.id === currentCard.playerId);
+                isTie = false;
+            } else if (currentCard.card.strength === highestCard.card.strength) {
+                isTie = true;
+            }
         }
-        // Lógica para 'quiero' y 'retruco'
-        const nextTurn = (state.players.findIndex(p => p.id === state.truco.singer) + 1) % 4;
+        
+        const winnerPlayer = state.players[winnerIndex];
+        const winnerTeam = isTie ? null : winnerPlayer.team;
+
+        const newRoundWinners = [...state.roundWinners, winnerTeam];
+        
+        // Hand winner logic
+        const winsTeam0 = newRoundWinners.filter(w => w === 0).length;
+        const winsTeam1 = newRoundWinners.filter(w => w === 1).length;
+
+        let handWinner = null;
+        if(winsTeam0 >= 2) handWinner = 0;
+        if(winsTeam1 >= 2) handWinner = 1;
+        if(newRoundWinners[0] === null && winsTeam0 > winsTeam1) handWinner = 0;
+        if(newRoundWinners[0] === null && winsTeam1 > winsTeam0) handWinner = 1;
+        if(newRoundWinners[0] === null && newRoundWinners[1] === null && newRoundWinners.length === 3) handWinner = state.players[state.mano].team;
+
+
+        if(handWinner !== null) {
+            const trucoPoints = state.activeCanto ? state.activeCanto.puntos : 1;
+            const newTeams = { ...state.teams };
+            newTeams[handWinner as 0 | 1].score += trucoPoints;
+
+            return {
+                ...state,
+                teams: newTeams,
+                handWinner,
+                gameMessage: `Mano para ${newTeams[handWinner as 0|1].name}! Ganan ${trucoPoints} puntos.`,
+                gameState: 'hand_end'
+            }
+        }
+
+        if (state.round >= 3) {
+            // Empate general, gana el mano
+            const manoTeam = state.players[state.mano].team;
+             const trucoPoints = state.activeCanto ? state.activeCanto.puntos : 1;
+            const newTeams = { ...state.teams };
+            newTeams[manoTeam as 0 | 1].score += trucoPoints;
+            return {
+                ...state,
+                teams: newTeams,
+                handWinner: manoTeam,
+                gameMessage: `Mano parda! Gana el mano: ${newTeams[manoTeam as 0|1].name}!`,
+                gameState: 'hand_end'
+            }
+        }
+        
+        const nextRoundStarter = isTie ? state.mano : winnerIndex;
+        
         return {
             ...state,
-            truco: { ...state.truco, responded: true, level: state.truco.level + 1 },
-            actionButtons: { type: 'general', options: [] },
-            gameMessage: `¡QUIERO! Turno de ${state.players[nextTurn]?.name}`,
-            currentTurn: nextTurn,
-        };
+            roundWinners: newRoundWinners,
+            round: state.round + 1,
+            currentTurn: nextRoundStarter,
+            cardsOnTable: [],
+            gameMessage: isTie ? `Ronda Parda. Empieza el mano.` : `Gana ronda ${winnerPlayer.name}.`,
+            gameState: 'waiting_for_play'
+        }
     }
-     case 'NEW_HAND': {
+
+     case 'START_NEW_HAND': {
         const deck = suits.flatMap(suit => numbers.map(value => ({
             id: `${value}-${suit}`,
             value,
@@ -118,11 +186,6 @@ const gameReducer = (state: GameState, action: Action): GameState => {
             cards: deck.splice(0, 3)
         }));
         
-        // Calcular envido para cada jugador
-        newPlayers.forEach(player => {
-            player.envidoPoints = calculateEnvido(player.cards);
-        });
-
         const newDealer = (state.dealer + 1) % 4;
         const newMano = (newDealer + 1) % 4;
 
@@ -134,14 +197,54 @@ const gameReducer = (state: GameState, action: Action): GameState => {
             currentTurn: newMano,
             round: 1,
             cardsOnTable: [],
-            roundWinner: [],
+            roundWinners: [],
             handWinner: null,
-            envido: { cantado: false, responded: false, type: '', points: 0, singer: null, winner: null },
-            truco: { cantado: false, responded: false, level: 1, points: 2, singer: null, winner: null },
-            actionButtons: { type: 'general', options: ['envido', 'truco'] },
+            activeCanto: null,
+            lastCantoResponse: null,
+            gameState: 'waiting_for_play',
             gameMessage: `Nueva mano. Reparte ${state.players[newDealer].name}. Es mano ${state.players[newMano].name}.`
         };
     }
+
+    case 'PLAYER_CANTA_TRUCO': {
+        if(state.activeCanto) return state; // Ya hay un canto
+        return {
+            ...state,
+            gameState: 'waiting_for_response',
+            activeCanto: { type: 'truco', cantadoPor: state.players[action.payload.playerIndex].id, puntos: 2 },
+            gameMessage: `¡TRUCO! Esperando respuesta...`
+        }
+    }
+
+    case 'BOT_RESPONDE_TRUCO': {
+        const { response } = action.payload;
+        if (!state.activeCanto) return state;
+        
+        const cantoOwner = state.players.find(p => p.id === state.activeCanto!.cantadoPor);
+        if (!cantoOwner) return state;
+        
+        const newTeams = {...state.teams};
+
+        if(response === 'no-quiero') {
+            const winnerTeam = cantoOwner.team;
+            newTeams[winnerTeam].score += 1; // 1 punto por no querer
+            return {
+                ...state,
+                teams: newTeams,
+                gameMessage: "¡No quiero! Punto para " + state.teams[winnerTeam].name,
+                gameState: 'hand_end'
+            }
+        }
+
+        // Si es 'quiero'
+        return {
+            ...state,
+            gameState: 'waiting_for_play',
+            gameMessage: '¡Quiero!',
+            lastCantoResponse: 'quiero'
+        }
+    }
+    
     default:
         return state;
   }
@@ -199,102 +302,73 @@ const TrucoApp = () => {
     round: 1,
     cardsOnTable: [],
     gameMessage: "Esperando para iniciar...",
-    roundWinner: [],
+    roundWinners: [],
     handWinner: null,
-    envido: { cantado: false, responded: false, type: '', points: 0, singer: null, winner: null },
-    truco: { cantado: false, responded: false, level: 1, points: 2, singer: null, winner: null },
-    actionButtons: { type: null, options: [] },
+    activeCanto: null,
+    gameState: 'hand_end',
+    lastCantoResponse: null,
   };
 
   const [state, dispatch] = useReducer(gameReducer, initialState);
   
-  const playCard = useCallback((card: CardType, playerId: string) => {
-    dispatch({ type: 'PLAY_CARD', payload: { card, playerId } });
-    
-    const newCardsOnTable = [...state.cardsOnTable, { playerId, card }];
-    if (newCardsOnTable.length === 4) {
-      // End of round logic
-      checkRoundWinner(newCardsOnTable);
-    } else {
-      advanceTurn();
-    }
-  }, [state.cardsOnTable]);
+  const humanPlayerIndex = useMemo(() => state.players.findIndex(p => p.isHuman), [state.players]);
 
-  const advanceTurn = () => {
-      const nextTurn = (state.currentTurn + 1) % 4;
-      dispatch({ type: 'SET_GAME_STATE', payload: { currentTurn: nextTurn }});
-  }
+  const handlePlayCard = (card: CardType) => {
+      if (state.players[state.currentTurn].isHuman) {
+          dispatch({ type: 'PLAY_CARD', payload: { card, playerIndex: state.currentTurn } });
+      }
+  };
+  
+  // --- Game Flow Effects ---
 
-  const checkRoundWinner = (cardsOnTable: any[]) => {
-    // Simplified: highest strength wins
-    let winner = cardsOnTable.reduce((prev, current) => (prev.card.strength > current.card.strength) ? prev : current);
-    const winnerPlayer = state.players.find(p => p.id === winner.playerId);
-    if (!winnerPlayer) return;
-
-    const winnerTeam = winnerPlayer.team;
-    const newRoundWinners = [...state.roundWinner, winnerTeam];
-    
-    dispatch({ type: 'SET_GAME_STATE', payload: { 
-      roundWinner: newRoundWinners,
-      gameMessage: `Ronda ${state.round} para equipo ${state.teams[winnerTeam].name}.`,
-      cardsOnTable: [],
-      round: state.round + 1,
-      currentTurn: (state.mano + 1) % 4 // Start next round with next player
-    }});
-
-    checkHandEnd(newRoundWinners);
-  }
-
-  const checkHandEnd = (roundWinners: Array<number | null>) => {
-    const winsTeam0 = roundWinners.filter(w => w === 0).length;
-    const winsTeam1 = roundWinners.filter(w => w === 1).length;
-    let handWinner = null;
-    
-    if(winsTeam0 >= 2) handWinner = 0;
-    if(winsTeam1 >= 2) handWinner = 1;
-    
-    // Empate en primera
-    if(roundWinners[0] === null && winsTeam0 >= 1) handWinner = 0;
-    if(roundWinners[0] === null && winsTeam1 >= 1) handWinner = 1;
-
-
-    if (handWinner !== null) {
-      const newTeams = { ...state.teams };
-      newTeams[handWinner as 0 | 1].score += state.truco.points;
-      
-      dispatch({ type: 'SET_GAME_STATE', payload: { handWinner, teams: newTeams, gameMessage: `Mano para equipo ${state.teams[handWinner].name}!` } });
-      setTimeout(() => startNewHand(), 3000);
-    } else if (state.round > 3) {
-      // Empate general
-      dispatch({ type: 'SET_GAME_STATE', payload: { gameMessage: "Mano parda." } });
-      setTimeout(() => startNewHand(), 3000);
-    }
-  }
-
-  const startNewHand = useCallback(() => {
-    dispatch({ type: 'NEW_HAND' });
-  }, []);
-
+  // -> Effect for Round End
   useEffect(() => {
-    startNewHand();
-  }, [startNewHand]);
+    if(state.gameState === 'round_end') {
+        const timeoutId = setTimeout(() => {
+            dispatch({ type: 'EVALUATE_ROUND' });
+        }, 2000);
+        return () => clearTimeout(timeoutId);
+    }
+  }, [state.gameState]);
 
+  // -> Effect for Hand End
+  useEffect(() => {
+    if(state.gameState === 'hand_end') {
+        const timeoutId = setTimeout(() => {
+            dispatch({ type: 'START_NEW_HAND' });
+        }, 3000);
+        return () => clearTimeout(timeoutId);
+    }
+  }, [state.gameState]);
 
-  // Bot logic
+  // -> Effect for Bot Play
   useEffect(() => {
     const currentPlayer = state.players[state.currentTurn];
-    if (currentPlayer && !currentPlayer.isHuman) {
+    if (state.gameState === 'waiting_for_play' && currentPlayer && !currentPlayer.isHuman) {
       const timeoutId = setTimeout(() => {
         const playableCards = currentPlayer.cards.filter(c => !c.played);
         if (playableCards.length > 0) {
           // Simple bot logic: play highest card
           const cardToPlay = playableCards.reduce((prev, current) => (prev.strength > current.strength) ? prev : current);
-          playCard(cardToPlay, currentPlayer.id);
+          dispatch({ type: 'PLAY_CARD', payload: { card: cardToPlay, playerIndex: state.currentTurn } });
         }
       }, 1500);
       return () => clearTimeout(timeoutId);
     }
-  }, [state.currentTurn, state.players, playCard]);
+  }, [state.currentTurn, state.gameState, state.players]);
+  
+  // -> Effect for Bot Response to Canto
+  useEffect(() => {
+      if(state.gameState === 'waiting_for_response' && !state.players[state.currentTurn].isHuman) {
+          const timeoutId = setTimeout(() => {
+              // Bot decides to accept or reject
+              const decision: 'quiero' | 'no-quiero' = Math.random() > 0.3 ? 'quiero' : 'no-quiero';
+              dispatch({ type: 'BOT_RESPONDE_TRUCO', payload: { response: decision } });
+          }, 1500);
+          return () => clearTimeout(timeoutId);
+      }
+  }, [state.gameState, state.currentTurn, state.players])
+
 
   if (loading) {
     return <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 flex items-center justify-center text-white">Cargando...</div>;
@@ -310,26 +384,19 @@ const TrucoApp = () => {
     const posIndex = (index - userIndex + 4) % 4;
     return positions[posIndex];
   }
-  const currentPlayer = state.players[state.currentTurn];
   
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-900 via-green-800 to-emerald-900 p-2 md:p-4 font-sans relative flex flex-col text-white">
       {/* Header */}
       <header className="flex justify-between items-center bg-black/30 backdrop-blur-sm p-2 rounded-lg mb-2">
         <h1 className="text-lg font-bold">Juego Truco</h1>
-        <div className="text-right">
-            <p className="font-semibold">{user.displayName || user.email}</p>
-            <p className="text-xs text-slate-300">EncaProp Player</p>
-        </div>
         <Button variant="destructive" size="sm" onClick={() => router.push('/dashboard')}>Salir</Button>
       </header>
 
       {/* Game Info Bar */}
       <div className="flex justify-between items-center bg-black/30 backdrop-blur-sm p-2 rounded-lg mb-4">
-        <Button variant="ghost" size="sm" onClick={() => router.push('/dashboard')}>← Lobby</Button>
         <div className="flex items-center gap-2">
-          <div className="bg-slate-700 px-3 py-1 rounded-md text-sm">M{state.teams[0].score + state.teams[1].score + 1} R{state.round}</div>
-          <div className="bg-yellow-600 p-2 rounded-full"><span className="text-xs">💰</span></div>
+          <div className="bg-slate-700 px-3 py-1 rounded-md text-sm">Mano {state.round}</div>
         </div>
         <div className="flex items-center gap-2 font-bold">
           <div className="bg-blue-600 px-4 py-2 rounded-lg text-center">
@@ -345,7 +412,7 @@ const TrucoApp = () => {
       </div>
 
        {/* Game Message */}
-      <div className="text-center bg-orange-500/80 text-white font-bold py-2 px-4 rounded-lg mb-4">
+      <div className="text-center bg-orange-500/80 text-white font-bold py-2 px-4 rounded-lg mb-4 h-12 flex items-center justify-center">
         {state.gameMessage}
       </div>
 
@@ -358,13 +425,13 @@ const TrucoApp = () => {
               'top-0 left-1/2 -translate-x-1/2 w-1/3': getPlayerPosition(index) === 'top',
               'top-1/2 -translate-y-1/2 right-0 w-1/4': getPlayerPosition(index) === 'right',
           })}>
-             <PlayerDisplay player={player} isTurn={state.currentTurn === index} onCardPlay={playCard}/>
+             <PlayerDisplay player={player} isTurn={state.currentTurn === index} onCardPlay={handlePlayCard}/>
           </div>
         ))}
         {/* Table Center */}
-        <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-1/2 h-1/2 bg-green-950/50 rounded-full flex items-center justify-center gap-2 p-4">
-                {state.cardsOnTable.map(({card, playerId}, i) => (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="w-2/3 h-1/2 bg-green-950/50 rounded-full flex items-center justify-center gap-2 p-4">
+                {state.cardsOnTable.map(({card}, i) => (
                     <CardDisplay key={i} card={card} isSmall={true} />
                 ))}
             </div>
@@ -373,18 +440,17 @@ const TrucoApp = () => {
       
        {/* Action Buttons */}
        <footer className="bg-black/30 backdrop-blur-sm p-2 rounded-lg mt-4 flex justify-center gap-2">
-            {state.actionButtons.type === 'general' && (
+            {state.gameState === 'waiting_for_play' && state.currentTurn === humanPlayerIndex && (
                  <>
-                    <Button>Envido</Button>
-                    <Button onClick={() => dispatch({ type: 'CANTA_TRUCO', payload: { playerId: user!.uid! } })}>Truco</Button>
+                    <Button onClick={() => dispatch({ type: 'PLAYER_CANTA_TRUCO', payload: {playerIndex: humanPlayerIndex} })} disabled={!!state.activeCanto}>Truco</Button>
+                    <Button disabled={state.round !== 1}>Envido</Button>
                     <Button>Irse al Mazo</Button>
                 </>
             )}
-            {state.actionButtons.type === 'truco' && (
-                <>
-                    <Button onClick={() => dispatch({ type: 'RESPONDE_TRUCO', payload: { response: 'quiero' } })}>Quiero</Button>
-                    <Button onClick={() => dispatch({ type: 'RESPONDE_TRUCO', payload: { response: 'no-quiero' } })}>No Quiero</Button>
-                    <Button onClick={() => dispatch({ type: 'RESPONDE_TRUCO', payload: { response: 'retruco' } })}>Retruco</Button>
+             {state.gameState === 'waiting_for_response' && state.currentTurn === humanPlayerIndex && (
+                 <>
+                    <Button>Quiero</Button>
+                    <Button>No Quiero</Button>
                 </>
             )}
        </footer>
@@ -393,24 +459,22 @@ const TrucoApp = () => {
 };
 
 // --- Sub-components ---
-const PlayerDisplay = ({ player, isTurn, onCardPlay }: { player: Player, isTurn: boolean, onCardPlay: (card: CardType, playerId: string) => void }) => {
+const PlayerDisplay = ({ player, isTurn, onCardPlay }: { player: Player, isTurn: boolean, onCardPlay?: (card: CardType) => void }) => {
     return (
-        <div className={cn("bg-black/40 p-2 rounded-lg border-2", isTurn ? "border-yellow-400" : "border-transparent")}>
+        <div className={cn("bg-black/40 p-2 rounded-lg border-2", isTurn ? "border-yellow-400 shadow-yellow-500/50 shadow-lg" : "border-transparent")}>
             <div className="flex items-center gap-2 mb-2">
                 <div className={cn("w-6 h-6 rounded-full flex items-center justify-center font-bold text-sm", player.team === 0 ? "bg-blue-500" : "bg-red-500")}>
                     {player.name.charAt(0)}
                 </div>
                 <p className="font-semibold text-sm">{player.name}</p>
-                 <div className={cn("w-4 h-4 rounded-full text-xs flex items-center justify-center", player.position === 'A' || player.position === 'C' ? 'bg-blue-800' : 'bg-red-800')}>{player.position}</div>
             </div>
-            {player.isHuman && <p className="text-xs text-yellow-300 mb-1">Envido: {player.envidoPoints} pts</p>}
-            <div className="flex justify-center gap-1">
+            <div className="flex justify-center gap-1 min-h-[96px]">
                 {player.cards.map((card, i) => (
                     <CardDisplay 
                         key={i} 
                         card={card} 
-                        isPlayable={player.isHuman && isTurn}
-                        onPlay={() => onCardPlay(card, player.id)}
+                        isPlayable={player.isHuman && isTurn && onCardPlay !== undefined}
+                        onPlay={() => onCardPlay && onCardPlay(card)}
                     />
                 ))}
             </div>
@@ -421,23 +485,30 @@ const PlayerDisplay = ({ player, isTurn, onCardPlay }: { player: Player, isTurn:
 const CardDisplay = ({ card, isPlayable, onPlay, isSmall = false }: { card: CardType, isPlayable?: boolean, onPlay?: () => void, isSmall?: boolean }) => {
   const cardContent = (
     <>
-      <span className="absolute top-1 left-1 text-sm">{card.value}</span>
-      <div className="absolute inset-0 flex items-center justify-center text-2xl">
+      <span className={cn("absolute top-1 left-1", isSmall ? "text-[8px]" : "text-sm")}>{card.value}</span>
+      <div className={cn("absolute inset-0 flex items-center justify-center", isSmall ? "text-lg" : "text-2xl")}>
         {card.suit === 'oro' && '💰'}
         {card.suit === 'copa' && '🍷'}
         {card.suit === 'espada' && '⚔️'}
         {card.suit === 'basto' && '🌲'}
       </div>
-      <span className="absolute bottom-1 right-1 text-sm transform rotate-180">{card.value}</span>
+      <span className={cn("absolute bottom-1 right-1 transform rotate-180", isSmall ? "text-[8px]" : "text-sm")}>{card.value}</span>
     </>
   );
 
   if (card.played) {
     return (
-      <div className={cn("bg-slate-700 rounded-md relative text-slate-500", isSmall ? "w-8 h-12" : "w-12 h-20")}>
+      <div className={cn("bg-slate-700 rounded-md relative text-slate-500", isSmall ? "w-10 h-16" : "w-12 h-20")}>
         {cardContent}
       </div>
     );
+  }
+
+  if (!onPlay) { // Cards for bots or already played
+     return (
+       <div className={cn("bg-slate-800 border-slate-600 border rounded-md relative", isSmall ? "w-10 h-16" : "w-12 h-20")}>
+       </div>
+     );
   }
 
   return (
@@ -446,8 +517,8 @@ const CardDisplay = ({ card, isPlayable, onPlay, isSmall = false }: { card: Card
       disabled={!isPlayable}
       className={cn(
         "bg-white rounded-md relative text-black shadow-md",
-        isSmall ? "w-8 h-12" : "w-12 h-20",
-        isPlayable && "cursor-pointer hover:bg-yellow-200 hover:-translate-y-2 transition-transform"
+        isSmall ? "w-10 h-16" : "w-12 h-20",
+        isPlayable && "cursor-pointer hover:bg-yellow-200 hover:-translate-y-2 transition-transform duration-150"
       )}
     >
       {cardContent}
