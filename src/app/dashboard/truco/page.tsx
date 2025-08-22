@@ -8,6 +8,7 @@ import { db } from '@/lib/firebase';
 import { doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
 // --- Types ---
 type CardType = { id: string; value: number; suit: string; strength: number; played: boolean };
