@@ -435,44 +435,53 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
   useEffect(() => {
     const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-    
-    if (currentPlayer?.isBot && 
-        !gameData.envidoState.active && 
-        !gameData.trucoState.active &&
-        !gameData.gameFinished && 
-        !gameData.isShuffling &&
-        !gameData.isWaitingForBotAction &&
-        !gameData.showRoundResult &&
-        !gameData.showHandResult &&
-        !gameData.showGameResult &&
-        currentPlayer.cards.length > 0) {
-      
+    const shouldBotAct =
+      currentPlayer?.isBot &&
+      !gameData.envidoState.active &&
+      !gameData.trucoState.active &&
+      !gameData.gameFinished &&
+      !gameData.isShuffling &&
+      !gameData.isWaitingForBotAction &&
+      !gameData.showRoundResult &&
+      !gameData.showHandResult &&
+      !gameData.showGameResult &&
+      currentPlayer.cards.length > 0;
+
+    if (shouldBotAct) {
       setGameData((prev: any) => ({ ...prev, isWaitingForBotAction: true }));
-      
+
       const timeoutId = setTimeout(() => {
-        const shouldSingEnvido = gameData.round === 1 && gameData.envidoState.canCant && Math.random() > 0.8;
-        const shouldSingTruco = gameData.trucoState.canCant && gameData.trucoState.level === 0 && Math.random() > 0.9;
-        
+        const shouldSingEnvido =
+          gameData.round === 1 &&
+          gameData.envidoState.canCant &&
+          Math.random() > 0.8;
+        const shouldSingTruco =
+          gameData.trucoState.canCant &&
+          gameData.trucoState.level === 0 &&
+          Math.random() > 0.9;
+
         if (shouldSingEnvido) {
           handleBotEnvido();
         } else if (shouldSingTruco) {
           handleBotTruco();
         } else {
-          const randomCard = currentPlayer.cards[Math.floor(Math.random() * currentPlayer.cards.length)];
+          const randomCard =
+            currentPlayer.cards[Math.floor(Math.random() * currentPlayer.cards.length)];
           playBotCard(randomCard);
         }
       }, 2000 + Math.random() * 3000);
+
       return () => clearTimeout(timeoutId);
     }
   }, [
-    gameData.currentTurn, 
-    gameData.envidoState.active, 
+    gameData.currentTurn,
+    gameData.envidoState.active,
     gameData.trucoState.active,
     gameData.isWaitingForBotAction,
     gameData.showRoundResult,
     gameData.showHandResult,
     gameData.showGameResult,
-    gameData.round
+    gameData.round,
   ]);
 
   const handleBotEnvido = () => {
@@ -1644,5 +1653,3 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 };
 
 export default TrucoApp;
-
-    
