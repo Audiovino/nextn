@@ -3,7 +3,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -215,7 +215,7 @@ function RegisterForm() {
                                     <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
                                 </div>
                                
-                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10" asChild>
+                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" asChild>
                                     <Link href="/login">
                                         ¿Ya tenés cuenta? Ingresá acá
                                     </Link>
