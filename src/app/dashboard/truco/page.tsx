@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { useState, useEffect } from 'react';
@@ -651,7 +652,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     setGameData((prev: any) => ({
       ...prev,
       players,
-      currentRoundCards: [],
       completedRounds: newCompletedRounds,
       currentTurn: nextTurn,
       round: prev.round + 1,
@@ -663,7 +663,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     }));
 
     setTimeout(() => {
-      setGameData((prev: any) => ({ ...prev, showRoundResult: false }));
+      setGameData((prev: any) => ({ ...prev, showRoundResult: false, currentRoundCards: [] }));
       setTimeout(() => {
         checkHandEnd(newCompletedRounds, players);
       }, 1000);
@@ -1548,7 +1548,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
           <PlayerSection player={getPlayerByPosition('right')} position="right" />
         </div>
         
-        {gameData.currentRoundCards.length > 0 && (
+        {gameData.currentRoundCards.length > 0 && gameData.round > 0 && (
           <div className="bg-black/30 backdrop-blur-md rounded-xl p-4 border border-yellow-400/30">
             <div className="text-center text-white mb-3 font-semibold text-lg">Mesa - Ronda {gameData.round}</div>
             <div className="flex justify-center gap-3 flex-wrap">
@@ -1612,4 +1612,3 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
 export default TrucoApp;
 
-    
