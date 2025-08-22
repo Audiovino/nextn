@@ -1,17 +1,27 @@
 // src/context/AuthContext.tsx
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import {
   onAuthStateChanged,
   User,
   signOut as firebaseSignOut,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { useRouter } from "next/navigation";
+
+// SIMULACIÓN DE BASE DE DATOS
+// En una app real, esto estaría en Firebase Firestore o similar.
+const checkUserOnboarding = async (uid: string): Promise<boolean> => {
+    // Simulamos una llamada a la base de datos
+    await new Promise(resolve => setTimeout(resolve, 200)); 
+    const userData = localStorage.getItem(`onboarding_${uid}`);
+    return !!userData;
+};
 
 interface AuthContextType {
   user: User | null;
@@ -20,9 +30,12 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isAuthenticating: boolean;
   authChecked: boolean;
+  onboardingComplete: boolean;
   logout: () => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<any>;
-  signInWithGoogle: () => Promise<any>;
+  signUpWithEmail: (email: string, pass: string) => Promise<any>;
+  signInWithGoogle: (role: 'asesor' | 'encargado') => Promise<any>;
+  completeOnboarding: (data: any) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -33,44 +46,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [onboardingComplete, setOnboardingComplete] = useState(false);
   const router = useRouter();
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
-      if (firebaseUser) {
-        // Al detectar un usuario, leemos el rol guardado en el login
-        const savedRole = localStorage.getItem("userRole");
-        setUserRole(savedRole || 'asesor'); // Default a 'asesor' si no hay nada
-      } else {
-        setUserRole(null);
-      }
-      setAuthChecked(true);
-      setLoading(false);
-      setIsAuthenticating(false);
-    });
-
-    return () => unsubscribe();
-  }, []);
-
-
-  const signInWithGoogle = async () => {
-    if (isAuthenticating) return;
+  
+  const handleUserAuth = useCallback(async (firebaseUser: User | null) => {
+    setUser(firebaseUser);
     
+    if (firebaseUser) {
+      const savedRole = localStorage.getItem("userRole") || 'asesor';
+      setUserRole(savedRole);
+      
+      if (savedRole === 'encargado') {
+        const isOnboarded = await checkUserOnboarding(firebaseUser.uid);
+        setOnboardingComplete(isOnboarded);
+      } else {
+        setOnboardingComplete(true); // Asesores no necesitan onboarding
+      }
+    } else {
+      setUserRole(null);
+      setOnboardingComplete(false);
+    }
+    
+    setAuthChecked(true);
+    setLoading(false);
+    setIsAuthenticating(false);
+  }, []);
+  
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, handleUserAuth);
+    return () => unsubscribe();
+  }, [handleUserAuth]);
+
+
+  const signInWithGoogle = async (role: 'asesor' | 'encargado') => {
+    if (isAuthenticating) return;
     setIsAuthenticating(true);
     const provider = new GoogleAuthProvider();
     provider.addScope("profile");
     provider.addScope("email");
 
     try {
+      localStorage.setItem("userRole", role);
       const result = await signInWithPopup(auth, provider);
-      // Suponemos que el rol se define en la UI de registro/login
-      // y se guarda en localStorage allí.
-      // Por ejemplo, en la página de registro/login, antes de llamar a esta función:
-      // localStorage.setItem("userRole", "asesor");
-      setIsAuthenticating(false);
       return result;
     } catch (error) {
+      localStorage.removeItem("userRole");
       setIsAuthenticating(false);
       throw error;
     }
@@ -80,22 +100,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isAuthenticating) return;
     setIsAuthenticating(true);
     try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password
-      );
-      // Asumimos un rol basado en algún criterio, por ejemplo, el email, o lo seteamos estático.
-      // Aquí, por simplicidad, asumimos 'asesor' pero podría ser dinámico.
-      const role = email.includes("encargado") ? "encargado" : "asesor";
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      // Asumimos que el rol se determina lógicamente (ej. por DB)
+      // Por ahora, lo leemos de localStorage o default.
+      const role = localStorage.getItem("userRole") || 'asesor';
       localStorage.setItem("userRole", role);
-      setUserRole(role);
-      setIsAuthenticating(false);
       return userCredential;
     } catch(error) {
       setIsAuthenticating(false);
       throw error;
     }
+  };
+  
+  const signUpWithEmail = async (email: string, password: string) => {
+    if (isAuthenticating) return;
+    setIsAuthenticating(true);
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        return userCredential;
+    } catch (error) {
+        setIsAuthenticating(false);
+        throw error;
+    }
+  };
+
+  const completeOnboarding = async (data: any) => {
+    if (!user) throw new Error("Usuario no autenticado");
+    // SIMULACIÓN: Guardar en localStorage
+    localStorage.setItem(`onboarding_${user.uid}`, JSON.stringify(data));
+    setOnboardingComplete(true);
   };
 
 
@@ -104,8 +137,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await firebaseSignOut(auth);
       localStorage.removeItem("userRole");
-      setUser(null);
-      setUserRole(null);
       router.push("/login");
     } catch (error) {
       console.error("Error al cerrar sesión:", error);
@@ -121,9 +152,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: !!user && authChecked,
     isAuthenticating,
     authChecked,
+    onboardingComplete,
     logout,
     loginWithEmail,
     signInWithGoogle,
+    signUpWithEmail,
+    completeOnboarding
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

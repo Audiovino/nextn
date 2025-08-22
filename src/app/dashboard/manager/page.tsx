@@ -5,7 +5,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle } from "lucide-react";
+import { PlusCircle, Building, Edit, Trash2, MoreVertical, MessageCircle, AlertTriangle, Loader2 } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -311,23 +311,19 @@ function CreateNoticeDialog({
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
   const router = useRouter();
-  const { user, loading, userRole } = useAuth();
+  const { user, loading, userRole, authChecked, onboardingComplete } = useAuth();
   
   React.useEffect(() => {
-    // Solo redirigir si ya terminó la carga de autenticación
-    if (!loading) {
+    if (!loading && authChecked) {
       if (!user) {
         router.push('/login');
-        return;
-      }
-      
-      // Verificar si el usuario tiene el rol de encargado
-      if (userRole !== 'encargado') {
-         router.push('/dashboard'); // O a una página de no autorizado
-        return;
+      } else if (userRole !== 'encargado') {
+        router.push('/dashboard'); // O a una página de no autorizado
+      } else if (!onboardingComplete) {
+        router.push('/register/welcome');
       }
     }
-  }, [user, loading, userRole, router]);
+  }, [user, loading, authChecked, userRole, onboardingComplete, router]);
 
 
   React.useEffect(() => {
@@ -364,17 +360,17 @@ export default function ManagerDashboard() {
      }
   };
   
-  if (loading) {
+  if (loading || !authChecked || (user && userRole === 'encargado' && !onboardingComplete)) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p>Verificando sesión...</p>
+        <Loader2 className="w-8 h-8 animate-spin" />
+        <p className="ml-2">Verificando información...</p>
       </div>
     )
   }
 
-  // Si no hay usuario o no tiene el rol correcto, no renderizar nada (la redirección se maneja en el useEffect)
-  if (!user || userRole !== 'encargado') {
-    return null;
+  if (!user) {
+    return null; // Redirección manejada en el useEffect
   }
 
   return (
