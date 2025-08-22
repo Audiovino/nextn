@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useReducer, useEffect, useMemo, useCallback, useState } from 'react';
@@ -528,3 +529,5 @@ export default function TrucoApp() {
 
   return <GameTable state={state} dispatch={dispatch} onExit={() => setAppState('lobby')} />;
 };
+
+    
