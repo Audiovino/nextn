@@ -767,12 +767,10 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     const firstPlayer = resetPlayers.find((p: any) => p.id === nextFirstToPlay);
     
     const newGData = {
-      // Keep persistent data
-      ...gameData, 
-      
-      // Reset hand-specific data
+      ...gameData,
+      teams: isFirstHand ? { A: { points: 0, name: 'Nosotros' }, B: { points: 0, name: 'Ellos' } } : gameData.teams,
       players: resetPlayers,
-      hand: gameData.hand + (isFirstHand ? 0 : 1),
+      hand: isFirstHand ? 1 : gameData.hand + 1,
       round: 1,
       currentRoundCards: [],
       completedRounds: [],
@@ -786,8 +784,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       isShuffling: false,
       showRoundResult: false,
       showHandResult: false,
-      showGameResult: isFirstHand ? false : gameData.showGameResult, // Keep game result if already shown
-      gameFinished: isFirstHand ? false : gameData.gameFinished, // Keep game finished state
+      showGameResult: false, 
+      gameFinished: false,
       gameMessage: `Turno de ${firstPlayer?.name || 'Indefinido'}`
     };
 
@@ -796,7 +794,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
           A: { ...gameData.teams.A, points: 0 },
           B: { ...gameData.teams.B, points: 0 }
         };
-        newGData.hand = 1;
     }
 
 
@@ -873,32 +870,34 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     const currentPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
     
     if (response === 'quiero') {
-      const playerTeamA = gameData.players.filter((p: any) => p.team === 'A');
-      const playerTeamB = gameData.players.filter((p: any) => p.team === 'B');
+        addChatMessage(isBotResponse ? 'Bot' : 'Tú', 'Quiero');
+        const playerTeamA = gameData.players.filter((p: any) => p.team === 'A');
+        const playerTeamB = gameData.players.filter((p: any) => p.team === 'B');
       
-      const maxA = Math.max(...playerTeamA.map((p: any) => p.envidoPoints));
-      const maxB = Math.max(...playerTeamB.map((p: any) => p.envidoPoints));
+        const maxA = Math.max(...playerTeamA.map((p: any) => p.envidoPoints));
+        const maxB = Math.max(...playerTeamB.map((p: any) => p.envidoPoints));
       
-      winnerTeam = maxA >= maxB ? 'A' : 'B';
-      pointsToAdd = gameData.envidoState.points;
-      message = `Envido querido. Gana equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (${winnerTeam === 'A' ? maxA : maxB} pts). +${pointsToAdd}`;
+        winnerTeam = maxA >= maxB ? 'A' : 'B';
+        pointsToAdd = gameData.envidoState.points;
+        message = `Envido querido. Gana equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'} (${winnerTeam === 'A' ? maxA : maxB} pts). +${pointsToAdd}`;
 
-    } else if (response === 'real_envido' && !isBotResponse) {
-      handleRealEnvido();
-      return;
-    } else if (response === 'falta_envido' && !isBotResponse) {
-      handleFaltaEnvido();
-      return;
-    } else { // No quiero
+    } else if (response === 'no_quiero') {
+      addChatMessage(isBotResponse ? 'Bot' : 'Tú', 'No quiero');
       winnerTeam = gameData.envidoState.waitingFor === 'A' ? 'B' : 'A';
       pointsToAdd = 1;
       message = `Envido no querido. +${pointsToAdd} para el equipo ${winnerTeam === 'A' ? 'Nosotros' : 'Ellos'}`;
+    } else { // It's a re-raise from the player
+      if (response === 'real_envido') handleRealEnvido();
+      if (response === 'falta_envido') handleFaltaEnvido();
+      return;
     }
     
     if (!winnerTeam) return;
 
     const currentPoints = gameData.teams[winnerTeam].points;
     const newTotalPoints = currentPoints + pointsToAdd;
+    const nextPlayer = gameData.players.find(p => p.id === gameData.currentTurn);
+
 
     const newGData = {
         ...gameData,
@@ -910,7 +909,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
             }
         },
         envidoState: { active: false, currentBid: null, waitingFor: null, points: 0, declaredPoints: {}, canCant: false },
-        gameMessage: `${message}. Turno de ${currentPlayer?.name || 'Indefinido'}`
+        gameMessage: `${message}. Turno de ${nextPlayer?.name || 'Indefinido'}`
     };
     setGameData(newGData);
   };
@@ -1258,7 +1257,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
           <div className="flex gap-1 flex-wrap justify-center">
             <button 
               onClick={() => {
-                addChatMessage('Tú', 'Quiero');
                 handleEnvidoResponse('quiero');
               }}
               className="bg-green-600 hover:bg-green-700 text-white px-3 py-2 rounded-lg transition-all text-xs font-semibold min-w-[70px]"
@@ -1267,7 +1265,6 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
             </button>
             <button 
               onClick={() => {
-                addChatMessage('Tú', 'No quiero');
                 handleEnvidoResponse('no_quiero');
               }}
               className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg transition-all text-xs font-semibold min-w-[70px]"
@@ -1586,3 +1583,4 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
 
 export default TrucoApp;
 
+    
