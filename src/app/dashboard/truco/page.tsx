@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import React, { useReducer, useEffect, useMemo, useCallback } from 'react';
@@ -269,10 +270,10 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 // --- Componentes de UI ---
 const SuitIcon = ({ suit, className }: { suit: Suit; className?: string }) => {
     const suitPaths = {
-        oros: <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z" />, // Círculo
-        copas: <path d="M4 3h16l-1.6 14H5.6L4 3zm4 2v2h8V5H8zm-1 4h10v2H7v-2z" />, // Copa simple
-        espadas: <path d="M12 2l-10 8h2v12h16V10h2L12 2z" />, // Pica
-        bastos: <path d="M12 2a2 2 0 00-2 2v16a2 2 0 104 0V4a2 2 0 00-2-2z" /> // Garrote simple
+        oros: <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16z" />,
+        copas: <path d="M4.33 2.02C3.84 3.3 4.1 5.03 5.04 6.3l.1.13C6.7 8.32 9.22 10 12 10s5.3-1.68 6.86-3.58l.1-.13c.94-1.27 1.2-3 .7-4.28C19.16.73 17.58 0 16 0H8C6.42 0 4.84.73 4.33 2.02zM12 12c-4.42 0-8 2.69-8 6v2a2 2 0 002 2h12a2 2 0 002-2v-2c0-3.31-3.58-6-8-6z"/>,
+        espadas: <path d="M12.59 1.59c-.38-.38-1.02-.38-1.41 0L3.34 9.41c-.5.5-.63 1.24-.34 1.87l6.5 10.99c.39.66 1.29.66 1.68 0l6.5-10.99c.29-.63.16-1.37-.34-1.87L12.59 1.59z"/>,
+        bastos: <path d="M15.46 15.65C13.16 17.54 10.04 18 8 18c-4.42 0-8-3.58-8-8s3.58-8 8-8c1.42 0 2.75.37 3.91 1.02.66.37 1.01 1.15.78 1.87L10.2 13.5c-.32.99.09 2.07.92 2.65l4.34 3.01c.75.52 1.76.36 2.33-.39.72-.96.46-2.31-.53-2.82l-2-1.38zM17 2c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
     };
     const suitColors = {
         oros: "text-yellow-400 fill-current",
