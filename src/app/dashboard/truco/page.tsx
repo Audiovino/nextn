@@ -262,7 +262,9 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       waitingFor: null,
       points: 1,
       canCant: true,
-      lastCaller: null
+      lastCaller: null,
+      accepted: false,
+      turnToRespond: null,
     },
     handWinner: null,
     roundWinner: null,
@@ -525,7 +527,9 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
         waitingFor: waitingTeam,
         points: 2,
         canCant: false,
-        lastCaller: currentPlayer.team
+        lastCaller: currentPlayer.team,
+        accepted: false,
+        turnToRespond: waitingTeam,
       },
       gameMessage: `${currentPlayer.name} cantó Truco - Esperando respuesta`,
       isWaitingForBotAction: false
@@ -843,7 +847,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       currentRoundCards: [],
       completedRounds: [],
       envidoState: { active: false, currentBid: null, waitingFor: null, points: 0, declaredPoints: {}, canCant: true },
-      trucoState: { active: false, level: 0, waitingFor: null, points: 1, canCant: true, lastCaller: null },
+      trucoState: { active: false, level: 0, waitingFor: null, points: 1, canCant: true, lastCaller: null, accepted: false, turnToRespond: null },
       handWinner: null,
       roundWinner: null,
       currentTurn: nextFirstToPlay,
@@ -883,7 +887,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       currentRoundCards: [],
       completedRounds: [],
       envidoState: { active: false, currentBid: null, waitingFor: null, points: 0, declaredPoints: {}, canCant: true },
-      trucoState: { active: false, level: 0, waitingFor: null, points: 1, canCant: true, lastCaller: null },
+      trucoState: { active: false, level: 0, waitingFor: null, points: 1, canCant: true, lastCaller: null, accepted: false, turnToRespond: null },
       handWinner: null,
       roundWinner: null,
       currentTurn: 1,
@@ -1007,7 +1011,8 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
   };
 
   const handleTruco = () => {
-    if (!gameData.trucoState.canCant || gameData.trucoState.level > 0) return;
+    if (gameData.trucoState.accepted && gameData.trucoState.turnToRespond !== 'A') return;
+    if (gameData.trucoState.level > 0) return;
     
     const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
     const waitingTeam = currentPlayer.team === 'A' ? 'B' : 'A';
@@ -1017,54 +1022,62 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
     setGameData((prev: any) => ({
       ...prev,
       trucoState: {
+        ...prev.trucoState,
         active: true,
         level: 1,
         waitingFor: waitingTeam,
         points: 2,
-        canCant: false,
-        lastCaller: currentPlayer.team
+        lastCaller: currentPlayer.team,
+        turnToRespond: waitingTeam,
       },
       gameMessage: 'Truco cantado - Esperando respuesta'
     }));
   };
 
   const handleRetruco = () => {
-    if (!gameData.trucoState.active || gameData.trucoState.level !== 1) return;
+    if (!gameData.trucoState.accepted || gameData.trucoState.turnToRespond !== 'A' || gameData.trucoState.level !== 1) return;
     
     const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-    const callerTeam = currentPlayer ? currentPlayer.team : 'A';
+    const callerTeam = 'A'; // Always player's team for now
+    const waitingTeam = 'B';
     
-    addChatMessage(currentPlayer ? currentPlayer.name : 'Tú', '¡Retruco!');
+    addChatMessage('Tú', '¡Retruco!');
     
     setGameData((prev: any) => ({
       ...prev,
       trucoState: {
         ...prev.trucoState,
+        active: true,
+        accepted: false,
         level: 2,
         points: 3,
-        waitingFor: prev.trucoState.waitingFor === 'A' ? 'B' : 'A',
-        lastCaller: callerTeam
+        waitingFor: waitingTeam,
+        lastCaller: callerTeam,
+        turnToRespond: waitingTeam,
       },
       gameMessage: 'Retruco cantado - Esperando respuesta'
     }));
   };
 
   const handleValeCuatro = () => {
-    if (!gameData.trucoState.active || gameData.trucoState.level !== 2) return;
+    if (!gameData.trucoState.accepted || gameData.trucoState.turnToRespond !== 'A' || gameData.trucoState.level !== 2) return;
     
-    const currentPlayer = gameData.players.find((p: any) => p.id === gameData.currentTurn);
-    const callerTeam = currentPlayer ? currentPlayer.team : 'A';
+    const callerTeam = 'A';
+    const waitingTeam = 'B';
     
-    addChatMessage(currentPlayer ? currentPlayer.name : 'Tú', '¡Vale Cuatro!');
+    addChatMessage('Tú', '¡Vale Cuatro!');
     
     setGameData((prev: any) => ({
       ...prev,
       trucoState: {
         ...prev.trucoState,
+        active: true,
+        accepted: false,
         level: 3,
         points: 4,
-        waitingFor: prev.trucoState.waitingFor === 'A' ? 'B' : 'A',
-        lastCaller: callerTeam
+        waitingFor: waitingTeam,
+        lastCaller: callerTeam,
+        turnToRespond: waitingTeam,
       },
       gameMessage: 'Vale Cuatro cantado - Esperando respuesta'
     }));
@@ -1078,7 +1091,12 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       
       setGameData((prev: any) => ({
         ...prev,
-        trucoState: { ...prev.trucoState, active: false },
+        trucoState: { 
+            ...prev.trucoState, 
+            active: false,
+            accepted: true,
+            turnToRespond: prev.trucoState.lastCaller === 'A' ? 'B' : 'A',
+        },
         gameMessage: `${prev.trucoState.level === 1 ? 'Truco' : prev.trucoState.level === 2 ? 'Retruco' : 'Vale Cuatro'} aceptado`
       }));
     } else if (response === 'retruco') {
@@ -1089,7 +1107,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
       if (respondingPlayer) addChatMessage(respondingPlayer.name, 'No quiero');
       
       const winnerTeam = gameData.trucoState.waitingFor === 'A' ? 'B' : 'A';
-      const pointsToAdd = gameData.trucoState.level === 0 ? 1 : gameData.trucoState.level;
+      const pointsToAdd = gameData.trucoState.level === 0 ? 1 : gameData.trucoState.level === 1 ? 1 : gameData.trucoState.level-1;
       
       setGameData((prev: any) => ({
         ...prev,
@@ -1373,7 +1391,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
             >
               No Quiero
             </button>
-            {gameData.trucoState.level === 1 && gameData.trucoState.lastCaller !== playerTeam && (
+            {gameData.trucoState.level === 1 && (
               <button 
                 onClick={handleRetruco}
                 className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-2 rounded-lg transition-all text-xs font-semibold min-w-[70px]"
@@ -1381,7 +1399,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
                 Retruco
               </button>
             )}
-            {gameData.trucoState.level === 2 && gameData.trucoState.lastCaller === playerTeam && (
+            {gameData.trucoState.level === 2 && (
               <button 
                 onClick={handleValeCuatro}
                 className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg transition-all text-xs font-semibold min-w-[70px]"
@@ -1392,6 +1410,35 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
           </div>
         </div>
       );
+    }
+    
+    // Player can raise the bet
+    if (gameData.trucoState.accepted && gameData.trucoState.turnToRespond === playerTeam) {
+         return (
+            <div className="bg-black/30 backdrop-blur-md rounded-xl p-3 border border-yellow-400/30">
+                <h4 className="text-white font-semibold mb-2 text-center text-sm">
+                    Subir apuesta:
+                </h4>
+                <div className="flex gap-1 flex-wrap justify-center">
+                   {gameData.trucoState.level === 1 && (
+                      <button 
+                        onClick={handleRetruco}
+                        className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-2 rounded-lg transition-all text-xs font-semibold min-w-[70px]"
+                      >
+                        Retruco
+                      </button>
+                    )}
+                    {gameData.trucoState.level === 2 && (
+                      <button 
+                        onClick={handleValeCuatro}
+                        className="bg-purple-600 hover:bg-purple-700 text-white px-3 py-2 rounded-lg transition-all text-xs font-semibold min-w-[70px]"
+                      >
+                        Vale Cuatro
+                      </button>
+                    )}
+                </div>
+            </div>
+         )
     }
 
     return null;
@@ -1510,6 +1557,7 @@ const TrucoGame = ({ onBackToLobby, user }: { onBackToLobby: () => void, user: a
           
           <div className="flex gap-2">
             {gameData.currentTurn === 1 && 
+             !gameData.trucoState.accepted &&
              !gameData.envidoState.active && 
              !gameData.trucoState.active && 
              !gameData.isShuffling && 
