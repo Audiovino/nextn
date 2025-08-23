@@ -15,8 +15,6 @@ const HomePage: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isHeroVisible, setIsHeroVisible] = useState(false);
-  const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsMounted(true);
@@ -24,38 +22,16 @@ const HomePage: React.FC = () => {
 
   // Detectar scroll para efectos del header
   useEffect(() => {
-    if (!isMounted) return;
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 10);
     };
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isMounted]);
-
-  // Intersection Observer para animaciones del hero
-  useEffect(() => {
-    if (!isMounted) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsHeroVisible(entry.isIntersecting),
-      { threshold: 0.1 }
-    );
-    
-    const currentHeroRef = heroRef.current;
-    if (currentHeroRef) {
-      observer.observe(currentHeroRef);
-    }
-    
-    return () => {
-        if (currentHeroRef) {
-            observer.unobserve(currentHeroRef);
-        }
-    };
-  }, [isMounted]);
+  }, []);
 
   // Cerrar menú móvil al hacer scroll
   useEffect(() => {
-    if (!isMounted) return;
     const handleScroll = () => {
       if (isMobileMenuOpen) {
         setIsMobileMenuOpen(false);
@@ -64,7 +40,7 @@ const HomePage: React.FC = () => {
 
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isMobileMenuOpen, isMounted]);
+  }, [isMobileMenuOpen]);
 
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
@@ -142,12 +118,11 @@ const HomePage: React.FC = () => {
 
       {/* Sección Hero con Fondo Responsivo Optimizado */}
       <div 
-        ref={heroRef}
         className="flex-grow flex items-center"
       >
         <div className="container mx-auto px-4 py-16 md:py-20 max-w-7xl">
           <div 
-            className={`max-w-4xl mx-auto text-center text-white fade-in ${isHeroVisible ? 'visible' : ''}`}
+            className="max-w-4xl mx-auto text-center text-white"
           >
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
                Conectando Oportunidades Inmobiliarias
