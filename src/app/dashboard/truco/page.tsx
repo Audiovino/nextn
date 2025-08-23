@@ -275,7 +275,7 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
     
     if (isFaceDown) {
         // Muestra el reverso de la carta
-        const backImageUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2Freverso.png?alt=media&token=1c6b1c8f-3d4f-4f8e-9a2f-3b8c9b2e1b1d";
+        const backImageUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2Freverso.png?alt=media&token=1c6b1c8f-3d4f-4f8e-9a2f-3b8c9b2e1b1d";
         return (
             <div className={cn("w-20 h-28 md:w-24 md:h-36 bg-slate-400 rounded-lg shadow-md", className)}>
                  <Image
@@ -294,7 +294,7 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
 
     // Construye la URL de la imagen de la carta desde Firebase Storage
     const getCardImageUrl = (card: CardType) => {
-        const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2F";
+        const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2F";
         const token = "ca339965-9839-4456-912f-4a378e974252"; // Un token genérico puede funcionar si las reglas son públicas
         const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
         return `${baseUrl}${cardPath}?alt=media&token=${token}`;
@@ -307,7 +307,7 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
         onClick={onPlay} 
         disabled={!isPlayable}
         className={cn(
-          "w-20 h-28 md:w-24 md:h-36 bg-white rounded-lg shadow-lg relative text-gray-800 font-bold border-2 border-slate-300 overflow-hidden",
+          "w-20 h-28 md:w-24 md:h-36 bg-white rounded-lg shadow-lg relative text-gray-800 font-bold border-2 border-slate-300 p-1",
           isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150",
           className
         )}
@@ -315,9 +315,8 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
         <Image
             src={imageUrl}
             alt={`${card.value} de ${card.suit}`}
-            width={96}
-            height={144}
-            className="w-full h-full object-contain"
+            layout="fill"
+            className="object-contain rounded-md"
             unoptimized
         />
       </Comp>
