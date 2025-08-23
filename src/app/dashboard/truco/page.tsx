@@ -1,18 +1,16 @@
 
 "use client";
 
-import React, { useReducer, useEffect, useMemo, useCallback, useState } from 'react';
+import React, { useReducer, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Computer, Loader2, LogIn, Swords, User, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import PlayingCard from '@/components/PlayingCard';
-
+import { cardUrls } from '@/lib/cards'; // Import the static URLs
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'OROS' | 'COPAS' | 'ESPADAS' | 'BASTOS';
@@ -105,9 +103,9 @@ const gameReducer = (state: GameState, action: Action): GameState => {
       const newDealerIndex = (state.dealerIndex + 1) % 4;
       const newManoIndex = (newDealerIndex + 1) % 4;
       return {
-        ...initialState,
+        ...initialState, // Use a fresh initial state
         players: newPlayers,
-        teams: state.teams,
+        teams: state.teams, // Keep scores
         dealerIndex: newDealerIndex,
         manoIndex: newManoIndex,
         currentTurnIndex: newManoIndex,
@@ -161,24 +159,28 @@ const gameReducer = (state: GameState, action: Action): GameState => {
             }
         });
 
-        const roundWinnerTeam = isTie ? 'tie' : state.players[highestPlay.playerIndex].team;
-        const newRoundWinners = [...state.roundWinners, { team: roundWinnerTeam, playerIndex: isTie ? null : highestPlay.playerIndex }];
-
-        const winsTeam0 = newRoundWinners.filter(w => w.team === 0).length;
-        const winsTeam1 = newRoundWinners.filter(w => w.team === 1).length;
-        const ties = newRoundWinners.filter(w => w.team === 'tie').length;
+        const winnerPlayerIndex = isTie ? null : highestPlay.playerIndex;
+        const winnerTeam = isTie ? 'tie' : state.players[highestPlay.playerIndex].team;
+        const newRoundWinners = [...state.roundWinners, { team: winnerTeam, playerIndex: winnerPlayerIndex }];
         
         let handWinner: 0 | 1 | null = null;
-
-        if (winsTeam0 + ties > 1) handWinner = 0;
-        else if (winsTeam1 + ties > 1) handWinner = 1;
-        else if (winsTeam0 === 1 && winsTeam1 === 0 && ties > 0) handWinner = 0;
-        else if (winsTeam1 === 1 && winsTeam0 === 0 && ties > 0) handWinner = 1;
-        else if (newRoundWinners.length === 3) {
-            if (winsTeam0 > winsTeam1) handWinner = 0;
-            else if (winsTeam1 > winsTeam0) handWinner = 1;
-            else handWinner = state.players[state.manoIndex].team;
+        const winsTeam0 = newRoundWinners.filter(w => w.team === 0).length;
+        const winsTeam1 = newRoundWinners.filter(w => w.team === 1).length;
+        
+        if (newRoundWinners.length === 1 && isTie) {
+            // Empate en la primera, gana el que gane la segunda
+        } else if (winsTeam0 >= 2) {
+            handWinner = 0;
+        } else if (winsTeam1 >= 2) {
+            handWinner = 1;
+        } else if (newRoundWinners.length === 3) {
+             handWinner = state.players[state.manoIndex].team; // Gana el mano
+        } else if (winsTeam0 === 1 && winsTeam1 === 1) {
+            // Gana quien ganó la primera
+            const firstRoundWinnerTeam = newRoundWinners[0].team;
+            if(firstRoundWinnerTeam !== 'tie') handWinner = firstRoundWinnerTeam;
         }
+
 
         if (handWinner !== null) {
             const points = state.activeCanto ? state.activeCanto.puntos : 1;
@@ -278,24 +280,42 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 
 // --- Componentes de UI ---
+const PlayingCard = ({ suit, value, isPlayable = false }: { suit: Suit; value: number, isPlayable?: boolean }) => {
+    const cardKey = `${value}-${suit}`;
+    const url = cardUrls[cardKey];
+
+    if (!url) {
+        return (
+            <div className="relative w-20 h-28 md:w-24 md:h-32 flex items-center justify-center bg-red-200 border-2 border-red-500 rounded-lg text-xs text-center text-red-800 p-1">
+                Error: URL no encontrada para {cardKey}
+            </div>
+        );
+    }
+    
+    return (
+        <div className={cn('relative w-20 h-28 md:w-24 md:h-32', isPlayable && 'cursor-pointer hover:-translate-y-2 transition-transform duration-200')}>
+            <img src={url} alt={`${value} de ${suit}`} className="w-full h-full object-contain rounded-md" />
+        </div>
+    );
+};
 
 const CardPlaceholder = () => (
     <div className='w-20 h-28 md:w-24 md:h-32 bg-black/20 rounded-lg border-2 border-white/10'></div>
 );
 
 
-const PlayerDisplay = ({ player, state, onCardPlay, position }: { player: Player; state: GameState; onCardPlay?: (card: CardType) => void; position: 'top' | 'bottom' | 'left' | 'right' }) => {
+const PlayerDisplay = ({ player, state, onCardPlay }: { player: Player; state: GameState; onCardPlay?: (card: CardType) => void; }) => {
     const isMyTurn = state.currentTurnIndex === state.players.findIndex(p => p.id === player.id);
     const isHuman = player.position === 'bottom';
     
     return (
         <div className={cn("absolute flex flex-col items-center gap-1 transition-transform", 
-            position === 'bottom' && "bottom-4 left-1/2 -translate-x-1/2",
-            position === 'top' && "top-4 left-1/2 -translate-x-1/2",
-            position === 'left' && "left-4 top-1/2 -translate-y-1/2",
-            position === 'right' && "right-4 top-1/2 -translate-y-1/2"
+            player.position === 'bottom' && "bottom-4 left-1/2 -translate-x-1/2",
+            player.position === 'top' && "top-4 left-1/2 -translate-x-1/2",
+            player.position === 'left' && "left-4 top-1/2 -translate-y-1/2",
+            player.position === 'right' && "right-4 top-1/2 -translate-y-1/2"
         )}>
-            <div className={cn("flex gap-1", position === 'left' || position === 'right' ? 'flex-col' : 'flex-row')}>
+            <div className={cn("flex gap-1", player.position === 'left' || player.position === 'right' ? 'flex-col' : 'flex-row')}>
                 {Array.from({length: 3}).map((_, i) => 
                     player.cards[i] ? (
                         <div key={player.cards[i].id} 
@@ -319,7 +339,7 @@ const PlayerDisplay = ({ player, state, onCardPlay, position }: { player: Player
 const TableCenter = ({ state }: { state: GameState }) => {
     const getPlayedCard = (position: Player['position']) => {
         const player = state.players.find(p => p.position === position);
-        if (!player) return undefined;
+        if (!player) return null;
         return state.cardsOnTable[state.round]?.[player.id];
     }
 
@@ -372,7 +392,9 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
             }, 1500);
             return () => clearTimeout(timeoutId);
         }
-        if(state.gameState === 'waiting_for_response' && !state.players.find(p => p.id === state.activeCanto?.respondedor)?.isHuman) {
+        
+        const responder = state.players.find(p => p.id === state.activeCanto?.respondedor)
+        if(state.gameState === 'waiting_for_response' && responder && !responder.isHuman) {
             const timeoutId = setTimeout(() => {
                 dispatch({type: 'RESPONSE_CANTO', response: 'quiero'})
             }, 1200);
@@ -389,6 +411,7 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
 
     const humanPlayerIndex = state.players.findIndex(p => p.isHuman);
     const isMyTurn = state.currentTurnIndex === humanPlayerIndex;
+    const isHumanResponder = state.players.find(p => p.id === state.activeCanto?.respondedor)?.isHuman ?? false;
   
   return (
     <div className="w-full h-full bg-[#0f3d23] text-white font-sans flex flex-col p-1 md:p-2 gap-2 overflow-hidden">
@@ -406,18 +429,17 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
 
         {/* Game Table */}
         <div className="flex-grow bg-green-800/80 rounded-lg relative border-4 border-yellow-900/70 p-1 md:p-4">
-            <PlayerDisplay player={state.players.find(p => p.position === 'top')!} state={state} position="top" />
-            <PlayerDisplay player={state.players.find(p => p.position === 'left')!} state={state} position="left" />
-            <PlayerDisplay player={state.players.find(p => p.position === 'right')!} state={state} position="right" />
+            {state.players.map(player => (
+                 <PlayerDisplay 
+                    key={player.id}
+                    player={player} 
+                    state={state} 
+                    onCardPlay={handlePlayCard} 
+                />
+            ))}
             
             <TableCenter state={state} />
 
-            <PlayerDisplay 
-                player={state.players.find(p => p.position === 'bottom')!} 
-                state={state} 
-                position="bottom" 
-                onCardPlay={handlePlayCard} 
-            />
         </div>
 
         {/* Action Area */}
@@ -428,7 +450,7 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
                     <Button size="sm" variant="secondary" disabled={!state.isEnvidoAllowed} onClick={() => dispatch({ type: 'CANTA', cantoType: 'envido', playerIndex: humanPlayerIndex })}>Envido</Button>
                 </>
             )}
-             {state.gameState === 'waiting_for_response' && state.players.find(p => p.id === state.activeCanto?.respondedor)?.isHuman && (
+             {state.gameState === 'waiting_for_response' && isHumanResponder && (
                  <>
                     <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => dispatch({ type: 'RESPONSE_CANTO', response: 'quiero' })}>Quiero</Button>
                     <Button size="sm" variant="destructive" onClick={() => dispatch({ type: 'RESPONSE_CANTO', response: 'no-quiero' })}>No Quiero</Button>
@@ -460,14 +482,13 @@ export default function TrucoApp() {
   const [appState, setAppState] = useState<'lobby' | 'playing'>('lobby');
 
   const initialPlayers: Player[] = useMemo(() => {
-    const humanPlayer = { id: user?.uid || 'player1', name: 'Tú', isHuman: true, team: 0, position: 'bottom' as const, cards: [] };
-    const bot1 = { id: 'bot1', name: 'Carlos', isHuman: false, team: 1, position: 'left' as const, cards: [] };
-    const bot2 = { id: 'bot2', name: 'Ana', isHuman: false, team: 0, position: 'top' as const, cards: [] };
-    const bot3 = { id: 'bot3', name: 'María', isHuman: false, team: 1, position: 'right' as const, cards: [] };
-
+    const humanPlayer = { id: user?.uid || 'player1', name: 'Tú', isHuman: true, team: 0 as const, position: 'bottom' as const, cards: [] };
+    const bot1 = { id: 'bot1', name: 'Carlos', isHuman: false, team: 1 as const, position: 'left' as const, cards: [] };
+    const bot2 = { id: 'bot2', name: 'Ana', isHuman: false, team: 0 as const, position: 'top' as const, cards: [] };
+    const bot3 = { id: 'bot3', name: 'María', isHuman: false, team: 1 as const, position: 'right' as const, cards: [] };
+    // Fixed order based on position
     return [humanPlayer, bot1, bot2, bot3].sort((a,b) => {
         const posOrder = {bottom: 0, left: 1, top: 2, right: 3};
-        // @ts-ignore
         return posOrder[a.position] - posOrder[b.position];
     })
   }, [user]);
@@ -509,14 +530,20 @@ export default function TrucoApp() {
       return null;
   }
   
+  const LobbyPlayingCard = ({ suit, value }: { suit: Suit, value: number }) => {
+    const cardKey = `${value}-${suit}`;
+    const url = cardUrls[cardKey];
+    return url ? <img src={url} alt={`${value} de ${suit}`} className="w-16 h-24 object-contain" /> : null;
+  };
+  
   if (appState === 'lobby') {
     return (
         <div className="flex items-center justify-center h-full p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900">
             <Card className="w-full max-w-md bg-slate-700/50 border-slate-600/80 text-white backdrop-blur-sm shadow-2xl">
                 <CardHeader className="text-center">
                     <div className="flex justify-center items-center gap-2 mb-2">
-                         <PlayingCard suit="OROS" value={1} />
-                         <PlayingCard suit="ESPADAS" value={1} />
+                        <LobbyPlayingCard suit="OROS" value={1} />
+                        <LobbyPlayingCard suit="ESPADAS" value={1} />
                     </div>
                     <CardTitle className="flex items-center justify-center gap-2 text-white text-2xl"><Swords /> Lobby de Truco</CardTitle>
                     <CardDescription className="text-slate-300">¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
