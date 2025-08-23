@@ -274,44 +274,46 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 
 // --- Componentes de UI ---
-const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, className }: { card?: CardType, isPlayable?: boolean, onPlay?: () => void, isFaceDown?: boolean, className?: string }) => {
+const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown }: { card?: CardType, isPlayable?: boolean, onPlay?: () => void, isFaceDown?: boolean }) => {
     const Comp = isPlayable ? 'button' : 'div';
     const backImageUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2Freverso.png?alt=media&token=1c6b1c8f-3d4f-4f8e-9a2f-3b8c9b2e1b1d";
 
-    if (isFaceDown) {
-        return (
-             <div className={cn("w-full h-full relative aspect-[2/3]", className)}>
-                <Image src={backImageUrl} alt="Reverso de la carta" layout="fill" className="object-contain" unoptimized />
-            </div>
-        );
-    }
-    
-    if (!card) return <div className={cn("w-full h-full aspect-[2/3] bg-transparent", className)} />;
-    
-    const getCardImageUrl = (card: CardType) => {
+    const getCardImageUrl = (cardData: CardType) => {
         const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas";
-        const token = "ca339965-9839-4456-912f-4a378e974252"; // Example token, ensure it's correct
-        const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
+        // Estructura: /cartas/oros/oros_1.png
+        const cardPath = `${cardData.suit}%2F${cardData.suit}_${cardData.value}.png`;
+        const token = "ca339965-9839-4456-912f-4a378e974252"; // Este token puede ser genérico o necesitar actualización si cambias reglas de storage
         return `${baseUrl}%2F${cardPath}?alt=media&token=${token}`;
     };
 
-    const imageUrl = getCardImageUrl(card);
+    const imageUrl = isFaceDown ? backImageUrl : (card ? getCardImageUrl(card) : '');
+
+    if (!imageUrl && !card) {
+        return <div className="w-full h-full aspect-[2/3] bg-transparent rounded-lg" />;
+    }
 
     return (
       <Comp 
         onClick={onPlay} 
         disabled={!isPlayable}
         className={cn(
-          "w-full h-full relative aspect-[2/3] bg-white rounded-lg shadow-lg text-gray-800 font-bold border-2 border-slate-300 p-1",
-          isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150",
-          className
+          "relative w-full h-full aspect-[2/3]",
+          isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150"
         )}
       >
-        <Image src={imageUrl} alt={`${card.value} de ${card.suit}`} layout="fill" className="object-contain rounded-md" unoptimized/>
+        <Image 
+            src={imageUrl} 
+            alt={isFaceDown ? 'Reverso de la carta' : (card ? `${card.value} de ${card.suit}` : 'Carta vacía')} 
+            fill
+            className="object-contain"
+            sizes="(max-width: 640px) 15vw, 10vw"
+            unoptimized // Importante para que Firebase Storage funcione bien con Next/Image
+        />
       </Comp>
     );
 });
 CardDisplay.displayName = 'CardDisplay';
+
 
 const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: React.Dispatch<Action>, onExit: () => void }) => {
     useEffect(() => {
@@ -393,13 +395,13 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
 
             {/* Table Center */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                 <div className="w-4/5 h-3/5 bg-green-900/50 rounded-full border-2 border-yellow-800/50 flex items-center justify-center gap-2 md:gap-4">
-                     <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('left'), state.round)} /></div>
-                     <div className="flex flex-col gap-2">
-                        <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('top'), state.round)} /></div>
-                        <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('bottom'), state.round)} /></div>
+                 <div className="w-4/5 h-3/5 bg-green-900/50 rounded-full border-2 border-yellow-800/50 flex items-center justify-center gap-2 md:gap-4 p-4">
+                     <div className="w-1/4 h-full"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('left'), state.round)} /></div>
+                     <div className="w-1/4 h-full flex flex-col justify-center items-center gap-4">
+                        <div className="w-full h-1/2"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('top'), state.round)} /></div>
+                        <div className="w-full h-1/2"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('bottom'), state.round)} /></div>
                      </div>
-                      <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('right'), state.round)} /></div>
+                      <div className="w-1/4 h-full"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('right'), state.round)} /></div>
                  </div>
             </div>
 
@@ -522,22 +524,22 @@ export default function TrucoApp() {
   if (appState === 'lobby') {
     return (
         <div className="flex items-center justify-center h-full p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900">
-            <Card className="w-full max-w-md bg-slate-200/90 border-slate-300">
+            <Card className="w-full max-w-md bg-slate-800/60 border-slate-700 text-white backdrop-blur-sm">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-slate-800"><Swords /> Lobby de Truco</CardTitle>
-                    <CardDescription className="text-slate-600">Elegí una opción para empezar a jugar.</CardDescription>
+                    <CardTitle className="flex items-center gap-2 text-white"><Swords /> Lobby de Truco</CardTitle>
+                    <CardDescription className="text-slate-400">Elegí una opción para empezar a jugar.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={() => { /* Lógica para crear sala */ }}>
                         <Plus className="mr-2 h-4 w-4" /> Crear Sala Multijugador
                     </Button>
                     <div className="flex items-center gap-2">
-                        <Input placeholder="Código de la sala" className="flex-1 bg-white border-slate-300 text-slate-800" />
-                        <Button variant="outline" className="bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+                        <Input placeholder="Código de la sala" className="flex-1 bg-slate-900/70 border-slate-600 text-white" />
+                        <Button variant="outline" className="bg-white/10 border-slate-600 hover:bg-white/20">
                             <LogIn className="mr-2 h-4 w-4" /> Unirse
                         </Button>
                     </div>
-                    <Button variant="secondary" className="w-full bg-green-600 hover:bg-green-700" onClick={() => setAppState('playing')}>
+                    <Button variant="secondary" className="w-full bg-green-600 hover:bg-green-700 text-white" onClick={() => setAppState('playing')}>
                         <Computer className="mr-2 h-4 w-4" /> Jugar contra la Máquina
                     </Button>
                 </CardContent>
