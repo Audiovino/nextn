@@ -10,13 +10,16 @@ import { Computer, Loader2, LogIn, Swords, User, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { cardUrls } from '@/lib/cards'; // Import the static URLs
+import { cards as allCards } from '@/lib/cards'; 
+import Image from 'next/image';
 
 // --- Tipos de Datos y Constantes ---
-type Suit = 'OROS' | 'COPAS' | 'ESPADAS' | 'BASTOS';
+type Suit = 'o' | 'c' | 'e' | 'b';
 
 type CardType = {
   id: string;
+  name: string;
+  image: string;
   value: number;
   suit: Suit;
   strength: number;
@@ -69,28 +72,30 @@ type Action =
   | { type: 'SET_GAME_MESSAGE'; message: string };
 
 const cardStrengths: { [key: string]: number } = {
-  '1-ESPADAS': 14, '1-BASTOS': 13, '7-ESPADAS': 12, '7-OROS': 11,
-  '3-ESPADAS': 10, '3-BASTOS': 10, '3-OROS': 10, '3-COPAS': 10,
-  '2-ESPADAS': 9, '2-BASTOS': 9, '2-OROS': 9, '2-COPAS': 9,
-  '1-OROS': 8, '1-COPAS': 8,
-  '12-ESPADAS': 7, '12-BASTOS': 7, '12-OROS': 7, '12-COPAS': 7,
-  '11-ESPADAS': 6, '11-BASTOS': 6, '11-OROS': 6, '11-COPAS': 6,
-  '10-ESPADAS': 5, '10-BASTOS': 5, '10-OROS': 5, '10-COPAS': 5,
-  '7-BASTOS': 4, '7-COPAS': 4,
-  '6-ESPADAS': 3, '6-BASTOS': 3, '6-OROS': 3, '6-COPAS': 3,
-  '5-ESPADAS': 2, '5-BASTOS': 2, '5-OROS': 2, '5-COPAS': 2,
-  '4-ESPADAS': 1, '4-BASTOS': 1, '4-OROS': 1, '4-COPAS': 1,
+  '1e': 14, '1b': 13, '7e': 12, '7o': 11,
+  '3e': 10, '3b': 10, '3o': 10, '3c': 10,
+  '2e': 9, '2b': 9, '2o': 9, '2c': 9,
+  '1o': 8, '1c': 8,
+  '12e': 7, '12b': 7, '12o': 7, '12c': 7,
+  '11e': 6, '11b': 6, '11o': 6, '11c': 6,
+  '10e': 5, '10b': 5, '10o': 5, '10c': 5,
+  '7b': 4, '7c': 4,
+  '6e': 3, '6b': 3, '6o': 3, '6c': 3,
+  '5e': 2, '5b': 2, '5o': 2, '5c': 2,
+  '4e': 1, '4b': 1, '4o': 1, '4c': 1,
 };
 
 const createDeck = (): CardType[] => {
-    const SUITS: Suit[] = ['OROS', 'COPAS', 'ESPADAS', 'BASTOS'];
-    const VALUES = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
-    return SUITS.flatMap(suit =>
-        VALUES.map(value => {
-            const id = `${value}-${suit}`;
-            return { id, value, suit, strength: cardStrengths[id] || 0 };
-        })
-    );
+    return allCards.map(card => {
+        const value = parseInt(card.id.replace(/[a-z]/, ''));
+        const suit = card.id.slice(-1) as Suit;
+        return {
+            ...card,
+            value,
+            suit,
+            strength: cardStrengths[card.id] || 0,
+        };
+    });
 };
 
 
@@ -103,9 +108,9 @@ const gameReducer = (state: GameState, action: Action): GameState => {
       const newDealerIndex = (state.dealerIndex + 1) % 4;
       const newManoIndex = (newDealerIndex + 1) % 4;
       return {
-        ...initialState, // Use a fresh initial state
+        ...initialState, 
         players: newPlayers,
-        teams: state.teams, // Keep scores
+        teams: state.teams, 
         dealerIndex: newDealerIndex,
         manoIndex: newManoIndex,
         currentTurnIndex: newManoIndex,
@@ -137,7 +142,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
             currentTurnIndex: isRoundComplete ? state.currentTurnIndex : (state.currentTurnIndex + 1) % 4,
             gameState: isRoundComplete ? 'round_end' : 'waiting_for_play',
             isEnvidoAllowed: state.round > 1 ? false : state.isEnvidoAllowed,
-            gameMessage: `${newPlayers[playerIndex].name} jugó ${card.value} de ${card.suit}.`,
+            gameMessage: `${newPlayers[playerIndex].name} jugó ${card.name}.`,
         };
     }
     
@@ -160,7 +165,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
         });
 
         const winnerPlayerIndex = isTie ? null : highestPlay.playerIndex;
-        const winnerTeam = isTie ? 'tie' : state.players[highestPlay.playerIndex].team;
+        const winnerTeam = isTie ? 'tie' : (winnerPlayerIndex !== null ? state.players[winnerPlayerIndex].team : 'tie');
         const newRoundWinners = [...state.roundWinners, { team: winnerTeam, playerIndex: winnerPlayerIndex }];
         
         let handWinner: 0 | 1 | null = null;
@@ -280,21 +285,14 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 
 // --- Componentes de UI ---
-const PlayingCard = ({ suit, value, isPlayable = false }: { suit: Suit; value: number, isPlayable?: boolean }) => {
-    const cardKey = `${value}-${suit}`;
-    const url = cardUrls[cardKey];
-
-    if (!url) {
-        return (
-            <div className="relative w-20 h-28 md:w-24 md:h-32 flex items-center justify-center bg-red-200 border-2 border-red-500 rounded-lg text-xs text-center text-red-800 p-1">
-                Error: URL no encontrada para {cardKey}
-            </div>
-        );
+const PlayingCard = ({ card, isPlayable = false }: { card?: CardType; isPlayable?: boolean; }) => {
+    if (!card) {
+        return <div className='w-20 h-28 md:w-24 md:h-32 bg-black/20 rounded-lg border-2 border-white/10'></div>;
     }
     
     return (
         <div className={cn('relative w-20 h-28 md:w-24 md:h-32', isPlayable && 'cursor-pointer hover:-translate-y-2 transition-transform duration-200')}>
-            <img src={url} alt={`${value} de ${suit}`} className="w-full h-full object-contain rounded-md" />
+            <Image src={card.image} alt={card.name} layout="fill" objectFit="contain" className="rounded-md" />
         </div>
     );
 };
@@ -317,16 +315,12 @@ const PlayerDisplay = ({ player, state, onCardPlay }: { player: Player; state: G
         )}>
             <div className={cn("flex gap-1", player.position === 'left' || player.position === 'right' ? 'flex-col' : 'flex-row')}>
                 {Array.from({length: 3}).map((_, i) => 
-                    player.cards[i] ? (
-                        <div key={player.cards[i].id} 
-                            onClick={() => isMyTurn && isHuman && state.gameState === 'waiting_for_play' && onCardPlay && onCardPlay(player.cards[i])}>
-                           <PlayingCard 
-                                suit={player.cards[i].suit} 
-                                value={player.cards[i].value} 
-                                isPlayable={isMyTurn && isHuman && state.gameState === 'waiting_for_play'}
-                            />
-                        </div>
-                    ) : <CardPlaceholder key={i} />
+                    <div key={i} onClick={() => player.cards[i] && isMyTurn && isHuman && state.gameState === 'waiting_for_play' && onCardPlay && onCardPlay(player.cards[i])}>
+                        <PlayingCard 
+                            card={player.cards[i]}
+                            isPlayable={isMyTurn && isHuman && state.gameState === 'waiting_for_play'}
+                        />
+                    </div>
                 )}
             </div>
             <div className={cn("mt-1 px-3 py-0.5 rounded-full text-sm font-semibold", isMyTurn ? "bg-yellow-400 text-black" : "bg-black/50 text-white")}>
@@ -348,16 +342,16 @@ const TableCenter = ({ state }: { state: GameState }) => {
             <div className="w-[60%] h-[75%] bg-green-900/60 rounded-[50%] border-4 border-yellow-900/50 flex items-center justify-center shadow-2xl">
                  <div className="w-full h-full relative">
                     <div className="absolute top-4 left-1/2 -translate-x-1/2">
-                        {getPlayedCard('top') ? <PlayingCard suit={getPlayedCard('top')!.suit} value={getPlayedCard('top')!.value} /> : <CardPlaceholder />}
+                        <PlayingCard card={getPlayedCard('top')} />
                     </div>
                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
-                        {getPlayedCard('bottom') ? <PlayingCard suit={getPlayedCard('bottom')!.suit} value={getPlayedCard('bottom')!.value} /> : <CardPlaceholder />}
+                        <PlayingCard card={getPlayedCard('bottom')} />
                     </div>
                      <div className="absolute left-4 top-1/2 -translate-y-1/2">
-                        {getPlayedCard('left') ? <PlayingCard suit={getPlayedCard('left')!.suit} value={getPlayedCard('left')!.value} /> : <CardPlaceholder />}
+                        <PlayingCard card={getPlayedCard('left')} />
                     </div>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                        {getPlayedCard('right') ? <PlayingCard suit={getPlayedCard('right')!.suit} value={getPlayedCard('right')!.value} /> : <CardPlaceholder />}
+                        <PlayingCard card={getPlayedCard('right')} />
                     </div>
                  </div>
             </div>
@@ -530,10 +524,10 @@ export default function TrucoApp() {
       return null;
   }
   
-  const LobbyPlayingCard = ({ suit, value }: { suit: Suit, value: number }) => {
-    const cardKey = `${value}-${suit}`;
-    const url = cardUrls[cardKey];
-    return url ? <img src={url} alt={`${value} de ${suit}`} className="w-16 h-24 object-contain" /> : null;
+  const LobbyPlayingCard = ({ cardId }: { cardId: string }) => {
+    const card = allCards.find(c => c.id === cardId);
+    if (!card) return null;
+    return <Image src={card.image} alt={card.name} width={64} height={90} objectFit="contain" />;
   };
   
   if (appState === 'lobby') {
@@ -542,8 +536,8 @@ export default function TrucoApp() {
             <Card className="w-full max-w-md bg-slate-700/50 border-slate-600/80 text-white backdrop-blur-sm shadow-2xl">
                 <CardHeader className="text-center">
                     <div className="flex justify-center items-center gap-2 mb-2">
-                        <LobbyPlayingCard suit="OROS" value={1} />
-                        <LobbyPlayingCard suit="ESPADAS" value={1} />
+                        <LobbyPlayingCard cardId="1o" />
+                        <LobbyPlayingCard cardId="1e" />
                     </div>
                     <CardTitle className="flex items-center justify-center gap-2 text-white text-2xl"><Swords /> Lobby de Truco</CardTitle>
                     <CardDescription className="text-slate-300">¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
