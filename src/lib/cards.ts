@@ -1,9 +1,9 @@
 // src/lib/cards.ts
 
 // Este archivo contiene los links públicos de las cartas en Firebase Storage
-// IMPORTANTE: Asegúrate de que las reglas de Storage permitan leer (allow read: if true; para pruebas)
+// IMPORTANTE: Asegúrate de que las reglas de Storage permitan leer (allow read: if true;)
 
-const BASE_URL = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o";
+const BASE_URL = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o";
 
 export const allCards = [
   // BASTOS
