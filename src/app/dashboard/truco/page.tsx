@@ -515,8 +515,8 @@ export default function TrucoApp() {
             <Card className="w-full max-w-md bg-slate-700/50 border-slate-600/80 text-white backdrop-blur-sm shadow-2xl">
                 <CardHeader className="text-center">
                     <div className="flex justify-center items-center gap-2 mb-2">
-                         <PlayingCard suit="OROS" value={1} isPlayable={false} />
-                         <PlayingCard suit="ESPADAS" value={1} isPlayable={false} />
+                         <PlayingCard suit="OROS" value={1} />
+                         <PlayingCard suit="ESPADAS" value={1} />
                     </div>
                     <CardTitle className="flex items-center justify-center gap-2 text-white text-2xl"><Swords /> Lobby de Truco</CardTitle>
                     <CardDescription className="text-slate-300">¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
@@ -552,5 +552,3 @@ export default function TrucoApp() {
 
   return <GameTable state={state} dispatch={dispatch} onExit={() => setAppState('lobby')} />;
 };
-
-    
