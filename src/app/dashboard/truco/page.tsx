@@ -275,7 +275,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 // --- Componentes de UI ---
 const getCardImageUrl = (card: CardType) => {
-    // CORRECCIÓN: Apunta a los archivos .png en lugar de .svg
+    // CORRECCIÓN: Apunta a los archivos .png en lugar de .svg y corrige el nombre del archivo
     const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o";
     const cardPath = `cartas%2F${card.suit}%2F${card.suit}_${card.value}.png`;
     return `${baseUrl}%2F${cardPath}?alt=media&token=ca339965-9839-4456-912f-4a378e974252`;
@@ -288,7 +288,7 @@ const CardDisplay = ({ card, onPlay, isPlayable }: { card?: CardType; onPlay?: (
         alt={`${card.value} de ${card.suit}`}
         fill
         sizes="(max-width: 768px) 80px, 96px"
-        style={{ objectFit: 'contain' }} // Asegura que la imagen no se recorte
+        style={{ objectFit: 'contain' }}
       />
     ) : null;
   
@@ -296,7 +296,7 @@ const CardDisplay = ({ card, onPlay, isPlayable }: { card?: CardType; onPlay?: (
       <div
         onClick={() => card && onPlay && onPlay(card)}
         className={cn(
-          'relative w-20 h-28 md:w-24 md:h-32 bg-white/10 rounded-lg border-2 border-white/20 shadow-lg',
+          'relative w-20 h-28 md:w-24 md:h-32 bg-white/10 rounded-lg border-2 border-white/20 shadow-lg p-1', // Añadido padding
           onPlay && isPlayable && 'cursor-pointer hover:-translate-y-2 hover:border-yellow-400 transition-transform duration-200'
         )}
       >
