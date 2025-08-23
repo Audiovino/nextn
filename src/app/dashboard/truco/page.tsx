@@ -4,30 +4,66 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Swords, Users, Bot, VenetianMask } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Swords, Users, Bot, VenetianMask, Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import { createRoom, createAiRoom } from '@/lib/truco-logic';
+import { useAuth } from '@/context/AuthContext';
 
-// Componente para el Lobby
+
 function TrucoLobby() {
   const [roomId, setRoomId] = useState('');
+  const [isLoading, setIsLoading] = useState<null | 'create' | 'join' | 'ai'>(null);
+  const router = useRouter();
+  const { toast } = useToast();
+  const { user } = useAuth();
 
-  const handleCreateRoom = () => {
-    // Lógica para crear una sala (p.ej. con Firebase)
-    alert("Funcionalidad 'Crear Sala' no implementada todavía.");
+  const handleCreateRoom = async () => {
+    if (!user) {
+      toast({ variant: 'destructive', title: "Error", description: "Debes iniciar sesión para crear una sala." });
+      return;
+    }
+    setIsLoading('create');
+    try {
+      const newRoomId = await createRoom(user.uid, user.displayName || 'Jugador');
+      toast({ title: "Sala creada", description: `¡Sala ${newRoomId} creada! Redirigiendo...` });
+      router.push(`/dashboard/truco/${newRoomId}`);
+    } catch (error) {
+      console.error(error);
+      toast({ variant: 'destructive', title: "Error", description: "No se pudo crear la sala." });
+      setIsLoading(null);
+    }
   };
 
   const handleJoinRoom = () => {
     if (!roomId) {
-      alert("Por favor, ingresa un ID de sala.");
+      toast({ variant: 'destructive', title: "Error", description: "Por favor, ingresa un ID de sala." });
       return;
     }
-    // Lógica para unirse a una sala
-    alert(`Intentando unirse a la sala: ${roomId}`);
+    if (!user) {
+        toast({ variant: 'destructive', title: "Error", description: "Debes iniciar sesión para unirte a una sala." });
+        return;
+    }
+    setIsLoading('join');
+    // For now, just redirects. Logic to check room existence would be in the room page.
+    router.push(`/dashboard/truco/${roomId}`);
   };
 
-  const handlePlayAI = () => {
-    // Lógica para iniciar una partida contra la IA
-    alert("Funcionalidad 'Jugar contra la Máquina' no implementada todavía.");
+  const handlePlayAI = async () => {
+    if (!user) {
+      toast({ variant: 'destructive', title: "Error", description: "Debes iniciar sesión para jugar." });
+      return;
+    }
+    setIsLoading('ai');
+    try {
+      const newRoomId = await createAiRoom(user.uid, user.displayName || 'Jugador');
+      toast({ title: "Sala vs. IA creada", description: "¡Mucha suerte! Redirigiendo..." });
+      router.push(`/dashboard/truco/${newRoomId}`);
+    } catch (error) {
+       console.error(error);
+      toast({ variant: 'destructive', title: "Error", description: "No se pudo crear la sala contra la IA." });
+      setIsLoading(null);
+    }
   };
 
   return (
@@ -45,9 +81,10 @@ function TrucoLobby() {
             <CardContent className="space-y-6 p-6">
                 <Button
                     onClick={handleCreateRoom}
+                    disabled={!!isLoading}
                     className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground flex items-center justify-center gap-3"
                 >
-                    <Users className="h-5 w-5" />
+                    {isLoading === 'create' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Users className="h-5 w-5" />}
                     Crear Sala Multijugador
                 </Button>
 
@@ -57,14 +94,16 @@ function TrucoLobby() {
                         placeholder="Ingresar ID de sala..."
                         value={roomId}
                         onChange={(e) => setRoomId(e.target.value)}
+                        disabled={!!isLoading}
                         className="flex-grow bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-400"
                     />
                     <Button
                         onClick={handleJoinRoom}
                         variant="outline"
+                        disabled={!!isLoading}
                         className="w-full sm:w-auto shrink-0 text-white border-white/40 hover:bg-white/10 hover:text-white"
                     >
-                        Unirse
+                         {isLoading === 'join' ? <Loader2 className="h-5 w-5 animate-spin" /> : "Unirse"}
                     </Button>
                 </div>
                 
@@ -82,9 +121,10 @@ function TrucoLobby() {
                 <Button
                     onClick={handlePlayAI}
                     variant="secondary"
+                    disabled={!!isLoading}
                     className="w-full py-6 text-base bg-emerald-600/80 hover:bg-emerald-600/90 text-white flex items-center justify-center gap-3"
                 >
-                    <Bot className="h-5 w-5" />
+                    {isLoading === 'ai' ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bot className="h-5 w-5" />}
                     Jugar contra la Máquina
                 </Button>
             </CardContent>

@@ -1,103 +1,107 @@
-// trucoGameLogicFirebase.ts
+// src/lib/truco-logic.ts
+import { db } from './firebase';
+import { doc, setDoc, serverTimestamp, collection, addDoc } from 'firebase/firestore';
+import { allCards } from './cards';
 
-import { db } from './firebase'; // Asegurate de tener tu config de Firebase aquí
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+type Player = {
+  id: string;
+  name: string;
+  isBot: boolean;
+};
 
-// JUGADORES y ESTADO
-const jugadores = ["jugador1", "jugador2", "jugador3", "jugador4"];
-const totalRounds = 3;
+type GameState = {
+  players: Player[];
+  playerOrder: string[];
+  hands: { [key: string]: any[] };
+  turn: string;
+  dealer: string;
+  scores: {
+    nosotros: number;
+    ellos: number;
+  };
+  currentRound: number;
+  roundHistory: any[];
+  envido: {
+    active: boolean;
+    cantadoPor: string | null;
+    puntos: number;
+    responses: any;
+  };
+  truco: {
+    level: 'truco' | 'retruco' | 'vale4' | null;
+    cantadoPor: string | null;
+    responses: any;
+  };
+  status: 'waiting' | 'playing' | 'ended';
+  createdAt: any;
+};
 
-// JUEGA UNA CARTA
-export async function playCard(jugador: string, carta: string, salaId: string) {
-  const partidaRef = doc(db, 'partidas', salaId);
-  const partidaSnap = await getDoc(partidaRef);
+function shuffle(array: any[]) {
+  let currentIndex = array.length, randomIndex;
+  while (currentIndex !== 0) {
+    randomIndex = Math.floor(Math.random() * currentIndex);
+    currentIndex--;
+    [array[currentIndex], array[randomIndex]] = [
+      array[randomIndex], array[currentIndex]];
+  }
+  return array;
+}
 
-  if (!partidaSnap.exists()) return console.error("❌ Sala no encontrada");
+export async function createRoom(userId: string, userName: string): Promise<string> {
+  const newRoomRef = doc(collection(db, "trucoRooms"));
+  
+  const initialPlayer: Player = { id: userId, name: userName, isBot: false };
 
-  let data = partidaSnap.data();
-  let currentRound = data.currentRound ?? 0;
-  let jugadas = data.jugadas ?? {};
-
-  if (!jugadas[jugador]) jugadas[jugador] = [];
-
-  // Si ya jugó en esta ronda, no hace nada
-  if (jugadas[jugador].length > currentRound) {
-      console.warn(`${jugador} ya jugó en la ronda ${currentRound + 1}`);
-      return;
+  const initialState: Partial<GameState> = {
+    players: [initialPlayer],
+    status: 'waiting',
+    createdAt: serverTimestamp(),
+    scores: { nosotros: 0, ellos: 0 },
   };
 
-  // Agrega la carta
-  jugadas[jugador][currentRound] = carta;
+  await setDoc(newRoomRef, initialState);
 
-  await updateDoc(partidaRef, {
-    jugadas,
-  });
-
-  // Verifica si todos jugaron esta ronda
-  if (todosJugaronEstaRonda(jugadas, currentRound)) {
-    if (currentRound < totalRounds - 1) {
-      console.log(`✅ Fin de la ronda ${currentRound + 1}`);
-      setTimeout(async () => {
-        await updateDoc(partidaRef, {
-          currentRound: currentRound + 1
-        });
-        console.log(`➡️ Pasando a ronda ${currentRound + 2}`);
-      }, 2000); // Pausa de 2s antes de la siguiente ronda
-    } else {
-        // Si es la última ronda, termina la mano
-        console.log("✅ Fin de la última ronda.");
-        endHand(salaId);
-    }
-  }
+  return newRoomRef.id;
 }
 
-// FUNCIONES AUXILIARES
 
-function todosJugaronEstaRonda(jugadas: Record<string, string[]>, ronda: number): boolean {
-  return jugadores.every(j =>
-    jugadas[j] && jugadas[j][ronda]
-  );
-}
-
-export async function endHand(salaId: string) {
-  console.log("...Calculando puntos y reiniciando mano...");
-  const partidaRef = doc(db, 'partidas', salaId);
+export async function createAiRoom(userId: string, userName: string): Promise<string> {
+  const newRoomRef = doc(collection(db, "trucoRooms"));
   
-  // Simular lógica de puntaje, luego reiniciar
-  setTimeout(async () => {
-    let nuevasCartas = repartirCartasSimuladas();
-    
-    const initialJugadas: Record<string, string[]> = {};
-    jugadores.forEach(j => {
-        initialJugadas[j] = [];
-    })
+  const players: Player[] = [
+    { id: userId, name: userName, isBot: false }, // Player
+    { id: 'bot2', name: 'Bot Compañero', isBot: true },
+    { id: 'bot1', name: 'Bot Oponente 1', isBot: true },
+    { id: 'bot3', name: 'Bot Oponente 2', isBot: true },
+  ];
 
-    let nuevoEstado = {
-      currentRound: 0,
-      jugadas: initialJugadas,
-      cartas: nuevasCartas,
-      scores: {nosotros: 0, ellos: 0},
-      handWinner: null,
-      message: "Nueva mano. ¡Hagan sus apuestas!",
-      turn: 'jugador1'
-    };
+  const playerOrder = [userId, 'bot1', 'bot2', 'bot3'];
+  const dealer = playerOrder[playerOrder.length - 1];
+  
+  const deck = shuffle([...allCards.filter(c => !['8','9'].some(n => c.id.includes(n)))]);
+  const hands = {
+      [userId]: deck.splice(0, 3),
+      'bot1': deck.splice(0, 3),
+      'bot2': deck.splice(0, 3),
+      'bot3': deck.splice(0, 3),
+  }
 
-    await setDoc(partidaRef, nuevoEstado);
-    console.log("🃏 Mano reiniciada y nuevas cartas repartidas para la sala:", salaId);
-  }, 2000); // Pausa de 2s antes de reiniciar
-}
+  const initialState: GameState = {
+    players,
+    playerOrder,
+    hands,
+    turn: playerOrder[0], // Starts with the player
+    dealer,
+    scores: { nosotros: 0, ellos: 0 },
+    currentRound: 0,
+    roundHistory: [],
+    envido: { active: false, cantadoPor: null, puntos: 0, responses: {} },
+    truco: { level: null, cantadoPor: null, responses: {} },
+    status: 'playing',
+    createdAt: serverTimestamp(),
+  };
 
-function repartirCartasSimuladas(): Record<string, string[]> {
-  // Lógica de reparto simulada y simplificada
-   const suits = ['espadas', 'bastos', 'oros', 'copas'];
-   const numbers = ['1', '2', '3', '4', '5', '6', '7', '10', '11', '12'];
-   const deck = suits.flatMap(suit => numbers.map(num => `${num} de ${suit}`));
-   deck.sort(() => Math.random() - 0.5); // Mezclar
+  await setDoc(newRoomRef, initialState);
 
-   const hands: Record<string, string[]> = {};
-   jugadores.forEach(jugador => {
-       hands[jugador] = deck.splice(0, 3);
-   });
-
-  return hands;
+  return newRoomRef.id;
 }
