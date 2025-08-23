@@ -120,27 +120,27 @@ const SectionButton = ({ sectionId, currentSection, setSection, icon: Icon, chil
 
 const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePrediction }: { match: any, prediction: any, onPredictionChange: (matchId: string, team: 'home' | 'away', value: string) => void, onSavePrediction: (matchId: string) => void }) => {
     const isSaved = !!prediction?.saved;
-    const isDisabled = false; 
+    const isDisabled = false; // Aquí puedes añadir lógica para deshabilitar si el partido ya empezó
 
     return (
-        <div className="bg-gradient-to-br from-slate-700 via-slate-800 to-slate-900 rounded-lg shadow-lg p-4 text-white border border-slate-600">
-            <div className="grid grid-cols-3 items-center gap-2 mb-3 text-center">
-                <div>
-                    <div className="font-bold text-lg">{match.homeShort}</div>
-                    <div className="text-xs text-slate-400 truncate">{getTeamDisplayName(match.homeTeam)}</div>
+        <div className="bg-slate-200/90 rounded-lg p-3 text-slate-800 border border-slate-300/70 space-y-3">
+            <div className="grid grid-cols-3 items-center gap-2 text-center">
+                <div className="flex flex-col items-center">
+                    <div className="font-bold text-lg text-blue-700">{match.homeShort}</div>
+                    <div className="text-xs text-slate-500 truncate w-20">{getTeamDisplayName(match.homeTeam)}</div>
                 </div>
-                <div className="text-2xl font-bold text-slate-400">VS</div>
-                <div>
-                    <div className="font-bold text-lg">{match.awayShort}</div>
-                    <div className="text-xs text-slate-400 truncate">{getTeamDisplayName(match.awayTeam)}</div>
+                <div className="text-xl font-bold text-slate-400">VS</div>
+                <div className="flex flex-col items-center">
+                    <div className="font-bold text-lg text-red-700">{match.awayShort}</div>
+                    <div className="text-xs text-slate-500 truncate w-20">{getTeamDisplayName(match.awayTeam)}</div>
                 </div>
             </div>
              <div className="flex items-center justify-center space-x-2">
                 <Input
                     type="number"
                     className={cn(
-                        "w-16 h-12 text-center text-xl font-bold rounded-md bg-slate-900/50 border-slate-500 placeholder-slate-400 focus:ring-2 focus:ring-yellow-500",
-                         isSaved && "border-green-500 text-green-300"
+                        "w-16 h-10 text-center text-lg font-bold rounded-md bg-white border-slate-300 placeholder-slate-400 focus:ring-2 focus:ring-yellow-500",
+                         isSaved && "border-green-500/80"
                     )}
                     placeholder="-"
                     min="0"
@@ -149,12 +149,12 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     onChange={(e) => onPredictionChange(match.id, 'home', e.target.value)}
                     disabled={isDisabled}
                 />
-                <span className="text-slate-400 font-bold text-xl">-</span>
+                <span className="text-slate-500 font-bold text-lg">-</span>
                 <Input
                     type="number"
                     className={cn(
-                        "w-16 h-12 text-center text-xl font-bold rounded-md bg-slate-900/50 border-slate-500 placeholder-slate-400 focus:ring-2 focus:ring-yellow-500",
-                        isSaved && "border-green-500 text-green-300"
+                        "w-16 h-10 text-center text-lg font-bold rounded-md bg-white border-slate-300 placeholder-slate-400 focus:ring-2 focus:ring-yellow-500",
+                        isSaved && "border-green-500/80"
                     )}
                     placeholder="-"
                     min="0"
@@ -163,12 +163,13 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     onChange={(e) => onPredictionChange(match.id, 'away', e.target.value)}
                     disabled={isDisabled}
                 />
-            </div>
-            <div className="text-center mt-3">
-                <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled} size="sm" variant="secondary" className="bg-yellow-600/20 text-yellow-300 border-yellow-500/30 hover:bg-yellow-600/30 w-full">
-                    <CheckCircle className="mr-2 h-4 w-4"/>
+                 <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled} size="sm" variant="outline" className="h-10 text-xs bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200">
+                    <CheckCircle className="mr-1 h-4 w-4"/>
                     {isSaved ? 'Actualizar' : 'Guardar'}
                 </Button>
+            </div>
+            <div className="text-center">
+                <span className="text-xs font-semibold bg-slate-600 text-white px-2 py-1 rounded-full">PROGRAMADO</span>
             </div>
         </div>
     );
@@ -431,5 +432,6 @@ export default function FutbolPage() {
     );
 }
 
+    
     
     
