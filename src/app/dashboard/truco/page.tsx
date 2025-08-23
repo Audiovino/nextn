@@ -275,10 +275,10 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 // --- Componentes de UI ---
 const getCardImageUrl = (card: CardType) => {
-    const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o";
+    const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o";
     const cardPath = `cartas%2F${card.suit}%2F${card.suit}_${card.value}.png`;
     const token = "ca339965-9839-4456-912f-4a378e974252";
-    return `${baseUrl}%2F${cardPath}?alt=media&token=${token}`;
+    return `${baseUrl}%2F${cardPath}?alt=media`;
 };
 
 const CardDisplay = ({ card, isHuman, onPlay }: { card: CardType, isHuman?: boolean, onPlay?: (card: CardType) => void }) => {

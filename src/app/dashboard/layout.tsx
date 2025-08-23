@@ -138,7 +138,10 @@ function DashboardLayoutContent({
                       <span>Haz Deportes</span>
                     </SidebarMenuButton>
                   </DialogTrigger>
-                  <DialogContent className="max-w-md bg-white border-slate-200 text-slate-900">
+                  <DialogContent className="max-w-md bg-slate-100 border-slate-200 text-slate-900">
+                     <DialogHeader>
+                        <DialogTitle className="sr-only">Centro Deportivo SUTERH</DialogTitle>
+                     </DialogHeader>
                       <Card className="bg-transparent border-0 shadow-none">
                           <CardHeader className="p-4 text-center">
                               <CardTitle className="text-primary text-2xl">Centro Deportivo SUTERH</CardTitle>
