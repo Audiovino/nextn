@@ -34,7 +34,10 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
 
       // Limpia el elemento <html> y el <body>
       removeAttributes(html);
-      removeAttributes(document.body);
+      if(document.body) {
+        removeAttributes(document.body);
+      }
+     
 
       // Limpia todos los elementos hijos
       const allElements = document.querySelectorAll('*');
@@ -71,7 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
   }, []);
 
   return (
-    <html lang="es" suppressHydrationWarning={true}>
+    <html lang="es" suppressHydrationWarning>
       <head>
         <title>EncaProp</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -83,7 +86,7 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
       </head>
       <body
         className="font-body antialiased"
-        suppressHydrationWarning={true}
+        suppressHydrationWarning
       >
         <AuthProvider>
           {children}
