@@ -117,18 +117,6 @@ function DashboardLayoutContent({
                     )}
                 </IsActiveProvider>
             </SidebarMenuItem>
-            <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard/truco">
-                    {(isActive) => (
-                      <SidebarMenuButton asChild tooltip="Juego Truco" isActive={isActive} onClick={closeSidebar}>
-                        <Link href="/dashboard/truco" className="flex items-center gap-2">
-                          <Swords />
-                          <span>Juego Truco</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    )}
-                </IsActiveProvider>
-            </SidebarMenuItem>
             
             <SidebarMenuItem>
                <Dialog>
