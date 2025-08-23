@@ -287,12 +287,12 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
     }
     
     if (!card) return <div className={cn("w-full h-full aspect-[2/3] bg-transparent", className)} />;
-
+    
     const getCardImageUrl = (card: CardType) => {
-        const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2F";
-        const token = "ca339965-9839-4456-912f-4a378e974252";
+        const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas";
+        const token = "ca339965-9839-4456-912f-4a378e974252"; // Example token, ensure it's correct
         const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
-        return `${baseUrl}${cardPath}?alt=media&token=${token}`;
+        return `${baseUrl}%2F${cardPath}?alt=media&token=${token}`;
     };
 
     const imageUrl = getCardImageUrl(card);
@@ -508,9 +508,9 @@ export default function TrucoApp() {
 
   if (loading || !authChecked) {
       return (
-          <div className="flex h-full w-full items-center justify-center bg-[#0f3d23]">
-              <Loader2 className="h-8 w-8 animate-spin text-white" />
-              <p className="ml-2 text-white">Verificando sesión...</p>
+          <div className="flex h-full w-full items-center justify-center bg-background">
+              <Loader2 className="h-8 w-8 animate-spin" />
+              <p className="ml-2">Verificando sesión...</p>
           </div>
       );
   }
@@ -521,23 +521,23 @@ export default function TrucoApp() {
   
   if (appState === 'lobby') {
     return (
-        <div className="flex items-center justify-center h-full p-4">
-            <Card className="w-full max-w-md">
+        <div className="flex items-center justify-center h-full p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900">
+            <Card className="w-full max-w-md bg-slate-200/90 border-slate-300">
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2"><Swords /> Lobby de Truco</CardTitle>
-                    <CardDescription>Elegí una opción para empezar a jugar.</CardDescription>
+                    <CardTitle className="flex items-center gap-2 text-slate-800"><Swords /> Lobby de Truco</CardTitle>
+                    <CardDescription className="text-slate-600">Elegí una opción para empezar a jugar.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                    <Button className="w-full" onClick={() => { /* Lógica para crear sala */ }}>
+                    <Button className="w-full bg-blue-600 hover:bg-blue-700" onClick={() => { /* Lógica para crear sala */ }}>
                         <Plus className="mr-2 h-4 w-4" /> Crear Sala Multijugador
                     </Button>
                     <div className="flex items-center gap-2">
-                        <Input placeholder="Código de la sala" className="flex-1" />
-                        <Button variant="outline">
+                        <Input placeholder="Código de la sala" className="flex-1 bg-white border-slate-300 text-slate-800" />
+                        <Button variant="outline" className="bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
                             <LogIn className="mr-2 h-4 w-4" /> Unirse
                         </Button>
                     </div>
-                    <Button variant="secondary" className="w-full" onClick={() => setAppState('playing')}>
+                    <Button variant="secondary" className="w-full bg-green-600 hover:bg-green-700" onClick={() => setAppState('playing')}>
                         <Computer className="mr-2 h-4 w-4" /> Jugar contra la Máquina
                     </Button>
                 </CardContent>
