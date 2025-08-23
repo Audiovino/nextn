@@ -12,15 +12,15 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
   useEffect(() => {
     // Este script se ejecuta en el cliente para limpiar atributos no deseados
     // que algunas extensiones de navegador inyectan en el DOM.
-    const cleanBrowserExtensions = () => {
-      const attributesToRemove = [
-        'data-lt-installed',
-        'data-grammarly-shadow-root',
-        'data-new-gr-c-s-check-loaded',
-        'data-gr-ext-installed',
-        'rtrvr-listeners' // El atributo específico del error de hidratación
-      ];
+    const attributesToRemove = [
+      'data-lt-installed',
+      'data-grammarly-shadow-root',
+      'data-new-gr-c-s-check-loaded',
+      'data-gr-ext-installed',
+      'rtrvr-listeners' // El atributo específico del error de hidratación
+    ];
 
+    const cleanBrowserExtensions = () => {
       const html = document.documentElement;
 
       // Función para remover atributos de un elemento
