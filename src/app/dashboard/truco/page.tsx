@@ -11,11 +11,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { cards } from '@/lib/cards';
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'oros' | 'copas' | 'espadas' | 'bastos';
-const SUITS: Suit[] = ['oros', 'copas', 'espadas', 'bastos'];
-const VALUES = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
 
 type CardType = {
   id: string;
@@ -85,6 +84,8 @@ const cardStrengths: { [key: string]: number } = {
 };
 
 const createDeck = (): CardType[] => {
+    const SUITS: Suit[] = ['oros', 'copas', 'espadas', 'bastos'];
+    const VALUES = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
     return SUITS.flatMap(suit =>
         VALUES.map(value => {
             const id = `${value}-${suit}`;
@@ -103,18 +104,13 @@ const gameReducer = (state: GameState, action: Action): GameState => {
       const newDealerIndex = (state.dealerIndex + 1) % 4;
       const newManoIndex = (newDealerIndex + 1) % 4;
       return {
-        ...state,
+        ...initialState,
         players: newPlayers,
+        teams: state.teams,
         dealerIndex: newDealerIndex,
         manoIndex: newManoIndex,
         currentTurnIndex: newManoIndex,
-        round: 1,
-        cardsOnTable: { 1: {}, 2: {}, 3: {} },
-        roundWinners: [],
-        handWinner: null,
-        activeCanto: null,
         gameState: 'waiting_for_play',
-        isEnvidoAllowed: true,
         gameMessage: `Nueva mano. Reparte ${state.players[newDealerIndex].name}. Juega ${state.players[newManoIndex].name}.`,
       };
     }
@@ -127,6 +123,9 @@ const gameReducer = (state: GameState, action: Action): GameState => {
         newPlayers[playerIndex].cards = newPlayers[playerIndex].cards.filter(c => c.id !== card.id);
 
         const newCardsOnTable = { ...state.cardsOnTable };
+        if (!newCardsOnTable[state.round]) {
+            newCardsOnTable[state.round] = {};
+        }
         newCardsOnTable[state.round][newPlayers[playerIndex].id] = card;
 
         const playedCardsThisRound = Object.keys(newCardsOnTable[state.round]).length;
@@ -138,7 +137,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
             cardsOnTable: newCardsOnTable,
             currentTurnIndex: isRoundComplete ? state.currentTurnIndex : (state.currentTurnIndex + 1) % 4,
             gameState: isRoundComplete ? 'round_end' : 'waiting_for_play',
-            isEnvidoAllowed: false,
+            isEnvidoAllowed: state.round > 1 ? false : state.isEnvidoAllowed,
             gameMessage: `${newPlayers[playerIndex].name} jugó ${card.value} de ${card.suit}.`,
         };
     }
@@ -166,10 +165,14 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
         const winsTeam0 = newRoundWinners.filter(w => w.team === 0).length;
         const winsTeam1 = newRoundWinners.filter(w => w.team === 1).length;
+        const ties = newRoundWinners.filter(w => w.team === 'tie').length;
         
         let handWinner: 0 | 1 | null = null;
-        if (winsTeam0 >= 2 || (winsTeam0 === 1 && newRoundWinners.some(w => w.team === 'tie'))) handWinner = 0;
-        else if (winsTeam1 >= 2 || (winsTeam1 === 1 && newRoundWinners.some(w => w.team === 'tie'))) handWinner = 1;
+
+        if (winsTeam0 + ties > 1) handWinner = 0;
+        else if (winsTeam1 + ties > 1) handWinner = 1;
+        else if (winsTeam0 === 1 && winsTeam1 === 0 && ties > 0) handWinner = 0;
+        else if (winsTeam1 === 1 && winsTeam0 === 0 && ties > 0) handWinner = 1;
         else if (newRoundWinners.length === 3) {
             if (winsTeam0 > winsTeam1) handWinner = 0;
             else if (winsTeam1 > winsTeam0) handWinner = 1;
@@ -275,29 +278,35 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 // --- Componentes de UI ---
 const getCardImageUrl = (card: CardType) => {
-    // CORRECCIÓN: Apunta a los archivos .png en lugar de .svg y corrige el nombre del archivo
-    const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o";
-    const cardPath = `cartas%2F${card.suit}%2F${card.suit}_${card.value}.png`;
-    return `${baseUrl}%2F${cardPath}?alt=media&token=ca339965-9839-4456-912f-4a378e974252`;
+    try {
+        // @ts-ignore
+        return cards[card.suit]?.[card.value] || "";
+    } catch (e) {
+        console.error("Error getting card URL for", card);
+        return "";
+    }
 };
 
 const CardDisplay = ({ card, onPlay, isPlayable }: { card?: CardType; onPlay?: (card: CardType) => void; isPlayable?: boolean; }) => {
-    const content = card ? (
+    const imageUrl = card ? getCardImageUrl(card) : null;
+    
+    const content = card && imageUrl ? (
       <Image
-        src={getCardImageUrl(card)}
+        src={imageUrl}
         alt={`${card.value} de ${card.suit}`}
         fill
         sizes="(max-width: 768px) 80px, 96px"
         style={{ objectFit: 'contain' }}
+        priority // Prioritize loading card images
       />
     ) : null;
   
     return (
       <div
-        onClick={() => card && onPlay && onPlay(card)}
+        onClick={() => card && onPlay && isPlayable && onPlay(card)}
         className={cn(
-          'relative w-20 h-28 md:w-24 md:h-32 bg-white/10 rounded-lg border-2 border-white/20 shadow-lg p-1', // Añadido padding
-          onPlay && isPlayable && 'cursor-pointer hover:-translate-y-2 hover:border-yellow-400 transition-transform duration-200'
+          'relative w-20 h-28 md:w-24 md:h-32 bg-white/10 rounded-lg border-2 border-white/20 shadow-lg',
+          isPlayable && 'cursor-pointer hover:-translate-y-2 hover:border-yellow-400 transition-transform duration-200'
         )}
       >
         {content}
@@ -316,8 +325,8 @@ const PlayerDisplay = ({ player, state, onCardPlay, position }: { player: Player
     
     return (
         <div className={cn("absolute flex flex-col items-center gap-1 transition-transform", 
-            position === 'bottom' && "bottom-4",
-            position === 'top' && "top-4",
+            position === 'bottom' && "bottom-4 left-1/2 -translate-x-1/2",
+            position === 'top' && "top-4 left-1/2 -translate-x-1/2",
             position === 'left' && "left-4 top-1/2 -translate-y-1/2",
             position === 'right' && "right-4 top-1/2 -translate-y-1/2"
         )}>
@@ -368,6 +377,9 @@ const TableCenter = ({ state }: { state: GameState }) => {
         </div>
     )
 }
+
+// --- Global State ---
+let initialState: GameState;
 
 const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: React.Dispatch<Action>, onExit: () => void }) => {
     useEffect(() => {
@@ -486,17 +498,17 @@ export default function TrucoApp() {
     const bot2 = { id: 'bot2', name: 'Ana', isHuman: false, team: 0, position: 'top' as const, cards: [] };
     const bot3 = { id: 'bot3', name: 'María', isHuman: false, team: 1, position: 'right' as const, cards: [] };
 
-    // This ensures the order is always the same for rendering
     return [humanPlayer, bot1, bot2, bot3].sort((a,b) => {
         const posOrder = {bottom: 0, left: 1, top: 2, right: 3};
+        // @ts-ignore
         return posOrder[a.position] - posOrder[b.position];
     })
   }, [user]);
   
-  const initialState: GameState = useMemo(() => ({
+  initialState = useMemo(() => ({
     players: initialPlayers,
     teams: { 0: { name: 'Nosotros', score: 0 }, 1: { name: 'Ellos', score: 0 } },
-    dealerIndex: 3, manoIndex: 0, currentTurnIndex: 0, round: 0,
+    dealerIndex: 3, manoIndex: 0, currentTurnIndex: 0, round: 1,
     cardsOnTable: { 1: {}, 2: {}, 3: {} },
     roundWinners: [], handWinner: null, activeCanto: null,
     gameState: 'hand_end', isEnvidoAllowed: true,
@@ -513,11 +525,9 @@ export default function TrucoApp() {
 
   useEffect(() => {
     if (appState === 'playing') {
-        // Reinicia el estado del juego al entrar a 'playing'
-        const initialHandState = gameReducer(initialState, { type: 'DEAL_NEW_HAND'});
         dispatch({ type: 'DEAL_NEW_HAND' });
     }
-  }, [appState, initialState]);
+  }, [appState]);
 
   if (loading || !authChecked) {
       return (
@@ -538,8 +548,8 @@ export default function TrucoApp() {
             <Card className="w-full max-w-md bg-slate-800/50 border-slate-700/80 text-white backdrop-blur-sm shadow-2xl">
                 <CardHeader className="text-center">
                     <div className="flex justify-center items-center gap-2 mb-2">
-                        <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2Foros%2Foros_1.png?alt=media&token=ca339965-9839-4456-912f-4a378e974252" width={24} height={32} alt="Carta de As de Oros" />
-                        <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2Fespadas%2Fespadas_1.png?alt=media&token=ca339965-9839-4456-912f-4a378e974252" width={24} height={32} alt="Carta de As de Espadas" />
+                        <Image src={cards.oros['1']} width={24} height={32} alt="Carta de As de Oros" />
+                        <Image src={cards.espadas['1']} width={24} height={32} alt="Carta de As de Espadas" />
                     </div>
                     <CardTitle className="flex items-center justify-center gap-2 text-white text-2xl"><Swords /> Lobby de Truco</CardTitle>
                     <CardDescription className="text-slate-300">¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
