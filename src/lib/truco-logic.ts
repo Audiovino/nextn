@@ -1,6 +1,6 @@
 // src/lib/truco-logic.ts
 import { db } from './firebase';
-import { doc, setDoc, serverTimestamp, collection, addDoc } from 'firebase/firestore';
+import { doc, setDoc, serverTimestamp, collection } from 'firebase/firestore';
 import { allCards } from './cards';
 
 type Player = {
@@ -48,7 +48,7 @@ function shuffle(array: any[]) {
 }
 
 export async function createRoom(userId: string, userName: string): Promise<string> {
-  const newRoomRef = doc(collection(db, "trucoRooms"));
+  const newRoomRef = doc(collection(db, "salas"));
   
   const initialPlayer: Player = { id: userId, name: userName, isBot: false };
 
@@ -66,7 +66,7 @@ export async function createRoom(userId: string, userName: string): Promise<stri
 
 
 export async function createAiRoom(userId: string, userName: string): Promise<string> {
-  const newRoomRef = doc(collection(db, "trucoRooms"));
+  const newRoomRef = doc(collection(db, "salas"));
   
   const players: Player[] = [
     { id: userId, name: userName, isBot: false }, // Player

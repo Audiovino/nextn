@@ -18,7 +18,7 @@ export default function TrucoRoomPage() {
   useEffect(() => {
     if (!roomId) return;
 
-    const gameRef = doc(db, 'trucoRooms', roomId);
+    const gameRef = doc(db, 'salas', roomId);
     const unsubscribe = onSnapshot(
       gameRef,
       (docSnap) => {
