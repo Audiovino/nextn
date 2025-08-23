@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import PlayingCard from '@/components/PlayingCard';
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'oros' | 'copas' | 'espadas' | 'bastos';
@@ -274,46 +275,16 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 
 // --- Componentes de UI ---
-const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown }: { card?: CardType, isPlayable?: boolean, onPlay?: () => void, isFaceDown?: boolean }) => {
-    const Comp = isPlayable ? 'button' : 'div';
-    const backImageUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2Freverso.png?alt=media&token=1c6b1c8f-3d4f-4f8e-9a2f-3b8c9b2e1b1d";
+const getCardImageUrl = (card: CardType) => {
+    const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o";
+    const cardPath = `cartas%2F${card.suit}%2F${card.suit}_${card.value}.png`;
+    const token = "ca339965-9839-4456-912f-4a378e974252";
+    return `${baseUrl}%2F${cardPath}?alt=media&token=${token}`;
+};
 
-    const getCardImageUrl = (cardData: CardType) => {
-        const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas";
-        // Estructura: /cartas/oros/oros_1.png
-        const cardPath = `${cardData.suit}%2F${cardData.suit}_${cardData.value}.png`;
-        const token = "ca339965-9839-4456-912f-4a378e974252"; // Este token puede ser genérico o necesitar actualización si cambias reglas de storage
-        return `${baseUrl}%2F${cardPath}?alt=media&token=${token}`;
-    };
-
-    const imageUrl = isFaceDown ? backImageUrl : (card ? getCardImageUrl(card) : '');
-
-    if (!imageUrl && !card) {
-        return <div className="w-full h-full aspect-[2/3] bg-transparent rounded-lg" />;
-    }
-
-    return (
-      <Comp 
-        onClick={onPlay} 
-        disabled={!isPlayable}
-        className={cn(
-          "relative w-full h-full aspect-[2/3]",
-          isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150"
-        )}
-      >
-        <Image 
-            src={imageUrl} 
-            alt={isFaceDown ? 'Reverso de la carta' : (card ? `${card.value} de ${card.suit}` : 'Carta vacía')} 
-            fill
-            className="object-contain"
-            sizes="(max-width: 640px) 15vw, 10vw"
-            unoptimized // Importante para que Firebase Storage funcione bien con Next/Image
-        />
-      </Comp>
-    );
-});
-CardDisplay.displayName = 'CardDisplay';
-
+const CardPlaceholder = () => (
+    <div className="w-full h-full bg-black/10 rounded-lg aspect-[5/7]"></div>
+);
 
 const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: React.Dispatch<Action>, onExit: () => void }) => {
     useEffect(() => {
@@ -396,12 +367,32 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
             {/* Table Center */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                  <div className="w-4/5 h-3/5 bg-green-900/50 rounded-full border-2 border-yellow-800/50 flex items-center justify-center gap-2 md:gap-4 p-4">
-                     <div className="w-1/4 h-full"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('left'), state.round)} /></div>
-                     <div className="w-1/4 h-full flex flex-col justify-center items-center gap-4">
-                        <div className="w-full h-1/2"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('top'), state.round)} /></div>
-                        <div className="w-full h-1/2"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('bottom'), state.round)} /></div>
+                     <div className="w-1/4 h-full">
+                         {getPlayedCardForRound(getPlayerByPosition('left'), state.round) ? 
+                             <PlayingCard src={getCardImageUrl(getPlayedCardForRound(getPlayerByPosition('left'), state.round)!)} alt="Carta jugada" />
+                             : <CardPlaceholder />
+                         }
                      </div>
-                      <div className="w-1/4 h-full"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('right'), state.round)} /></div>
+                     <div className="w-1/4 h-full flex flex-col justify-center items-center gap-4">
+                        <div className="w-full h-1/2">
+                            {getPlayedCardForRound(getPlayerByPosition('top'), state.round) ? 
+                                <PlayingCard src={getCardImageUrl(getPlayedCardForRound(getPlayerByPosition('top'), state.round)!)} alt="Carta jugada" />
+                                : <CardPlaceholder />
+                            }
+                        </div>
+                        <div className="w-full h-1/2">
+                             {getPlayedCardForRound(getPlayerByPosition('bottom'), state.round) ? 
+                                <PlayingCard src={getCardImageUrl(getPlayedCardForRound(getPlayerByPosition('bottom'), state.round)!)} alt="Carta jugada" />
+                                : <CardPlaceholder />
+                            }
+                        </div>
+                     </div>
+                      <div className="w-1/4 h-full">
+                         {getPlayedCardForRound(getPlayerByPosition('right'), state.round) ? 
+                            <PlayingCard src={getCardImageUrl(getPlayedCardForRound(getPlayerByPosition('right'), state.round)!)} alt="Carta jugada" />
+                            : <CardPlaceholder />
+                         }
+                      </div>
                  </div>
             </div>
 
@@ -453,16 +444,22 @@ const PlayerDisplay = ({ player, state, onCardPlay }: { player: Player, state: G
             <div className={cn("bg-black/40 px-3 py-1 text-xs md:text-sm rounded-full", isMyTurn && "ring-2 ring-yellow-400")}>{player.name}</div>
             <div className="flex gap-1 md:gap-2 justify-center w-full">
                 {Array.from({length: 3}).map((_, i) => (
-                    <div className="w-14 h-20 md:w-20 md:h-28" key={i}>
+                    <div 
+                        key={i} 
+                        onClick={onCardPlay && player.cards[i] ? () => onCardPlay(player.cards[i]) : undefined}
+                        className={cn(
+                            'w-14 md:w-20',
+                            onCardPlay && player.cards[i] && isMyTurn && 'cursor-pointer hover:-translate-y-2 transition-transform'
+                        )}
+                    >
                         {player.cards[i] ? (
-                             <CardDisplay 
-                                card={player.cards[i]} 
-                                isPlayable={isHuman && isMyTurn} 
-                                isFaceDown={!isHuman}
-                                onPlay={onCardPlay ? () => onCardPlay(player.cards[i]) : undefined}
+                             <PlayingCard
+                                src={getCardImageUrl(player.cards[i])}
+                                alt={`${player.cards[i].value} de ${player.cards[i].suit}`}
+                                width={player.isHuman ? 80 : 60}
                             />
                         ) : (
-                            <div className="w-full h-full bg-black/10 rounded-lg"></div>
+                            <CardPlaceholder />
                         )}
                     </div>
                 ))}
@@ -550,5 +547,3 @@ export default function TrucoApp() {
 
   return <GameTable state={state} dispatch={dispatch} onExit={() => setAppState('lobby')} />;
 };
-
-    
