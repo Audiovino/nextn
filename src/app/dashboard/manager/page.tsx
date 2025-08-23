@@ -423,6 +423,22 @@ export default function ManagerDashboard() {
             </CardContent>
         </Card>
 
+        {/* Sección de Juego de Truco */}
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Swords /> Juego de Truco</CardTitle>
+                <CardDescription>¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
+            </CardHeader>
+             <CardFooter>
+                 <Button asChild className="w-full sm:w-auto">
+                    <Link href="/dashboard/truco">
+                        Jugar al Truco
+                    </Link>
+                </Button>
+            </CardFooter>
+        </Card>
+
+
         {buildings.map(building => (
         <Card key={building.id} className="flex flex-col">
             <CardHeader className="flex flex-row justify-between items-start">
@@ -473,3 +489,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    

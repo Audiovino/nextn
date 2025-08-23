@@ -6,19 +6,20 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Crown, User, Shield, AlertTriangle, Loader2, Users, Computer, Plus, LogIn } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Computer, Loader2, LogIn, Plus, Swords } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'oros' | 'copas' | 'espadas' | 'bastos';
-type CardValue = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 10 | 11 | 12;
+const SUITS: Suit[] = ['oros', 'copas', 'espadas', 'bastos'];
+const VALUES = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
 
 type CardType = {
   id: string;
-  value: CardValue;
+  value: number;
   suit: Suit;
   strength: number;
 };
@@ -51,7 +52,7 @@ type GameState = {
   dealerIndex: number;
   manoIndex: number;
   currentTurnIndex: number;
-  round: number; // 1, 2, or 3
+  round: number;
   cardsOnTable: { [round: number]: { [playerId: string]: CardType } };
   roundWinners: Array<{ team: 0 | 1 | 'tie', playerIndex: number | null }>;
   handWinner: 0 | 1 | null;
@@ -69,22 +70,28 @@ type Action =
   | { type: 'RESPONSE_CANTO'; response: 'quiero' | 'no-quiero' }
   | { type: 'SET_GAME_MESSAGE'; message: string };
 
-
-const cardStrengths: { [key: string]: { strength: number, value: CardValue, suit: Suit } } = {
-  '1-espadas': { strength: 14, value: 1, suit: 'espadas' }, '1-bastos': { strength: 13, value: 1, suit: 'bastos' },
-  '7-espadas': { strength: 12, value: 7, suit: 'espadas' }, '7-oros': { strength: 11, value: 7, suit: 'oros' },
-  '3-espadas': { strength: 10, value: 3, suit: 'espadas' }, '3-bastos': { strength: 10, value: 3, suit: 'bastos' }, '3-oros': { strength: 10, value: 3, suit: 'oros' }, '3-copas': { strength: 10, value: 3, suit: 'copas' },
-  '2-espadas': { strength: 9, value: 2, suit: 'espadas' }, '2-bastos': { strength: 9, value: 2, suit: 'bastos' }, '2-oros': { strength: 9, value: 2, suit: 'oros' }, '2-copas': { strength: 9, value: 2, suit: 'copas' },
-  '1-oros': { strength: 8, value: 1, suit: 'oros' }, '1-copas': { strength: 8, value: 1, suit: 'copas' },
-  '12-espadas': { strength: 7, value: 12, suit: 'espadas' }, '12-bastos': { strength: 7, value: 12, suit: 'bastos' }, '12-oros': { strength: 7, value: 12, suit: 'oros' }, '12-copas': { strength: 7, value: 12, suit: 'copas' },
-  '11-espadas': { strength: 6, value: 11, suit: 'espadas' }, '11-bastos': { strength: 6, value: 11, suit: 'bastos' }, '11-oros': { strength: 6, value: 11, suit: 'oros' }, '11-copas': { strength: 6, value: 11, suit: 'copas' },
-  '10-espadas': { strength: 5, value: 10, suit: 'espadas' }, '10-bastos': { strength: 5, value: 10, suit: 'bastos' }, '10-oros': { strength: 5, value: 10, suit: 'oros' }, '10-copas': { strength: 5, value: 10, suit: 'copas' },
-  '7-bastos': { strength: 4, value: 7, suit: 'bastos' }, '7-copas': { strength: 4, value: 7, suit: 'copas' },
-  '6-espadas': { strength: 3, value: 6, suit: 'espadas' }, '6-bastos': { strength: 3, value: 6, suit: 'bastos' }, '6-oros': { strength: 3, value: 6, suit: 'oros' }, '6-copas': { strength: 3, value: 6, suit: 'copas' },
-  '5-espadas': { strength: 2, value: 5, suit: 'espadas' }, '5-bastos': { strength: 2, value: 5, suit: 'bastos' }, '5-oros': { strength: 2, value: 5, suit: 'oros' }, '5-copas': { strength: 2, value: 5, suit: 'copas' },
-  '4-espadas': { strength: 1, value: 4, suit: 'espadas' }, '4-bastos': { strength: 1, value: 4, suit: 'bastos' }, '4-oros': { strength: 1, value: 4, suit: 'oros' }, '4-copas': { strength: 1, value: 4, suit: 'copas' },
+const cardStrengths: { [key: string]: number } = {
+  '1-espadas': 14, '1-bastos': 13, '7-espadas': 12, '7-oros': 11,
+  '3-espadas': 10, '3-bastos': 10, '3-oros': 10, '3-copas': 10,
+  '2-espadas': 9, '2-bastos': 9, '2-oros': 9, '2-copas': 9,
+  '1-oros': 8, '1-copas': 8,
+  '12-espadas': 7, '12-bastos': 7, '12-oros': 7, '12-copas': 7,
+  '11-espadas': 6, '11-bastos': 6, '11-oros': 6, '11-copas': 6,
+  '10-espadas': 5, '10-bastos': 5, '10-oros': 5, '10-copas': 5,
+  '7-bastos': 4, '7-copas': 4,
+  '6-espadas': 3, '6-bastos': 3, '6-oros': 3, '6-copas': 3,
+  '5-espadas': 2, '5-bastos': 2, '5-oros': 2, '5-copas': 2,
+  '4-espadas': 1, '4-bastos': 1, '4-oros': 1, '4-copas': 1,
 };
-const createDeck = (): CardType[] => Object.entries(cardStrengths).map(([id, data]) => ({ id, ...data }));
+
+const createDeck = (): CardType[] => {
+    return SUITS.flatMap(suit =>
+        VALUES.map(value => {
+            const id = `${value}-${suit}`;
+            return { id, value, suit, strength: cardStrengths[id] || 0 };
+        })
+    );
+};
 
 
 // --- Reducer (Lógica del Juego) ---
@@ -157,19 +164,16 @@ const gameReducer = (state: GameState, action: Action): GameState => {
         const roundWinnerTeam = isTie ? 'tie' : state.players[highestPlay.playerIndex].team;
         const newRoundWinners = [...state.roundWinners, { team: roundWinnerTeam, playerIndex: isTie ? null : highestPlay.playerIndex }];
 
-        // Lógica para determinar el ganador de la mano
         const winsTeam0 = newRoundWinners.filter(w => w.team === 0).length;
         const winsTeam1 = newRoundWinners.filter(w => w.team === 1).length;
-        const ties = newRoundWinners.filter(w => w.team === 'tie').length;
         
         let handWinner: 0 | 1 | null = null;
-        if (winsTeam0 >= 2 || (winsTeam0 === 1 && ties >= 1)) handWinner = 0;
-        else if (winsTeam1 >= 2 || (winsTeam1 === 1 && ties >= 1)) handWinner = 1;
-        else if (newRoundWinners.length === 2 && newRoundWinners[0].team === 'tie' && newRoundWinners[1].team !== 'tie') handWinner = newRoundWinners[1].team as 0 | 1;
+        if (winsTeam0 >= 2 || (winsTeam0 === 1 && newRoundWinners.some(w => w.team === 'tie'))) handWinner = 0;
+        else if (winsTeam1 >= 2 || (winsTeam1 === 1 && newRoundWinners.some(w => w.team === 'tie'))) handWinner = 1;
         else if (newRoundWinners.length === 3) {
             if (winsTeam0 > winsTeam1) handWinner = 0;
             else if (winsTeam1 > winsTeam0) handWinner = 1;
-            else handWinner = state.players[state.manoIndex].team; // Gana el mano
+            else handWinner = state.players[state.manoIndex].team;
         }
 
         if (handWinner !== null) {
@@ -210,7 +214,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
     }
     
     case 'CANTA': {
-        if (state.activeCanto) return state; // Ya hay un canto activo
+        if (state.activeCanto) return state;
         const { cantoType, playerIndex } = action;
         const player = state.players[playerIndex];
         let responderIndex = (playerIndex + 1) % 4;
@@ -272,30 +276,21 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 // --- Componentes de UI ---
 const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, className }: { card?: CardType, isPlayable?: boolean, onPlay?: () => void, isFaceDown?: boolean, className?: string }) => {
     const Comp = isPlayable ? 'button' : 'div';
-    
+    const backImageUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2Freverso.png?alt=media&token=1c6b1c8f-3d4f-4f8e-9a2f-3b8c9b2e1b1d";
+
     if (isFaceDown) {
-        // Muestra el reverso de la carta
-        const backImageUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2Freverso.png?alt=media&token=1c6b1c8f-3d4f-4f8e-9a2f-3b8c9b2e1b1d";
         return (
-            <div className={cn("w-20 h-28 md:w-24 md:h-36 bg-slate-400 rounded-lg shadow-md", className)}>
-                 <Image
-                    src={backImageUrl}
-                    alt="Reverso de la carta"
-                    width={96}
-                    height={144}
-                    className="w-full h-full object-cover rounded-lg"
-                    unoptimized
-                />
+             <div className={cn("w-full h-full relative aspect-[2/3]", className)}>
+                <Image src={backImageUrl} alt="Reverso de la carta" layout="fill" className="object-contain" unoptimized />
             </div>
         );
     }
     
-    if (!card) return <div className={cn("w-20 h-28 md:w-24 md:h-36", className)} />;
+    if (!card) return <div className={cn("w-full h-full aspect-[2/3] bg-transparent", className)} />;
 
-    // Construye la URL de la imagen de la carta desde Firebase Storage
     const getCardImageUrl = (card: CardType) => {
         const baseUrl = "https://firebasestorage.googleapis.com/v0/b/encaprop.appspot.com/o/cartas%2F";
-        const token = "ca339965-9839-4456-912f-4a378e974252"; // Un token genérico puede funcionar si las reglas son públicas
+        const token = "ca339965-9839-4456-912f-4a378e974252";
         const cardPath = `${card.suit}%2F${card.suit}_${card.value}.png`;
         return `${baseUrl}${cardPath}?alt=media&token=${token}`;
     };
@@ -307,18 +302,12 @@ const CardDisplay = React.memo(({ card, isPlayable, onPlay, isFaceDown, classNam
         onClick={onPlay} 
         disabled={!isPlayable}
         className={cn(
-          "w-20 h-28 md:w-24 md:h-36 bg-white rounded-lg shadow-lg relative text-gray-800 font-bold border-2 border-slate-300 p-1",
+          "w-full h-full relative aspect-[2/3] bg-white rounded-lg shadow-lg text-gray-800 font-bold border-2 border-slate-300 p-1",
           isPlayable && "cursor-pointer hover:border-yellow-400 hover:-translate-y-2 transition-transform duration-150",
           className
         )}
       >
-        <Image
-            src={imageUrl}
-            alt={`${card.value} de ${card.suit}`}
-            layout="fill"
-            className="object-contain rounded-md"
-            unoptimized
-        />
+        <Image src={imageUrl} alt={`${card.value} de ${card.suit}`} layout="fill" className="object-contain rounded-md" unoptimized/>
       </Comp>
     );
 });
@@ -405,12 +394,12 @@ const GameTable = ({ state, dispatch, onExit }: { state: GameState, dispatch: Re
             {/* Table Center */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                  <div className="w-4/5 h-3/5 bg-green-900/50 rounded-full border-2 border-yellow-800/50 flex items-center justify-center gap-2 md:gap-4">
-                     <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('left'), state.round)} />
+                     <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('left'), state.round)} /></div>
                      <div className="flex flex-col gap-2">
-                        <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('top'), state.round)} />
-                        <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('bottom'), state.round)} />
+                        <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('top'), state.round)} /></div>
+                        <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('bottom'), state.round)} /></div>
                      </div>
-                     <CardDisplay card={getPlayedCardForRound(getPlayerByPosition('right'), state.round)} />
+                      <div className="w-16 h-24 md:w-20 md:h-28"><CardDisplay card={getPlayedCardForRound(getPlayerByPosition('right'), state.round)} /></div>
                  </div>
             </div>
 
@@ -460,15 +449,20 @@ const PlayerDisplay = ({ player, state, onCardPlay }: { player: Player, state: G
     return (
         <div className="flex flex-col items-center gap-1 md:gap-2">
             <div className={cn("bg-black/40 px-3 py-1 text-xs md:text-sm rounded-full", isMyTurn && "ring-2 ring-yellow-400")}>{player.name}</div>
-            <div className="flex gap-1 md:gap-2 justify-center">
-                {player.cards.map((card, i) => (
-                    <CardDisplay 
-                        key={card.id || i} 
-                        card={card} 
-                        isPlayable={isHuman && isMyTurn} 
-                        isFaceDown={!isHuman}
-                        onPlay={onCardPlay ? () => onCardPlay(card) : undefined}
-                    />
+            <div className="flex gap-1 md:gap-2 justify-center w-full">
+                {Array.from({length: 3}).map((_, i) => (
+                    <div className="w-14 h-20 md:w-20 md:h-28" key={i}>
+                        {player.cards[i] ? (
+                             <CardDisplay 
+                                card={player.cards[i]} 
+                                isPlayable={isHuman && isMyTurn} 
+                                isFaceDown={!isHuman}
+                                onPlay={onCardPlay ? () => onCardPlay(player.cards[i]) : undefined}
+                            />
+                        ) : (
+                            <div className="w-full h-full bg-black/10 rounded-lg"></div>
+                        )}
+                    </div>
                 ))}
             </div>
         </div>
@@ -522,15 +516,15 @@ export default function TrucoApp() {
   }
 
   if (!user) {
-      return null; // Redirección manejada en el useEffect
+      return null;
   }
   
   if (appState === 'lobby') {
     return (
-        <div className="flex items-center justify-center h-full">
+        <div className="flex items-center justify-center h-full p-4">
             <Card className="w-full max-w-md">
                 <CardHeader>
-                    <CardTitle>Lobby de Truco</CardTitle>
+                    <CardTitle className="flex items-center gap-2"><Swords /> Lobby de Truco</CardTitle>
                     <CardDescription>Elegí una opción para empezar a jugar.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
