@@ -1,10 +1,11 @@
+
 // src/lib/cards.ts
 
 // This file contains direct public URLs to the card images in Firebase Storage.
 // IMPORTANT: For these links to work, the Firebase Storage security rules must allow public read access.
 // The URLs have been updated to match the real structure in the user's bucket (e.g., /BASTOS/1.png).
 
-export const cards = [
+export const allCards = [
   // BASTOS
   { id: "1b", name: "1 de bastos", image: "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/BASTOS%2F1.png?alt=media" },
   { id: "2b", name: "2 de bastos", image: "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/BASTOS%2F2.png?alt=media" },
@@ -53,3 +54,5 @@ export const cards = [
   { id: "11o", name: "11 de oros", image: "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/OROS%2F11.png?alt=media" },
   { id: "12o", name: "12 de oros", image: "https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/OROS%2F12.png?alt=media" },
 ];
+
+    

@@ -10,7 +10,7 @@ import { Computer, Loader2, LogIn, Swords, User, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { cards as allCards } from '@/lib/cards'; 
+import { allCards } from '@/lib/cards'; 
 import Image from 'next/image';
 
 // --- Tipos de Datos y Constantes ---
@@ -296,10 +296,6 @@ const PlayingCard = ({ card, isPlayable = false }: { card?: CardType; isPlayable
         </div>
     );
 };
-
-const CardPlaceholder = () => (
-    <div className='w-20 h-28 md:w-24 md:h-32 bg-black/20 rounded-lg border-2 border-white/10'></div>
-);
 
 
 const PlayerDisplay = ({ player, state, onCardPlay }: { player: Player; state: GameState; onCardPlay?: (card: CardType) => void; }) => {
