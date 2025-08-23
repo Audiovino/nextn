@@ -6,12 +6,13 @@ import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Computer, Loader2, LogIn, Plus, Swords, User, Users } from 'lucide-react';
+import { Computer, Loader2, LogIn, Swords, User, Users } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { cards } from '@/lib/cards';
+import PlayingCard from '@/components/PlayingCard';
+
 
 // --- Tipos de Datos y Constantes ---
 type Suit = 'OROS' | 'COPAS' | 'ESPADAS' | 'BASTOS';
@@ -277,46 +278,6 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 
 // --- Componentes de UI ---
-const getCardImageUrl = (card: CardType): string | null => {
-    try {
-        const suit = card.suit.toUpperCase() as keyof typeof cards;
-        const value = card.value.toString() as keyof typeof cards[Suit];
-        // @ts-ignore
-        const url = cards[suit]?.[value];
-        return url || null;
-    } catch (e) {
-        console.error("Error getting card URL for", card);
-        return null;
-    }
-};
-
-const CardDisplay = ({ card, onPlay, isPlayable }: { card?: CardType; onPlay?: (card: CardType) => void; isPlayable?: boolean; }) => {
-    const imageUrl = card ? getCardImageUrl(card) : null;
-    
-    const content = card && imageUrl ? (
-      <Image
-        src={imageUrl}
-        alt={`${card.value} de ${card.suit}`}
-        fill
-        sizes="(max-width: 768px) 80px, 96px"
-        style={{ objectFit: 'contain' }}
-        priority // Prioritize loading card images
-      />
-    ) : null;
-  
-    return (
-      <div
-        onClick={() => card && onPlay && isPlayable && onPlay(card)}
-        className={cn(
-          'relative w-20 h-28 md:w-24 md:h-32 bg-white/10 rounded-lg border-2 border-white/20 shadow-lg',
-          isPlayable && 'cursor-pointer hover:-translate-y-2 hover:border-yellow-400 transition-transform duration-200',
-          !imageUrl && 'flex items-center justify-center'
-        )}
-      >
-        {content ? content : <div className="w-full h-full bg-red-900/50 rounded-lg" />}
-      </div>
-    );
-};
 
 const CardPlaceholder = () => (
     <div className='w-20 h-28 md:w-24 md:h-32 bg-black/20 rounded-lg border-2 border-white/10'></div>
@@ -337,12 +298,14 @@ const PlayerDisplay = ({ player, state, onCardPlay, position }: { player: Player
             <div className={cn("flex gap-1", position === 'left' || position === 'right' ? 'flex-col' : 'flex-row')}>
                 {Array.from({length: 3}).map((_, i) => 
                     player.cards[i] ? (
-                        <CardDisplay 
-                            key={player.cards[i].id} 
-                            card={player.cards[i]} 
-                            onPlay={onCardPlay}
-                            isPlayable={isMyTurn && isHuman && state.gameState === 'waiting_for_play'}
-                        />
+                        <div key={player.cards[i].id} 
+                            onClick={() => isMyTurn && isHuman && state.gameState === 'waiting_for_play' && onCardPlay && onCardPlay(player.cards[i])}>
+                           <PlayingCard 
+                                suit={player.cards[i].suit} 
+                                value={player.cards[i].value} 
+                                isPlayable={isMyTurn && isHuman && state.gameState === 'waiting_for_play'}
+                            />
+                        </div>
                     ) : <CardPlaceholder key={i} />
                 )}
             </div>
@@ -365,16 +328,16 @@ const TableCenter = ({ state }: { state: GameState }) => {
             <div className="w-[60%] h-[75%] bg-green-900/60 rounded-[50%] border-4 border-yellow-900/50 flex items-center justify-center shadow-2xl">
                  <div className="w-full h-full relative">
                     <div className="absolute top-4 left-1/2 -translate-x-1/2">
-                        {getPlayedCard('top') ? <CardDisplay card={getPlayedCard('top')} /> : <CardPlaceholder />}
+                        {getPlayedCard('top') ? <PlayingCard suit={getPlayedCard('top')!.suit} value={getPlayedCard('top')!.value} /> : <CardPlaceholder />}
                     </div>
                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2">
-                        {getPlayedCard('bottom') ? <CardDisplay card={getPlayedCard('bottom')} /> : <CardPlaceholder />}
+                        {getPlayedCard('bottom') ? <PlayingCard suit={getPlayedCard('bottom')!.suit} value={getPlayedCard('bottom')!.value} /> : <CardPlaceholder />}
                     </div>
                      <div className="absolute left-4 top-1/2 -translate-y-1/2">
-                        {getPlayedCard('left') ? <CardDisplay card={getPlayedCard('left')} /> : <CardPlaceholder />}
+                        {getPlayedCard('left') ? <PlayingCard suit={getPlayedCard('left')!.suit} value={getPlayedCard('left')!.value} /> : <CardPlaceholder />}
                     </div>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2">
-                        {getPlayedCard('right') ? <CardDisplay card={getPlayedCard('right')} /> : <CardPlaceholder />}
+                        {getPlayedCard('right') ? <PlayingCard suit={getPlayedCard('right')!.suit} value={getPlayedCard('right')!.value} /> : <CardPlaceholder />}
                     </div>
                  </div>
             </div>
@@ -552,8 +515,8 @@ export default function TrucoApp() {
             <Card className="w-full max-w-md bg-slate-700/50 border-slate-600/80 text-white backdrop-blur-sm shadow-2xl">
                 <CardHeader className="text-center">
                     <div className="flex justify-center items-center gap-2 mb-2">
-                        <Image src={"https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2FOROS%2Foros_1.png?alt=media&token=ca339965-9839-4456-912f-4a378e974252"} width={24} height={32} alt="Carta de As de Oros" />
-                        <Image src={"https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2FESPADAS%2Fespadas_1.png?alt=media&token=ca339965-9839-4456-912f-4a378e974252"} width={24} height={32} alt="Carta de As de Espadas" />
+                         <PlayingCard suit="OROS" value={1} isPlayable={false} />
+                         <PlayingCard suit="ESPADAS" value={1} isPlayable={false} />
                     </div>
                     <CardTitle className="flex items-center justify-center gap-2 text-white text-2xl"><Swords /> Lobby de Truco</CardTitle>
                     <CardDescription className="text-slate-300">¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
@@ -589,3 +552,5 @@ export default function TrucoApp() {
 
   return <GameTable state={state} dispatch={dispatch} onExit={() => setAppState('lobby')} />;
 };
+
+    
