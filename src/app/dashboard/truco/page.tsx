@@ -14,7 +14,7 @@ import { Input } from '@/components/ui/input';
 import { cards } from '@/lib/cards';
 
 // --- Tipos de Datos y Constantes ---
-type Suit = 'oros' | 'copas' | 'espadas' | 'bastos';
+type Suit = 'OROS' | 'COPAS' | 'ESPADAS' | 'BASTOS';
 
 type CardType = {
   id: string;
@@ -70,21 +70,21 @@ type Action =
   | { type: 'SET_GAME_MESSAGE'; message: string };
 
 const cardStrengths: { [key: string]: number } = {
-  '1-espadas': 14, '1-bastos': 13, '7-espadas': 12, '7-oros': 11,
-  '3-espadas': 10, '3-bastos': 10, '3-oros': 10, '3-copas': 10,
-  '2-espadas': 9, '2-bastos': 9, '2-oros': 9, '2-copas': 9,
-  '1-oros': 8, '1-copas': 8,
-  '12-espadas': 7, '12-bastos': 7, '12-oros': 7, '12-copas': 7,
-  '11-espadas': 6, '11-bastos': 6, '11-oros': 6, '11-copas': 6,
-  '10-espadas': 5, '10-bastos': 5, '10-oros': 5, '10-copas': 5,
-  '7-bastos': 4, '7-copas': 4,
-  '6-espadas': 3, '6-bastos': 3, '6-oros': 3, '6-copas': 3,
-  '5-espadas': 2, '5-bastos': 2, '5-oros': 2, '5-copas': 2,
-  '4-espadas': 1, '4-bastos': 1, '4-oros': 1, '4-copas': 1,
+  '1-ESPADAS': 14, '1-BASTOS': 13, '7-ESPADAS': 12, '7-OROS': 11,
+  '3-ESPADAS': 10, '3-BASTOS': 10, '3-OROS': 10, '3-COPAS': 10,
+  '2-ESPADAS': 9, '2-BASTOS': 9, '2-OROS': 9, '2-COPAS': 9,
+  '1-OROS': 8, '1-COPAS': 8,
+  '12-ESPADAS': 7, '12-BASTOS': 7, '12-OROS': 7, '12-COPAS': 7,
+  '11-ESPADAS': 6, '11-BASTOS': 6, '11-OROS': 6, '11-COPAS': 6,
+  '10-ESPADAS': 5, '10-BASTOS': 5, '10-OROS': 5, '10-COPAS': 5,
+  '7-BASTOS': 4, '7-COPAS': 4,
+  '6-ESPADAS': 3, '6-BASTOS': 3, '6-OROS': 3, '6-COPAS': 3,
+  '5-ESPADAS': 2, '5-BASTOS': 2, '5-OROS': 2, '5-COPAS': 2,
+  '4-ESPADAS': 1, '4-BASTOS': 1, '4-OROS': 1, '4-COPAS': 1,
 };
 
 const createDeck = (): CardType[] => {
-    const SUITS: Suit[] = ['oros', 'copas', 'espadas', 'bastos'];
+    const SUITS: Suit[] = ['OROS', 'COPAS', 'ESPADAS', 'BASTOS'];
     const VALUES = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
     return SUITS.flatMap(suit =>
         VALUES.map(value => {
@@ -277,13 +277,16 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 
 // --- Componentes de UI ---
-const getCardImageUrl = (card: CardType) => {
+const getCardImageUrl = (card: CardType): string | null => {
     try {
+        const suit = card.suit.toUpperCase() as keyof typeof cards;
+        const value = card.value.toString() as keyof typeof cards[Suit];
         // @ts-ignore
-        return cards[card.suit]?.[card.value] || "";
+        const url = cards[suit]?.[value];
+        return url || null;
     } catch (e) {
         console.error("Error getting card URL for", card);
-        return "";
+        return null;
     }
 };
 
@@ -306,10 +309,11 @@ const CardDisplay = ({ card, onPlay, isPlayable }: { card?: CardType; onPlay?: (
         onClick={() => card && onPlay && isPlayable && onPlay(card)}
         className={cn(
           'relative w-20 h-28 md:w-24 md:h-32 bg-white/10 rounded-lg border-2 border-white/20 shadow-lg',
-          isPlayable && 'cursor-pointer hover:-translate-y-2 hover:border-yellow-400 transition-transform duration-200'
+          isPlayable && 'cursor-pointer hover:-translate-y-2 hover:border-yellow-400 transition-transform duration-200',
+          !imageUrl && 'flex items-center justify-center'
         )}
       >
-        {content}
+        {content ? content : <div className="w-full h-full bg-red-900/50 rounded-lg" />}
       </div>
     );
 };
@@ -545,11 +549,11 @@ export default function TrucoApp() {
   if (appState === 'lobby') {
     return (
         <div className="flex items-center justify-center h-full p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-gray-900">
-            <Card className="w-full max-w-md bg-slate-800/50 border-slate-700/80 text-white backdrop-blur-sm shadow-2xl">
+            <Card className="w-full max-w-md bg-slate-700/50 border-slate-600/80 text-white backdrop-blur-sm shadow-2xl">
                 <CardHeader className="text-center">
                     <div className="flex justify-center items-center gap-2 mb-2">
-                        <Image src={cards.oros['1']} width={24} height={32} alt="Carta de As de Oros" />
-                        <Image src={cards.espadas['1']} width={24} height={32} alt="Carta de As de Espadas" />
+                        <Image src={"https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2FOROS%2Foros_1.png?alt=media&token=ca339965-9839-4456-912f-4a378e974252"} width={24} height={32} alt="Carta de As de Oros" />
+                        <Image src={"https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/cartas%2FESPADAS%2Fespadas_1.png?alt=media&token=ca339965-9839-4456-912f-4a378e974252"} width={24} height={32} alt="Carta de As de Espadas" />
                     </div>
                     <CardTitle className="flex items-center justify-center gap-2 text-white text-2xl"><Swords /> Lobby de Truco</CardTitle>
                     <CardDescription className="text-slate-300">¿Listo para una partida? Desafía a tus colegas o a la máquina.</CardDescription>
@@ -585,5 +589,3 @@ export default function TrucoApp() {
 
   return <GameTable state={state} dispatch={dispatch} onExit={() => setAppState('lobby')} />;
 };
-
-    
