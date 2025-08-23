@@ -10,48 +10,63 @@ import { AuthProvider } from '@/context/AuthContext';
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
   useEffect(() => {
+    // Este script se ejecuta en el cliente para limpiar atributos no deseados
+    // que algunas extensiones de navegador inyectan en el DOM.
     const cleanBrowserExtensions = () => {
-      // Atributos comunes añadidos por extensiones
       const attributesToRemove = [
         'data-lt-installed',
         'data-grammarly-shadow-root',
         'data-new-gr-c-s-check-loaded',
         'data-gr-ext-installed',
-        'rtrvr-listeners' // El atributo específico del error
+        'rtrvr-listeners' // El atributo específico del error de hidratación
       ];
 
-      // Limpia el elemento <html>
       const html = document.documentElement;
-      attributesToRemove.forEach(attr => {
-        if (html.hasAttribute(attr)) {
-            html.removeAttribute(attr);
-        }
-      });
-      
-      // Limpia CUALQUIER elemento dentro del body que tenga los atributos
-      document.body.querySelectorAll('*').forEach(el => {
+
+      // Función para remover atributos de un elemento
+      const removeAttributes = (element: Element) => {
         attributesToRemove.forEach(attr => {
-            if (el.hasAttribute(attr)) {
-                el.removeAttribute(attr);
-            }
-        })
-      });
+          if (element.hasAttribute(attr)) {
+            element.removeAttribute(attr);
+          }
+        });
+      };
+
+      // Limpia el elemento <html> y el <body>
+      removeAttributes(html);
+      removeAttributes(document.body);
+
+      // Limpia todos los elementos hijos
+      const allElements = document.querySelectorAll('*');
+      allElements.forEach(removeAttributes);
     };
 
-    // Ejecuta la limpieza inicial
+    // Ejecuta la limpieza tan pronto como sea posible
     cleanBrowserExtensions();
 
-    // Observador para cambios futuros (más robusto)
+    // Utiliza un MutationObserver para vigilar cambios y volver a limpiar.
+    // Esto es crucial para manejar elementos que se añaden dinámicamente.
     const observer = new MutationObserver((mutations) => {
-        cleanBrowserExtensions();
+      let shouldClean = false;
+      for (const mutation of mutations) {
+          if (mutation.type === 'attributes' || mutation.type === 'childList') {
+              shouldClean = true;
+              break;
+          }
+      }
+      if (shouldClean) {
+          cleanBrowserExtensions();
+      }
     });
 
     observer.observe(document.documentElement, {
       childList: true,
       subtree: true,
       attributes: true,
+      attributeFilter: attributesToRemove
     });
 
+    // Limpieza al desmontar el componente
     return () => observer.disconnect();
   }, []);
 
