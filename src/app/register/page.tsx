@@ -110,7 +110,7 @@ function RegisterForm() {
     const handleAsesorSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        localStorage.setItem('userRole', 'asesor');
+        // No es necesario setear el rol aquí, se hace en signUpWithEmail
         
         try {
             const userCredential = await signUpWithEmail(asesorEmail, asesorPassword);

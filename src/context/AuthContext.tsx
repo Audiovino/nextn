@@ -95,7 +95,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             // Redirigir si está en el panel incorrecto
             if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
                 router.push('/dashboard');
-            } else if (userRole === 'encargado' && pathname === '/dashboard') {
+            } else if (userRole === 'encargado' && pathname !== '/dashboard/manager' && !pathname.startsWith('/dashboard/chat')) {
                  router.push('/dashboard/manager');
             }
         }
@@ -116,15 +116,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     provider.addScope("email");
 
     try {
-      localStorage.setItem("userRole", role);
+      // Establecer el rol ANTES de iniciar el popup
+      localStorage.setItem("userRole", role); 
+      
       const result = await signInWithPopup(auth, provider);
       const additionalInfo = getAdditionalUserInfo(result);
 
       if (additionalInfo?.isNewUser && role === 'encargado' && onboardingData) {
          await completeOnboarding(onboardingData);
       }
+      // El resto del flujo (redirección) lo maneja el useEffect principal
       return result;
     } catch (error) {
+      // Si hay un error, limpiar el rol para evitar inconsistencias
       localStorage.removeItem("userRole");
       setIsAuthenticating(false);
       throw error;
@@ -135,11 +139,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isAuthenticating) return;
     setIsAuthenticating(true);
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      // Asumimos que si loguea por email es asesor
+      // Establecer el rol ANTES del login
       localStorage.setItem("userRole", 'asesor');
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
       return userCredential;
     } catch(error) {
+      localStorage.removeItem("userRole");
       setIsAuthenticating(false);
       throw error;
     }
@@ -149,9 +154,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isAuthenticating) return;
     setIsAuthenticating(true);
     try {
+        // Establecer el rol ANTES del registro
+        localStorage.setItem("userRole", 'asesor');
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         return userCredential;
     } catch (error) {
+        localStorage.removeItem("userRole");
         setIsAuthenticating(false);
         throw error;
     }
