@@ -210,8 +210,7 @@ export default function AsesorDashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    if (loading) return; // Wait for auth to be checked
-    if (!authChecked) return;
+    if (loading || !authChecked) return;
 
     if (!user) {
         router.push('/login');
@@ -222,14 +221,10 @@ export default function AsesorDashboard() {
         router.push('/dashboard/manager');
         return;
     }
-  }, [user, userRole, loading, authChecked, router]);
 
-
-  useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
     
     const filtered = allNotices.filter(notice => {
-      // Filter by the current advisor's ID
       if (notice.asesorId !== currentAsesorId) {
         return false;
       }
@@ -244,7 +239,7 @@ export default function AsesorDashboard() {
     });
     
     setDisplayedNotices(filtered);
-  }, [searchQuery, filterType]);
+  }, [user, userRole, loading, authChecked, router, searchQuery, filterType]);
 
   const handleCreateTrucoRoom = async () => {
       toast({
@@ -397,3 +392,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    

@@ -314,8 +314,7 @@ export default function ManagerDashboard() {
   const router = useRouter();
   
   React.useEffect(() => {
-    if (loading) return; // Wait for auth to be checked
-    if (!authChecked) return;
+    if (loading || !authChecked) return;
     
     if (!user) {
         router.push('/login');
@@ -468,3 +467,5 @@ export default function ManagerDashboard() {
     </div>
   )
 }
+
+    
