@@ -15,164 +15,87 @@ import { auth } from '@/lib/firebase';
 
 export function useSimpleAuth() {
   const [user, setUser] = useState<User | null>(null);
-  const [userRole, setUserRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const [authChecked, setAuthChecked] = useState(false);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const router = useRouter();
 
-  const handleUserAuth = useCallback(async (firebaseUser: User | null) => {
-    console.log("🔍 handleUserAuth called with user:", firebaseUser?.email);
-    
-    if (firebaseUser) {
-      setUser(firebaseUser);
-      const role = localStorage.getItem('userRole');
-      console.log("🔍 Role from localStorage:", role);
-      setUserRole(role);
-
-      // Only redirect after role is determined
-      if (role) {
-        // ✅ FIX: Redirección correcta según rol
-        let targetDashboard;
-        if (role === 'encargado') {
-          targetDashboard = '/dashboard/manager';
-        } else if (role === 'asesor') {
-          targetDashboard = '/asesores'; // ✅ Ruta correcta para asesores
-        } else {
-          targetDashboard = '/dashboard'; // Fallback
-        }
-        
-        console.log("🔍 Redirecting to:", targetDashboard);
-        
-        const isOnboarded = localStorage.getItem(`onboarding_${firebaseUser.uid}`);
-        const onboardingData = localStorage.getItem('onboardingData');
-
-        if (role === 'encargado' && !isOnboarded && onboardingData) {
-            router.push('/register/welcome');
-        } else {
-            router.push(targetDashboard);
-        }
-      } else {
-        // If no role, redirect to a safe page
-        console.log("🔍 No role found, redirecting to login");
-        router.push('/login');
-      }
-
-    } else {
-      setUser(null);
-      setUserRole(null);
-    }
-    setLoading(false);
-    setAuthChecked(true);
-    setIsAuthenticating(false);
-  }, [router]);
-
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-      console.log("🔍 Auth state changed:", firebaseUser?.email || "null");
-      setLoading(true);
-      if (firebaseUser) {
-          setUser(firebaseUser);
-          const role = localStorage.getItem('userRole');
-          console.log("🔍 Role from localStorage (useEffect):", role);
-          setUserRole(role);
-      } else {
-          setUser(null);
-          setUserRole(null);
-      }
-      setAuthChecked(true);
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      console.log("🔍 Auth state changed:", user?.email);
+      setUser(user);
       setLoading(false);
+      setAuthChecked(true);
+      
+      // NO hacer redirección automática aquí para evitar loops
     });
+
     return () => unsubscribe();
   }, []);
 
-  const loginWithEmail = async (email: string, password: string) => {
-    setIsAuthenticating(true);
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      await handleUserAuth(userCredential.user);
-    } catch (error) {
-      setIsAuthenticating(false);
-      throw error;
-    }
-  };
-  
   const signUpWithEmail = async (email: string, password: string) => {
-      setIsAuthenticating(true);
-      try {
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          await handleUserAuth(userCredential.user);
-      } catch (error) {
-          setIsAuthenticating(false);
-          throw error;
-      }
-  };
-
-  // ✅ FIX: loginWithGoogle SIN parámetros (el rol ya está en localStorage)
-  const loginWithGoogle = async () => {
-    setIsAuthenticating(true);
-    
-    // El rol ya debe estar seteado en localStorage antes de llamar esta función
-    const currentRole = localStorage.getItem('userRole');
-    console.log("🔍 loginWithGoogle - current role:", currentRole);
-    
-    if (!currentRole) {
-      console.error("❌ No role found in localStorage before Google login");
-      setIsAuthenticating(false);
-      throw new Error("Role not set before Google login");
-    }
-    
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    try {
-        const result = await signInWithPopup(auth, provider);
-        console.log("✅ Google login successful for role:", currentRole);
-        await handleUserAuth(result.user);
-    } catch (error) {
-      console.error("❌ Google login error:", error);
-      setIsAuthenticating(false);
-      localStorage.removeItem("userRole");
-      throw error;
-    }
-  };
-
-  const logout = async () => {
     setIsAuthenticating(true);
     try {
-      await signOut(auth);
-      localStorage.removeItem('userRole');
-      localStorage.removeItem('onboardingData');
-      Object.keys(localStorage).forEach(key => {
-        if (key.startsWith('onboarding_')) {
-          localStorage.removeItem(key);
-        }
-      });
-      setUser(null);
-      setUserRole(null);
-      router.push('/login');
-    } catch (error) {
-      console.error("Logout Error:", error);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      return userCredential;
     } finally {
       setIsAuthenticating(false);
     }
   };
-  
-  const completeOnboarding = async (data: any) => {
-    if (!user) throw new Error("Usuario no autenticado");
-    localStorage.setItem(`onboarding_${user.uid}`, JSON.stringify(data));
+
+  const signInWithEmail = async (email: string, password: string) => {
+    setIsAuthenticating(true);
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      return userCredential;
+    } finally {
+      setIsAuthenticating(false);
+    }
   };
 
+  // 🔥 FIX: loginWithGoogle CON redirección manual
+  const loginWithGoogle = async () => {
+    setIsAuthenticating(true);
+    try {
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      
+      // 🔥 REDIRECCIÓN MANUAL INMEDIATA
+      const role = localStorage.getItem('userRole');
+      console.log("🔍 Login exitoso, rol:", role);
+      
+      if (role === 'encargado') {
+        console.log("🔍 Redirigiendo a dashboard encargado");
+        router.push('/dashboard/manager');
+      } else if (role === 'asesor') {
+        console.log("🔍 Redirigiendo a dashboard asesor");
+        router.push('/asesores');
+      } else {
+        console.log("🔍 Sin rol, redirigiendo a registro");
+        router.push('/register');
+      }
+      
+      return result;
+    } finally {
+      setIsAuthenticating(false);
+    }
+  };
+
+  const logout = async () => {
+    await signOut(auth);
+    localStorage.removeItem('userRole');
+    localStorage.removeItem('onboardingData');
+    router.push('/');
+  };
 
   return {
     user,
-    userRole,
     loading,
-    isAuthenticating,
     authChecked,
-    loginWithEmail,
+    isAuthenticating,
     signUpWithEmail,
+    signInWithEmail,
     loginWithGoogle,
-    logout,
-    completeOnboarding,
+    logout
   };
 }

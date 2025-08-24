@@ -10,11 +10,13 @@ import { Menu, X } from 'lucide-react';
 import { RolesSection } from '@/components/RolesSection';
 import { InfoBlocks } from '@/components/InfoBlocks';
 import { TestimonialsSection } from '@/components/TestimonialsSection';
+import { useRouter } from 'next/navigation';
 
 const HomePage: React.FC = () => {
   const [isMounted, setIsMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setIsMounted(true);
@@ -41,6 +43,12 @@ const HomePage: React.FC = () => {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, [isMobileMenuOpen]);
+  
+  const handleRoleClick = (role: 'asesor' | 'encargado') => {
+      console.log(`🔍 Setting role to: ${role}`);
+      localStorage.setItem("userRole", role);
+      router.push('/login');
+  }
 
   const navLinks = [
     { href: "#como-funciona", text: "Cómo funciona" },
@@ -131,11 +139,11 @@ const HomePage: React.FC = () => {
               La plataforma que une a encargados de edificios con asesores de forma simple, privada y eficiente.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button asChild size="lg" className="btn btn-primary will-change-transform">
-                    <Link href="/login">Soy Asesor</Link>
+                <Button size="lg" className="btn btn-primary will-change-transform" onClick={() => handleRoleClick('asesor')}>
+                    Soy Asesor
                 </Button>
-                 <Button asChild size="lg" className="btn btn-secondary">
-                    <Link href="/login">¿Eres Encargado?</Link>
+                 <Button size="lg" className="btn btn-secondary" onClick={() => handleRoleClick('encargado')}>
+                    ¿Eres Encargado?
                 </Button>
             </div>
           </div>

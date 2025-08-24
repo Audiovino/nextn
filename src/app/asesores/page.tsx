@@ -27,18 +27,20 @@ export default function AsesoresDashboard() {
             return;
         }
         
-        if (userRole && userRole !== 'asesor') {
-            console.log("🚫 Usuario no es asesor, redirigiendo...");
-            if (userRole === 'encargado') {
-                router.push('/dashboard/manager');
+        const role = localStorage.getItem("userRole");
+        
+        if (role && role !== 'asesor') {
+            console.log("🚫 Usuario no es asesor, redirigiendo una sola vez...");
+            if (role === 'encargado') {
+                router.replace('/dashboard/manager'); // 🔥 replace en vez de push
             } else {
-                router.push('/register');
+                router.replace('/register');
             }
             return;
         }
 
         console.log("✅ Usuario asesor autenticado correctamente");
-    }, [user, loading, authChecked, userRole, router]);
+    }, [user, loading, authChecked, router]); // 🔥 Removed userRole dependency
 
     const handleLogout = async () => {
         try {
