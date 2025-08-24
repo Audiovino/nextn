@@ -48,7 +48,7 @@ function RegisterForm() {
                 localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             }
             
-            await loginWithGoogle();
+            await loginWithGoogle('encargado');
             
             toast({
                 title: "¡Bienvenido/a!",
@@ -66,6 +66,29 @@ function RegisterForm() {
             });
         }
     };
+    
+    const handleGoogleSignInAsesor = async () => {
+        try {
+            localStorage.setItem("userRole", "asesor");
+            
+            await loginWithGoogle('asesor');
+            
+            toast({
+                title: "¡Bienvenido/a!",
+                description: "Has iniciado sesión como asesor correctamente.",
+            });
+            // La redirección se gestiona en el hook
+        } catch (error: any) {
+            console.error("Error en Google Sign In (Asesor):", error);
+            localStorage.removeItem("userRole");
+            toast({
+                variant: "destructive",
+                title: "Error de autenticación",
+                description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
+            });
+        }
+    };
+
 
     const handleEncargadoFirstTimeSubmit = async () => {
         if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
@@ -191,6 +214,21 @@ function RegisterForm() {
                                     </Label>
                                 </div>
                                 <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isAsesorFormValid}>Crear cuenta de Asesor</Button>
+                                
+                                <div className="relative">
+                                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
+                                    <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
+                                </div>
+                                
+                                <Button 
+                                    type="button"
+                                    variant="outline" 
+                                    className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" 
+                                    onClick={handleGoogleSignInAsesor}
+                                    disabled={isAuthenticating}
+                                >
+                                    ¿Ya tenés cuenta de asesor? Ingresá con Google
+                                </Button>
                             </form>
                         </TabsContent>
 

@@ -314,24 +314,20 @@ export default function ManagerDashboard() {
   const router = useRouter();
   
   React.useEffect(() => {
-    // Wait until auth state is confirmed
     if (loading || !authChecked) {
       return;
     }
 
-    // If no user, redirect to login
     if (!user) {
       router.push('/login');
       return;
     }
     
-    // If user is not an 'encargado', redirect to the correct dashboard
     if (userRole !== 'encargado') {
-      router.push('/dashboard'); // Asesor's dashboard
+      router.push('/dashboard');
       return;
     }
 
-    // Load local data once role is confirmed
     if (typeof window !== "undefined") {
       const savedBuildings = localStorage.getItem('encargadoBuildings');
       if (savedBuildings) {
@@ -473,4 +469,3 @@ export default function ManagerDashboard() {
     </div>
   )
 }
-

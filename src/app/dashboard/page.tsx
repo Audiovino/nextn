@@ -210,28 +210,25 @@ export default function AsesorDashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    // Wait until auth state is confirmed
     if (loading || !authChecked) {
-      return;
+      return; // Esperar a que la autenticación esté lista
     }
 
-    // If no user, redirect to login
     if (!user) {
       router.push('/login');
       return;
     }
     
-    // If user is not an 'asesor', redirect to the correct dashboard
     if (userRole !== 'asesor') {
-      router.push('/dashboard/manager'); // Encargado's dashboard
+      router.push('/dashboard/manager');
       return;
     }
-
-    // Filter notices once role is confirmed
+    
+    // Si es asesor, filtrar noticias
     const lowercasedQuery = searchQuery.toLowerCase();
     
     const filtered = allNotices.filter(notice => {
-      // This is just a simulation, in a real app, you might not need this check if API returns correct data
+      // Esta lógica puede ser reemplazada por una llamada a API que filtre por asesorId
       if (notice.asesorId !== currentAsesorId) {
         return false;
       }
@@ -249,7 +246,7 @@ export default function AsesorDashboard() {
   }, [user, userRole, loading, authChecked, router, searchQuery, filterType]);
 
   const handleCreateTrucoRoom = async () => {
-      toast({
+      useToast().toast({
         title: "En construcción",
         description: "El juego de Truco estará disponible próximamente.",
       });

@@ -10,8 +10,6 @@ import {
   GoogleAuthProvider,
   signOut,
   User,
-  getRedirectResult,
-  signInWithRedirect,
   createUserWithEmailAndPassword
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -30,15 +28,22 @@ export function useSimpleAuth() {
       const role = localStorage.getItem('userRole');
       setUserRole(role);
 
-      const targetDashboard = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
-      const isOnboarded = localStorage.getItem(`onboarding_${firebaseUser.uid}`);
-      const onboardingData = localStorage.getItem('onboardingData');
+      // Only redirect after role is determined
+      if (role) {
+        const targetDashboard = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+        const isOnboarded = localStorage.getItem(`onboarding_${firebaseUser.uid}`);
+        const onboardingData = localStorage.getItem('onboardingData');
 
-      if (role === 'encargado' && !isOnboarded && onboardingData) {
-        router.push('/register/welcome');
+        if (role === 'encargado' && !isOnboarded && onboardingData) {
+            router.push('/register/welcome');
+        } else {
+            router.push(targetDashboard);
+        }
       } else {
-        router.push(targetDashboard);
+        // If no role, default to asesor dashboard or a general page
+        router.push('/dashboard');
       }
+
     } else {
       setUser(null);
       setUserRole(null);
@@ -51,16 +56,25 @@ export function useSimpleAuth() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setLoading(true);
-      await handleUserAuth(firebaseUser);
+      if (firebaseUser) {
+          setUser(firebaseUser);
+          const role = localStorage.getItem('userRole');
+          setUserRole(role);
+      } else {
+          setUser(null);
+          setUserRole(null);
+      }
+      setAuthChecked(true);
+      setLoading(false);
     });
     return () => unsubscribe();
-  }, [handleUserAuth]);
+  }, []);
 
   const loginWithEmail = async (email: string, password: string) => {
     setIsAuthenticating(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      // onAuthStateChanged will handle the rest
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      await handleUserAuth(userCredential.user);
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -70,22 +84,22 @@ export function useSimpleAuth() {
   const signUpWithEmail = async (email: string, password: string) => {
       setIsAuthenticating(true);
       try {
-          await createUserWithEmailAndPassword(auth, email, password);
-          // onAuthStateChanged will handle the rest
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          await handleUserAuth(userCredential.user);
       } catch (error) {
           setIsAuthenticating(false);
           throw error;
       }
   };
 
-  const loginWithGoogle = async (role: 'asesor' | 'encargado' = 'asesor') => {
+  const loginWithGoogle = async (role: 'asesor' | 'encargado') => {
     setIsAuthenticating(true);
     localStorage.setItem("userRole", role);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
-        await signInWithPopup(auth, provider);
-        // onAuthStateChanged will handle the rest
+        const result = await signInWithPopup(auth, provider);
+        await handleUserAuth(result.user);
     } catch (error) {
       setIsAuthenticating(false);
       localStorage.removeItem("userRole");
