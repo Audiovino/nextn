@@ -39,14 +39,32 @@ function RegisterForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
 
-    const handleGoogleSignInEncargado = async (isNewUser: boolean, onboardingData?: any) => {
+    const handleGoogleSignInEncargado = async () => {
         try {
             console.log("🔍 DEBUG: Iniciando login como ENCARGADO");
             
-            if (isNewUser && onboardingData) {
+            const onboardingData = {
+                name: encargadoName,
+                address: encargadoBuildingAddress,
+                whatsapp: encargadoWhatsapp,
+            };
+            
+            const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
+
+            if (exists) {
+                 toast({
+                    title: "Cuenta existente",
+                    description: "Ya tenés una cuenta. Iniciando sesión...",
+                });
+            } else {
+                 toast({
+                    title: "¡Último paso!",
+                    description: "Completá el registro con tu cuenta de Google.",
+                });
                 localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             }
             
+            setRegisterModalOpen(false);
             await loginWithGoogle('encargado');
             
         } catch (error: any) {
@@ -86,32 +104,9 @@ function RegisterForm() {
 
         setIsSubmitting(true);
         try {
-            const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
-            
-            const onboardingData = {
-                name: encargadoName,
-                address: encargadoBuildingAddress,
-                whatsapp: encargadoWhatsapp,
-            }; 
-            
-            setRegisterModalOpen(false);
-
-            if (exists) {
-                toast({
-                    title: "Cuenta existente",
-                    description: "Ya tenés una cuenta. Iniciando sesión con Google...",
-                });
-                await handleGoogleSignInEncargado(false);
-            } else {
-                 toast({
-                    title: "¡Último paso!",
-                    description: "Completá el registro iniciando sesión con tu cuenta de Google.",
-                });
-                await handleGoogleSignInEncargado(true, onboardingData);
-            }
-            
+            await handleGoogleSignInEncargado();
         } catch (error) {
-            toast({
+             toast({
                 variant: "destructive",
                 title: "Error en el registro",
                 description: "No se pudo verificar la información. Por favor, intentá de nuevo.",
@@ -126,14 +121,12 @@ function RegisterForm() {
         e.preventDefault();
         
         try {
-            localStorage.setItem("userRole", 'asesor');
-            const userCredential = await signUpWithEmail(asesorEmail, asesorPassword);
+            await signUpWithEmail(asesorEmail, asesorPassword);
             
             toast({
                 title: "¡Registro exitoso!",
                 description: "Ahora serás redirigido.",
             });
-            // La redirección se gestiona en el hook
 
         } catch (error: any) {
             let description = "No se pudo crear la cuenta. Por favor, intentá de nuevo.";
@@ -207,11 +200,11 @@ function RegisterForm() {
                                 <Button 
                                     type="button"
                                     variant="outline" 
-                                    className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" 
-                                    onClick={() => handleGoogleSignInAsesor()}
+                                    className="w-full py-2.5 text-sm bg-white/10 border-white/30 text-white hover:bg-white/20 font-bold" 
+                                    onClick={() => loginWithGoogle('asesor')}
                                     disabled={isAuthenticating}
                                 >
-                                    ¿Ya tenés cuenta de asesor? Ingresá con Google
+                                    ¿Ya tenés cuenta? Ingresá con Google
                                 </Button>
                             </form>
                         </TabsContent>
@@ -222,14 +215,14 @@ function RegisterForm() {
                                <Dialog open={isRegisterModalOpen} onOpenChange={setRegisterModalOpen}>
                                     <DialogTrigger asChild>
                                          <Button className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
-                                            Registrarse por Primera Vez
+                                            Registrarse / Ingresar
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="text-white">
                                         <DialogHeader>
                                         <DialogTitle>Registro de Encargado</DialogTitle>
                                         <DialogDescription className="text-slate-400">
-                                            Ingresá tus datos para crear tu perfil. Esta información es confidencial.
+                                            Ingresá tus datos para crear tu perfil o iniciar sesión.
                                         </DialogDescription>
                                         </DialogHeader>
                                         <div className="grid gap-4 py-4">
@@ -248,20 +241,11 @@ function RegisterForm() {
                                         </div>
                                         <DialogFooter>
                                         <Button onClick={handleEncargadoFirstTimeSubmit} disabled={isSubmitting}>
-                                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : "Guardar y Continuar con Google"}
+                                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : "Continuar con Google"}
                                         </Button>
                                         </DialogFooter>
                                     </DialogContent>
                                 </Dialog>
-                                
-                                <div className="relative">
-                                    <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
-                                    <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
-                                </div>
-                               
-                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" onClick={() => loginWithGoogle('encargado')}>
-                                    ¿Ya tenés cuenta? Ingresá acá
-                                </Button>
                             </div>
                         </TabsContent>
                     </Tabs>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { auth, googleProvider } from "@/lib/firebase";
 import { User, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
@@ -13,25 +13,18 @@ export function useSimpleAuth() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const router = useRouter();
 
-  // Leer rol desde localStorage
-  const getRole = () => localStorage.getItem("userRole") as "asesor" | "encargado" | null;
-  const setRole = (role: "asesor" | "encargado") => localStorage.setItem("userRole", role);
-
-  // Solo redirige si hay usuario Y rol definido
+  // Escuchar solo autenticación, SIN redirección automática
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       console.log("🔍 Auth state changed:", firebaseUser?.email);
       setUser(firebaseUser);
-      setLoading(false);
-      setAuthChecked(true); // Marcar que la verificación inicial se completó
-
       if (firebaseUser) {
-        const role = getRole();
-        console.log("🔍 Role from localStorage:", role);
-        setUserRole(role);
+        setUserRole(localStorage.getItem("userRole"));
       } else {
         setUserRole(null);
       }
+      setLoading(false);
+      setAuthChecked(true);
     });
 
     return () => unsubscribe();
@@ -40,36 +33,40 @@ export function useSimpleAuth() {
   const loginWithGoogle = async (role: "asesor" | "encargado") => {
     setIsAuthenticating(true);
     try {
-      console.log("🔍 DEBUG: Iniciando login como", role);
-      setRole(role); // Guardamos el rol ANTES del login
+      console.log("🔥 Iniciando login como:", role);
+      localStorage.setItem("userRole", role); 
 
       const result = await signInWithPopup(auth, googleProvider);
       const user = result.user;
-      console.log("✅ Usuario autenticado correctamente:", user.email);
+      console.log("✅ Usuario autenticado:", user.email);
 
-      // Ahora sí, redirigimos según rol
+      // REDIRECCIÓN CONTROLADA AQUÍ
       if (role === "encargado") {
-        router.push("/dashboard/manager");
+        const onboardingData = localStorage.getItem('onboardingData');
+        if(onboardingData) {
+            router.replace('/register/welcome');
+        } else {
+            router.replace("/dashboard/manager");
+        }
       } else {
-        router.push("/asesores");
+        router.replace("/asesores");
       }
     } catch (error: any) {
-      console.error("❌ Error en login con Google:", error.message);
-      alert("Hubo un error al iniciar sesión con Google. Intenta de nuevo.");
-    } finally {
-        setIsAuthenticating(false);
+      console.error("❌ Error login Google:", error.message);
+      setIsAuthenticating(false);
+      throw error;
     }
   };
-
+  
   const loginWithEmail = async (email: string, password: string) => {
     setIsAuthenticating(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // La redirección la manejará el useEffect principal
+      localStorage.setItem("userRole", "asesor"); // Asesores son los únicos que usan email/pass
+      router.replace('/asesores');
     } catch (error) {
+      setIsAuthenticating(false);
       throw error;
-    } finally {
-        setIsAuthenticating(false);
     }
   };
   
@@ -77,24 +74,26 @@ export function useSimpleAuth() {
       setIsAuthenticating(true);
       try {
           await createUserWithEmailAndPassword(auth, email, password);
-          // La redirección la manejará el useEffect principal
+          localStorage.setItem("userRole", "asesor");
+          router.replace('/asesores');
       } catch (error) {
-          throw error;
-      } finally {
           setIsAuthenticating(false);
+          throw error;
       }
   };
+
 
   const logout = async () => {
     try {
       await signOut(auth);
       localStorage.removeItem("userRole");
-      router.push("/");
+      localStorage.removeItem('onboardingData');
+      router.replace("/");
     } catch (error) {
-      console.error("Error al cerrar sesión", error);
+      console.error("❌ Error al cerrar sesión", error);
     }
   };
-
+  
   const completeOnboarding = async (data: any) => {
     if (!user) throw new Error("Usuario no autenticado");
     localStorage.setItem(`onboarding_${user.uid}`, JSON.stringify(data));
@@ -104,9 +103,9 @@ export function useSimpleAuth() {
   return {
     user,
     loading,
-    authChecked,
     isAuthenticating,
-    role: userRole,
+    authChecked,
+    userRole: user ? localStorage.getItem("userRole") : null,
     loginWithGoogle,
     loginWithEmail,
     signUpWithEmail,

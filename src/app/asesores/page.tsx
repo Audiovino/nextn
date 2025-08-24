@@ -9,19 +9,21 @@ import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 
 export default function AsesoresDashboard() {
     const router = useRouter();
-    const { user, loading, logout, role } = useSimpleAuth();
+    const { user, loading, logout, userRole } = useSimpleAuth();
 
     React.useEffect(() => {
         if (loading) return; // Esperar a que la autenticación termine
+        
         if (!user) {
             router.replace("/login");
             return;
         }
-        if (role !== "asesor") {
+
+        if (userRole !== "asesor") {
             // Si no es asesor, no debería estar aquí
             router.replace("/dashboard/manager");
         }
-    }, [user, role, loading, router]);
+    }, [user, userRole, loading, router]);
 
 
     const handleLogout = async () => {
@@ -33,11 +35,11 @@ export default function AsesoresDashboard() {
         }
     };
 
-    if (loading || !user || role !== "asesor") {
+    if (loading || !user || userRole !== "asesor") {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
-                <span className="ml-2">Cargando...</span>
+                <span className="ml-2">Verificando...</span>
             </div>
         );
     }
