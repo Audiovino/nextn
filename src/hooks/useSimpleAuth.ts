@@ -78,7 +78,7 @@ export function useSimpleAuth() {
       }
   };
 
-  const loginWithGoogle = async (role: 'asesor' | 'encargado') => {
+  const loginWithGoogle = async (role: 'asesor' | 'encargado' = 'asesor') => {
     setIsAuthenticating(true);
     localStorage.setItem("userRole", role);
     const provider = new GoogleAuthProvider();
@@ -128,5 +128,3 @@ export function useSimpleAuth() {
     completeOnboarding,
   };
 }
-
-    
