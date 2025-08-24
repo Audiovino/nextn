@@ -1,4 +1,3 @@
-
 "use client"
 
 import { usePathname } from "next/navigation";
@@ -16,7 +15,10 @@ function getTitleFromPathname(pathname: string) {
              currentTitle = 'Ajustes';
         } else if (lastSegment === 'dashboard') {
              currentTitle = 'Panel Asesor';
-        } else {
+        } else if (lastSegment === 'asesores') {
+             currentTitle = 'Panel Asesor';
+        }
+        else {
             // Capitalize the first letter and replace hyphens
             currentTitle = lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1).replace('-', ' ');
             // Specific mapping for 'manager'

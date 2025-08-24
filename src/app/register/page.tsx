@@ -123,8 +123,8 @@ function RegisterForm() {
                 name: encargadoName,
                 address: encargadoBuildingAddress,
                 whatsapp: encargadoWhatsapp,
-            };
-
+            }; 
+            
             setRegisterModalOpen(false);
 
             if (exists) {

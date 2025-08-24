@@ -37,7 +37,7 @@ export function useSimpleAuth() {
         if (role === 'encargado') {
           targetDashboard = '/dashboard/manager';
         } else if (role === 'asesor') {
-          targetDashboard = '/dashboard'; 
+          targetDashboard = '/asesores'; // ✅ Ruta correcta para asesores
         } else {
           targetDashboard = '/dashboard'; // Fallback
         }
@@ -142,7 +142,6 @@ export function useSimpleAuth() {
       await signOut(auth);
       localStorage.removeItem('userRole');
       localStorage.removeItem('onboardingData');
-      // Clear all onboarding flags
       Object.keys(localStorage).forEach(key => {
         if (key.startsWith('onboarding_')) {
           localStorage.removeItem(key);

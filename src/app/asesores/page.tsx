@@ -4,90 +4,146 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Building, MessageCircle, Search } from "lucide-react";
+import { Loader2, LogOut, User, Building } from "lucide-react";
 import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 
-export default function AsesorDashboard() {
-  const { user, loading, userRole, authChecked } = useSimpleAuth();
-  const router = useRouter();
-  
-  React.useEffect(() => {
-    console.log("🔍 AsesorDashboard - Estado:", {
-      loading,
-      authChecked,
-      user: !!user,
-      userRole
-    });
+export default function AsesoresDashboard() {
+    const router = useRouter();
+    const { user, loading, authChecked, logout } = useSimpleAuth();
+    const [userRole, setUserRole] = React.useState<string | null>(null);
+
+    React.useEffect(() => {
+        const role = localStorage.getItem("userRole");
+        setUserRole(role);
+    }, []);
+
+    React.useEffect(() => {
+        if (loading || !authChecked) {
+            return;
+        }
+
+        if (!user) {
+            router.push('/register');
+            return;
+        }
+        
+        if (userRole && userRole !== 'asesor') {
+            console.log("🚫 Usuario no es asesor, redirigiendo...");
+            if (userRole === 'encargado') {
+                router.push('/dashboard/manager');
+            } else {
+                router.push('/register');
+            }
+            return;
+        }
+
+        console.log("✅ Usuario asesor autenticado correctamente");
+    }, [user, loading, authChecked, userRole, router]);
+
+    const handleLogout = async () => {
+        try {
+            localStorage.removeItem("userRole");
+            await logout();
+            router.push('/');
+        } catch (error) {
+            console.error('Error al cerrar sesión:', error);
+        }
+    };
 
     if (loading || !authChecked) {
-      return;
+        return (
+            <div className="flex items-center justify-center min-h-screen">
+                <Loader2 className="h-8 w-8 animate-spin" />
+                <span className="ml-2">Cargando...</span>
+            </div>
+        );
     }
 
     if (!user) {
-      console.log("🔍 Sin usuario, redirigiendo a login");
-      router.push('/login');
-      return;
-    }
-    
-    if (userRole !== 'asesor') {
-      console.log("🔍 Usuario no es asesor, rol actual:", userRole);
-      if (userRole === 'encargado') {
-        router.push('/dashboard/manager');
-      } else {
-        router.push('/login');
-      }
-      return;
+        return null;
     }
 
-    console.log("✅ Usuario asesor autenticado correctamente");
-  }, [user, userRole, loading, authChecked, router]);
-  
-  if (loading || !authChecked || !user || userRole !== 'asesor') {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin" />
-        <p className="ml-2">Verificando información...</p>
-      </div>
+        <div className="min-h-screen bg-gray-50 p-6">
+            <div className="max-w-6xl mx-auto">
+                {/* Header */}
+                <div className="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 className="text-3xl font-bold text-gray-900">
+                            Panel de Asesor
+                        </h1>
+                        <p className="text-gray-600 mt-1">
+                            Bienvenido/a, {user.displayName || user.email}
+                        </p>
+                    </div>
+                    <Button 
+                        variant="outline" 
+                        onClick={handleLogout}
+                        className="flex items-center gap-2"
+                    >
+                        <LogOut className="h-4 w-4" />
+                        Cerrar Sesión
+                    </Button>
+                </div>
+
+                {/* Dashboard Content */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <User className="h-5 w-5" />
+                                Mi Perfil
+                            </CardTitle>
+                            <CardDescription>
+                                Gestiona tu información personal
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Button className="w-full">
+                                Editar Perfil
+                            </Button>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <Building className="h-5 w-5" />
+                                Propiedades
+                            </CardTitle>
+                            <CardDescription>
+                                Administra tus propiedades
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Button className="w-full">
+                                Ver Propiedades
+                            </Button>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Estadísticas</CardTitle>
+                            <CardDescription>
+                                Resumen de tu actividad
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="space-y-2">
+                                <div className="flex justify-between">
+                                    <span>Propiedades activas:</span>
+                                    <span className="font-semibold">0</span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span>Consultas recibidas:</span>
+                                    <span className="font-semibold">0</span>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
     );
-  }
-  
-  return (
-    <div className="container mx-auto p-6 max-w-4xl">
-      <div className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-2xl">Panel de Asesor</CardTitle>
-            <CardDescription>
-              ¡Bienvenido/a al panel de asesores! Aquí puedes gestionar tus propiedades y clientes.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Button className="h-20 flex-col gap-2">
-                <Building className="h-6 w-6" />
-                Buscar Propiedades
-              </Button>
-              <Button variant="outline" className="h-20 flex-col gap-2">
-                <MessageCircle className="h-6 w-6" />
-                Mis Chats
-              </Button>
-              <Button variant="outline" className="h-20 flex-col gap-2">
-                <Search className="h-6 w-6" />
-                Oportunidades
-              </Button>
-            </div>
-            
-            <div className="mt-6 p-4 bg-green-50 rounded-lg border border-green-200">
-              <p className="text-sm text-green-800">
-                <strong>✅ ¡Dashboard funcionando!</strong> 
-              </p>
-              <p className="text-xs text-green-600 mt-1">
-                Tu rol: <strong>{userRole}</strong> | Usuario: <strong>{user?.email}</strong>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
 }

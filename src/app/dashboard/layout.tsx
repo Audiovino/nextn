@@ -82,10 +82,10 @@ function DashboardLayoutContent({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard" exact={true}>
+                <IsActiveProvider path="/asesores" exact={true}>
                     {(isActive) => (
                       <SidebarMenuButton asChild tooltip="Panel Asesor" isActive={isActive} onClick={closeSidebar}>
-                        <Link href="/dashboard" className="flex items-center gap-2">
+                        <Link href="/asesores" className="flex items-center gap-2">
                           <Home />
                           <span>Panel Asesor</span>
                         </Link>
