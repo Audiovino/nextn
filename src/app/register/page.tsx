@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link"
@@ -48,7 +47,7 @@ function RegisterForm() {
                 localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             }
             
-            await loginWithGoogle('encargado');
+            await loginWithGoogle();
             
             toast({
                 title: "¡Bienvenido/a!",
@@ -71,7 +70,7 @@ function RegisterForm() {
         try {
             localStorage.setItem("userRole", "asesor");
             
-            await loginWithGoogle('asesor');
+            await loginWithGoogle();
             
             toast({
                 title: "¡Bienvenido/a!",

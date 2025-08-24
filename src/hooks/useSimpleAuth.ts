@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -23,14 +22,28 @@ export function useSimpleAuth() {
   const router = useRouter();
 
   const handleUserAuth = useCallback(async (firebaseUser: User | null) => {
+    console.log("🔍 handleUserAuth called with user:", firebaseUser?.email);
+    
     if (firebaseUser) {
       setUser(firebaseUser);
       const role = localStorage.getItem('userRole');
+      console.log("🔍 Role from localStorage:", role);
       setUserRole(role);
 
       // Only redirect after role is determined
       if (role) {
-        const targetDashboard = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+        // ✅ FIX: Redirección correcta según rol
+        let targetDashboard;
+        if (role === 'encargado') {
+          targetDashboard = '/dashboard/manager';
+        } else if (role === 'asesor') {
+          targetDashboard = '/dashboard'; 
+        } else {
+          targetDashboard = '/dashboard'; // Fallback
+        }
+        
+        console.log("🔍 Redirecting to:", targetDashboard);
+        
         const isOnboarded = localStorage.getItem(`onboarding_${firebaseUser.uid}`);
         const onboardingData = localStorage.getItem('onboardingData');
 
@@ -40,8 +53,9 @@ export function useSimpleAuth() {
             router.push(targetDashboard);
         }
       } else {
-        // If no role, default to asesor dashboard or a general page
-        router.push('/dashboard');
+        // If no role, redirect to a safe page
+        console.log("🔍 No role found, redirecting to login");
+        router.push('/login');
       }
 
     } else {
@@ -55,10 +69,12 @@ export function useSimpleAuth() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      console.log("🔍 Auth state changed:", firebaseUser?.email || "null");
       setLoading(true);
       if (firebaseUser) {
           setUser(firebaseUser);
           const role = localStorage.getItem('userRole');
+          console.log("🔍 Role from localStorage (useEffect):", role);
           setUserRole(role);
       } else {
           setUser(null);
@@ -92,15 +108,28 @@ export function useSimpleAuth() {
       }
   };
 
-  const loginWithGoogle = async (role: 'asesor' | 'encargado') => {
+  // ✅ FIX: loginWithGoogle SIN parámetros (el rol ya está en localStorage)
+  const loginWithGoogle = async () => {
     setIsAuthenticating(true);
-    localStorage.setItem("userRole", role);
+    
+    // El rol ya debe estar seteado en localStorage antes de llamar esta función
+    const currentRole = localStorage.getItem('userRole');
+    console.log("🔍 loginWithGoogle - current role:", currentRole);
+    
+    if (!currentRole) {
+      console.error("❌ No role found in localStorage before Google login");
+      setIsAuthenticating(false);
+      throw new Error("Role not set before Google login");
+    }
+    
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
         const result = await signInWithPopup(auth, provider);
+        console.log("✅ Google login successful for role:", currentRole);
         await handleUserAuth(result.user);
     } catch (error) {
+      console.error("❌ Google login error:", error);
       setIsAuthenticating(false);
       localStorage.removeItem("userRole");
       throw error;
@@ -113,6 +142,12 @@ export function useSimpleAuth() {
       await signOut(auth);
       localStorage.removeItem('userRole');
       localStorage.removeItem('onboardingData');
+      // Clear all onboarding flags
+      Object.keys(localStorage).forEach(key => {
+        if (key.startsWith('onboarding_')) {
+          localStorage.removeItem(key);
+        }
+      });
       setUser(null);
       setUserRole(null);
       router.push('/login');
