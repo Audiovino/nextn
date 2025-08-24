@@ -9,42 +9,23 @@ import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 
 export default function AsesoresDashboard() {
     const router = useRouter();
-    const { user, loading, authChecked, logout } = useSimpleAuth();
-    const [userRole, setUserRole] = React.useState<string | null>(null);
+    const { user, loading, logout, role } = useSimpleAuth();
 
     React.useEffect(() => {
-        const role = localStorage.getItem("userRole");
-        setUserRole(role);
-    }, []);
-
-    React.useEffect(() => {
-        if (loading || !authChecked) {
-            return;
-        }
-
+        if (loading) return; // Esperar a que la autenticación termine
         if (!user) {
-            router.push('/register');
+            router.replace("/login");
             return;
         }
-        
-        const role = localStorage.getItem("userRole");
-        
-        if (role && role !== 'asesor') {
-            console.log("🚫 Usuario no es asesor, redirigiendo una sola vez...");
-            if (role === 'encargado') {
-                router.replace('/dashboard/manager'); // 🔥 replace en vez de push
-            } else {
-                router.replace('/register');
-            }
-            return;
+        if (role !== "asesor") {
+            // Si no es asesor, no debería estar aquí
+            router.replace("/dashboard/manager");
         }
+    }, [user, role, loading, router]);
 
-        console.log("✅ Usuario asesor autenticado correctamente");
-    }, [user, loading, authChecked, router]); // 🔥 Removed userRole dependency
 
     const handleLogout = async () => {
         try {
-            localStorage.removeItem("userRole");
             await logout();
             router.push('/');
         } catch (error) {
@@ -52,17 +33,13 @@ export default function AsesoresDashboard() {
         }
     };
 
-    if (loading || !authChecked) {
+    if (loading || !user || role !== "asesor") {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
                 <span className="ml-2">Cargando...</span>
             </div>
         );
-    }
-
-    if (!user) {
-        return null;
     }
 
     return (

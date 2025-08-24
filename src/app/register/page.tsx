@@ -42,29 +42,15 @@ function RegisterForm() {
     const handleGoogleSignInEncargado = async (isNewUser: boolean, onboardingData?: any) => {
         try {
             console.log("🔍 DEBUG: Iniciando login como ENCARGADO");
-            console.log("🔍 Rol antes de setear:", localStorage.getItem("userRole"));
-            
-            localStorage.setItem("userRole", "encargado");
-            
-            console.log("🔍 Rol después de setear:", localStorage.getItem("userRole"));
             
             if (isNewUser && onboardingData) {
                 localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             }
             
-            console.log("🔍 Llamando a loginWithGoogle...");
-            await loginWithGoogle();
-            
-            console.log("🔍 Login completado, verificando rol final:", localStorage.getItem("userRole"));
-            
-            toast({
-                title: "¡Bienvenido/a!",
-                description: "Has iniciado sesión correctamente.",
-            });
+            await loginWithGoogle('encargado');
             
         } catch (error: any) {
             console.error("❌ Error en Google Sign In (Encargado):", error);
-            localStorage.removeItem("userRole");
             localStorage.removeItem("onboardingData");
             toast({
                 variant: "destructive",
@@ -76,26 +62,9 @@ function RegisterForm() {
     
     const handleGoogleSignInAsesor = async () => {
         try {
-            console.log("🔍 DEBUG: Iniciando login como ASESOR");
-            console.log("🔍 Rol antes de setear:", localStorage.getItem("userRole"));
-            
-            localStorage.setItem("userRole", "asesor");
-            
-            console.log("🔍 Rol después de setear:", localStorage.getItem("userRole"));
-            console.log("🔍 Llamando a loginWithGoogle...");
-            
-            await loginWithGoogle();
-            
-            console.log("🔍 Login completado, verificando rol final:", localStorage.getItem("userRole"));
-            
-            toast({
-                title: "¡Bienvenido/a!",
-                description: "Has iniciado sesión como asesor correctamente.",
-            });
-            
+            await loginWithGoogle('asesor');
         } catch (error: any) {
-            console.error("❌ Error en Google Sign In (Asesor):", error);
-            localStorage.removeItem("userRole");
+            console.error("Error en Google Sign In (Asesor):", error);
             toast({
                 variant: "destructive",
                 title: "Error de autenticación",
@@ -239,7 +208,7 @@ function RegisterForm() {
                                     type="button"
                                     variant="outline" 
                                     className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" 
-                                    onClick={handleGoogleSignInAsesor}
+                                    onClick={() => handleGoogleSignInAsesor()}
                                     disabled={isAuthenticating}
                                 >
                                     ¿Ya tenés cuenta de asesor? Ingresá con Google
@@ -290,7 +259,7 @@ function RegisterForm() {
                                     <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
                                 </div>
                                
-                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" onClick={() => handleGoogleSignInEncargado(false)}>
+                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" onClick={() => loginWithGoogle('encargado')}>
                                     ¿Ya tenés cuenta? Ingresá acá
                                 </Button>
                             </div>

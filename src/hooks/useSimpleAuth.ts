@@ -1,135 +1,116 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { 
-  onAuthStateChanged, 
-  signInWithEmailAndPassword,
-  signInWithRedirect,  // 🔥 CAMBIADO de popup a redirect
-  getRedirectResult,   // 🔥 NUEVO - para manejar el resultado
-  GoogleAuthProvider,
-  signOut,
-  User,
-  createUserWithEmailAndPassword,
-  updateProfile
-} from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { auth, googleProvider } from "@/lib/firebase";
+import { User, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
 
-interface UseSimpleAuthReturn {
-  user: User | null;
-  loading: boolean;
-  authChecked: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  loginWithGoogle: () => Promise<void>;
-  register: (email: string, password: string, displayName: string) => Promise<void>;
-  logout: () => Promise<void>;
-  isAuthenticating: boolean;
-}
-
-export const useSimpleAuth = (): UseSimpleAuthReturn => {
+export function useSimpleAuth() {
   const [user, setUser] = useState<User | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const router = useRouter();
 
-  // 🔥 FIX CRÍTICO: Manejar el resultado del redirect de Google
-  useEffect(() => {
-    const handleRedirect = async () => {
-      try {
-        const result = await getRedirectResult(auth);
-        if (result) {
-          console.log("✅ Login con Google exitoso");
-          const role = localStorage.getItem("userRole");
-          
-          if (role === 'asesor') {
-            router.replace('/asesores');
-          } else if (role === 'encargado') {
-            router.replace('/dashboard/manager');
-          }
-        }
-      } catch (error) {
-        console.error("Error en redirect result:", error);
-      }
-    };
+  // Leer rol desde localStorage
+  const getRole = () => localStorage.getItem("userRole") as "asesor" | "encargado" | null;
+  const setRole = (role: "asesor" | "encargado") => localStorage.setItem("userRole", role);
 
-    handleRedirect();
-  }, [router]);
-
-  // 🔥 FIX: useEffect simplificado sin redirecciones automáticas
+  // Solo redirige si hay usuario Y rol definido
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      console.log("🔍 Auth state changed:", user?.email);
-      setUser(user);
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      console.log("🔍 Auth state changed:", firebaseUser?.email);
+      setUser(firebaseUser);
       setLoading(false);
-      setAuthChecked(true);
-      // ❌ NO redirigir aquí - evita loops
+      setAuthChecked(true); // Marcar que la verificación inicial se completó
+
+      if (firebaseUser) {
+        const role = getRole();
+        console.log("🔍 Role from localStorage:", role);
+        setUserRole(role);
+      } else {
+        setUserRole(null);
+      }
     });
 
     return () => unsubscribe();
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const loginWithGoogle = async (role: "asesor" | "encargado") => {
+    setIsAuthenticating(true);
+    try {
+      console.log("🔍 DEBUG: Iniciando login como", role);
+      setRole(role); // Guardamos el rol ANTES del login
+
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      console.log("✅ Usuario autenticado correctamente:", user.email);
+
+      // Ahora sí, redirigimos según rol
+      if (role === "encargado") {
+        router.push("/dashboard/manager");
+      } else {
+        router.push("/asesores");
+      }
+    } catch (error: any) {
+      console.error("❌ Error en login con Google:", error.message);
+      alert("Hubo un error al iniciar sesión con Google. Intenta de nuevo.");
+    } finally {
+        setIsAuthenticating(false);
+    }
+  };
+
+  const loginWithEmail = async (email: string, password: string) => {
     setIsAuthenticating(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
+      // La redirección la manejará el useEffect principal
     } catch (error) {
-      console.error("Login error:", error);
       throw error;
     } finally {
-      setIsAuthenticating(false);
+        setIsAuthenticating(false);
     }
-  }, []);
-
-  const loginWithGoogle = useCallback(async () => {
-    setIsAuthenticating(true);
-    try {
-      const provider = new GoogleAuthProvider();
-      // 🔥 USAR REDIRECT EN VEZ DE POPUP
-      await signInWithRedirect(auth, provider);
-      // La redirección la maneja getRedirectResult arriba
-    } catch (error) {
-      console.error("Google login error:", error);
-      throw error;
-    } finally {
-      setIsAuthenticating(false);
-    }
-  }, []);
-
-  const register = useCallback(async (email: string, password: string, displayName: string) => {
-    setIsAuthenticating(true);
-    try {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      if (result.user) {
-        await updateProfile(result.user, { displayName });
+  };
+  
+   const signUpWithEmail = async (email: string, password: string) => {
+      setIsAuthenticating(true);
+      try {
+          await createUserWithEmailAndPassword(auth, email, password);
+          // La redirección la manejará el useEffect principal
+      } catch (error) {
+          throw error;
+      } finally {
+          setIsAuthenticating(false);
       }
-    } catch (error) {
-      console.error("Registration error:", error);
-      throw error;
-    } finally {
-      setIsAuthenticating(false);
-    }
-  }, []);
+  };
 
-  const logout = useCallback(async () => {
+  const logout = async () => {
     try {
       await signOut(auth);
       localStorage.removeItem("userRole");
-      router.push('/');
+      router.push("/");
     } catch (error) {
-      console.error("Logout error:", error);
-      throw error;
+      console.error("Error al cerrar sesión", error);
     }
-  }, [router]);
+  };
+
+  const completeOnboarding = async (data: any) => {
+    if (!user) throw new Error("Usuario no autenticado");
+    localStorage.setItem(`onboarding_${user.uid}`, JSON.stringify(data));
+    await updateProfile(user, { displayName: data.name });
+  };
 
   return {
     user,
     loading,
     authChecked,
-    login,
+    isAuthenticating,
+    role: userRole,
     loginWithGoogle,
-    register,
+    loginWithEmail,
+    signUpWithEmail,
     logout,
-    isAuthenticating
+    completeOnboarding
   };
-};
+}
