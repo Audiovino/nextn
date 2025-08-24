@@ -41,21 +41,29 @@ function RegisterForm() {
 
     const handleGoogleSignInEncargado = async (isNewUser: boolean, onboardingData?: any) => {
         try {
+            console.log("🔍 DEBUG: Iniciando login como ENCARGADO");
+            console.log("🔍 Rol antes de setear:", localStorage.getItem("userRole"));
+            
             localStorage.setItem("userRole", "encargado");
+            
+            console.log("🔍 Rol después de setear:", localStorage.getItem("userRole"));
             
             if (isNewUser && onboardingData) {
                 localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             }
             
+            console.log("🔍 Llamando a loginWithGoogle...");
             await loginWithGoogle();
+            
+            console.log("🔍 Login completado, verificando rol final:", localStorage.getItem("userRole"));
             
             toast({
                 title: "¡Bienvenido/a!",
                 description: "Has iniciado sesión correctamente.",
             });
-            // La redirección se gestiona en el hook
+            
         } catch (error: any) {
-            console.error("Error en Google Sign In (Encargado):", error);
+            console.error("❌ Error en Google Sign In (Encargado):", error);
             localStorage.removeItem("userRole");
             localStorage.removeItem("onboardingData");
             toast({
@@ -68,17 +76,25 @@ function RegisterForm() {
     
     const handleGoogleSignInAsesor = async () => {
         try {
+            console.log("🔍 DEBUG: Iniciando login como ASESOR");
+            console.log("🔍 Rol antes de setear:", localStorage.getItem("userRole"));
+            
             localStorage.setItem("userRole", "asesor");
             
+            console.log("🔍 Rol después de setear:", localStorage.getItem("userRole"));
+            console.log("🔍 Llamando a loginWithGoogle...");
+            
             await loginWithGoogle();
+            
+            console.log("🔍 Login completado, verificando rol final:", localStorage.getItem("userRole"));
             
             toast({
                 title: "¡Bienvenido/a!",
                 description: "Has iniciado sesión como asesor correctamente.",
             });
-            // La redirección se gestiona en el hook
+            
         } catch (error: any) {
-            console.error("Error en Google Sign In (Asesor):", error);
+            console.error("❌ Error en Google Sign In (Asesor):", error);
             localStorage.removeItem("userRole");
             toast({
                 variant: "destructive",
