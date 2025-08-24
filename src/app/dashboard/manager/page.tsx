@@ -310,22 +310,8 @@ function CreateNoticeDialog({
 
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
-  const router = useRouter();
   const { user, loading, userRole, authChecked, onboardingComplete } = useAuth();
   
-  React.useEffect(() => {
-    if (!loading && authChecked) {
-      if (!user) {
-        router.push('/login');
-      } else if (userRole !== 'encargado') {
-        router.push('/dashboard'); // O a una página de no autorizado
-      } else if (!onboardingComplete) {
-        router.push('/register/welcome');
-      }
-    }
-  }, [user, loading, authChecked, userRole, onboardingComplete, router]);
-
-
   React.useEffect(() => {
     // --- Load persistent data ---
     if (typeof window !== "undefined") {
@@ -360,7 +346,7 @@ export default function ManagerDashboard() {
      }
   };
   
-  if (loading || !authChecked || (user && userRole === 'encargado' && !onboardingComplete)) {
+  if (loading || !authChecked || (user && userRole !== 'encargado')) {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />
@@ -368,11 +354,7 @@ export default function ManagerDashboard() {
       </div>
     )
   }
-
-  if (!user) {
-    return null; // Redirección manejada en el useEffect
-  }
-
+  
   return (
     <div className="flex flex-col gap-6">
         <Card>
@@ -473,5 +455,3 @@ export default function ManagerDashboard() {
     </div>
   )
 }
-
-    

@@ -84,18 +84,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (loading || isAuthenticating || !authChecked) return;
 
     const isAuthPage = pathname.startsWith('/login') || pathname.startsWith('/register');
+    const isDashboardPage = pathname.startsWith('/dashboard');
 
     if (user && userRole) {
-      // Si el usuario está logueado y en una página de autenticación
-      if (isAuthPage) {
-        const redirectPath = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
-        router.push(redirectPath);
-      }
+        // Usuario logueado
+        if (isAuthPage) {
+            // Si está en login/register, redirigir al panel correspondiente
+            const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+            router.push(targetDashboard);
+        } else if (isDashboardPage) {
+            // Verificar si está en el panel correcto
+            if (userRole === 'encargado' && pathname.startsWith('/dashboard') && !pathname.startsWith('/dashboard/manager') && !pathname.startsWith('/dashboard/chat')) {
+                 router.push('/dashboard/manager');
+            } else if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
+                 router.push('/dashboard');
+            }
+        }
     } else {
-      // Si el usuario no está logueado y está en una página protegida
-      if (pathname.startsWith('/dashboard')) {
-        router.push('/login');
-      }
+        // Usuario no logueado
+        if (isDashboardPage) {
+            router.push('/login');
+        }
     }
   }, [user, userRole, loading, authChecked, isAuthenticating, pathname, router]);
 

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, PlusCircle, Star, Copy, MessageSquare, Info, Swords, FileText } from "lucide-react";
+import { Search, PlusCircle, Star, Copy, MessageSquare, Info, Swords, FileText, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -207,22 +207,9 @@ export default function AsesorDashboard() {
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
   const [showInstagramTool, setShowInstagramTool] = useState(false);
-  const { user, loading, userRole } = useAuth();
+  const { user, loading, userRole, authChecked } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (!loading) {
-      if (!user) {
-        router.push('/login');
-        return;
-      }
-      if (userRole !== 'asesor') {
-         router.push('/dashboard/manager'); // O a una página de no autorizado
-      }
-    }
-  }, [user, loading, userRole, router]);
-
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
@@ -277,16 +264,13 @@ export default function AsesorDashboard() {
     }
   };
 
-  if (loading) {
+  if (loading || !authChecked || (user && userRole !== 'asesor')) {
     return (
       <div className="flex items-center justify-center h-full">
-        <p>Verificando sesión...</p>
+        <Loader2 className="w-8 h-8 animate-spin" />
+        <p className="ml-2">Verificando información...</p>
       </div>
     );
-  }
-
-  if (!user || userRole !== 'asesor') {
-    return null; // The redirect is handled in the effect
   }
 
   return (
