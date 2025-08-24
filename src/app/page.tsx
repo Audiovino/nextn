@@ -132,10 +132,10 @@ const HomePage: React.FC = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                 <Button asChild size="lg" className="btn btn-primary will-change-transform">
-                    <Link href="/register?role=asesor">Soy Asesor</Link>
+                    <Link href="/login">Soy Asesor</Link>
                 </Button>
                  <Button asChild size="lg" className="btn btn-secondary">
-                    <Link href="/register?role=encargado">¿Eres Encargado?</Link>
+                    <Link href="/login">¿Eres Encargado?</Link>
                 </Button>
             </div>
           </div>
