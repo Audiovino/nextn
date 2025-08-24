@@ -31,6 +31,7 @@ interface AuthContextType {
   isAuthenticating: boolean;
   authChecked: boolean;
   onboardingComplete: boolean;
+  canAccessRole: (role: 'asesor' | 'encargado') => boolean;
   logout: () => Promise<void>;
   loginWithEmail: (email: string, pass: string) => Promise<any>;
   signUpWithEmail: (email: string, pass: string) => Promise<any>;
@@ -53,60 +54,58 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const handleUserAuth = useCallback(async (firebaseUser: User | null) => {
     setLoading(true);
     setIsAuthenticating(false);
-    setUser(firebaseUser);
     
     if (firebaseUser) {
-      const savedRole = localStorage.getItem("userRole") || 'asesor';
+      setUser(firebaseUser);
+      const savedRole = localStorage.getItem("userRole");
       setUserRole(savedRole);
       
       if (savedRole === 'encargado') {
         const isOnboarded = await checkUserOnboarding(firebaseUser.uid);
         setOnboardingComplete(isOnboarded);
       } else {
-        setOnboardingComplete(true); // Asesores no necesitan onboarding por ahora
+        setOnboardingComplete(true);
       }
+      
+      const targetDashboard = savedRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+      router.push(targetDashboard);
+
     } else {
+      setUser(null);
       setUserRole(null);
       setOnboardingComplete(false);
     }
     
     setAuthChecked(true);
     setLoading(false);
-  }, []);
+  }, [router]);
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, handleUserAuth);
     return () => unsubscribe();
   }, [handleUserAuth]);
 
-  // Efecto para la redirección centralizada
-  useEffect(() => {
-    if (loading || isAuthenticating || !authChecked) return;
-
-    const isAuthPage = pathname.startsWith('/login') || pathname.startsWith('/register');
-    const isDashboardPage = pathname.startsWith('/dashboard');
-
-    if (user && userRole) {
-        // Usuario logueado
-        if (isAuthPage) {
-            const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
-            router.push(targetDashboard);
-        } else if (isDashboardPage) {
-            // Redirigir si está en el panel incorrecto
-            if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
-                router.push('/dashboard');
-            } else if (userRole === 'encargado' && pathname !== '/dashboard/manager' && !pathname.startsWith('/dashboard/chat')) {
-                 router.push('/dashboard/manager');
-            }
-        }
-    } else {
-        // Usuario no logueado
-        if (isDashboardPage) {
-            router.push('/login');
-        }
+  // Protección de rutas
+  const canAccessRole = useCallback((role: 'asesor' | 'encargado') => {
+    if (loading || !authChecked) {
+      return false; // Aún no sabemos el estado de la autenticación
     }
-  }, [user, userRole, loading, authChecked, isAuthenticating, pathname, router]);
-
+    if (!user) {
+      // Si no hay usuario y no estamos en una página pública, redirigir
+      const isPublicPage = ['/login', '/register', '/'].includes(pathname) || pathname.startsWith('/faq') || pathname.startsWith('/legal');
+      if (!isPublicPage) {
+        router.push('/login');
+      }
+      return false;
+    }
+    if (userRole !== role) {
+      // Redirigir si el rol no es el correcto
+      const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+      router.push(targetDashboard);
+      return false;
+    }
+    return true;
+  }, [user, userRole, loading, authChecked, pathname, router]);
 
   const signInWithGoogle = async (role: 'asesor' | 'encargado', onboardingData?: any) => {
     if (isAuthenticating) return;
@@ -116,7 +115,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     provider.addScope("email");
 
     try {
-      // Establecer el rol ANTES de iniciar el popup
       localStorage.setItem("userRole", role); 
       
       const result = await signInWithPopup(auth, provider);
@@ -125,10 +123,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (additionalInfo?.isNewUser && role === 'encargado' && onboardingData) {
          await completeOnboarding(onboardingData);
       }
-      // El resto del flujo (redirección) lo maneja el useEffect principal
+      // handleUserAuth se encargará de la redirección
       return result;
     } catch (error) {
-      // Si hay un error, limpiar el rol para evitar inconsistencias
       localStorage.removeItem("userRole");
       setIsAuthenticating(false);
       throw error;
@@ -139,9 +136,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isAuthenticating) return;
     setIsAuthenticating(true);
     try {
-      // Establecer el rol ANTES del login
       localStorage.setItem("userRole", 'asesor');
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      // handleUserAuth se encargará de la redirección
       return userCredential;
     } catch(error) {
       localStorage.removeItem("userRole");
@@ -154,9 +151,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isAuthenticating) return;
     setIsAuthenticating(true);
     try {
-        // Establecer el rol ANTES del registro
         localStorage.setItem("userRole", 'asesor');
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        // handleUserAuth se encargará de la redirección
         return userCredential;
     } catch (error) {
         localStorage.removeItem("userRole");
@@ -193,6 +190,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticating,
     authChecked,
     onboardingComplete,
+    canAccessRole,
     logout,
     loginWithEmail,
     signInWithGoogle,

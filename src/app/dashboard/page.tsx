@@ -208,15 +208,7 @@ export default function AsesorDashboard() {
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
   const [showInstagramTool, setShowInstagramTool] = useState(false);
-  const { user, loading, userRole, authChecked } = useAuth();
-  const router = useRouter();
-  const { toast } = useToast();
-
-  useEffect(() => {
-    if (!loading && authChecked && user && userRole !== 'asesor') {
-      router.push('/dashboard/manager');
-    }
-  }, [user, loading, authChecked, userRole, router]);
+  const { canAccessRole } = useAuth();
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
@@ -246,7 +238,7 @@ export default function AsesorDashboard() {
       });
   };
 
-  if (loading || !authChecked || !user) {
+  if (!canAccessRole('asesor')) {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />
@@ -390,5 +382,3 @@ export default function AsesorDashboard() {
     </div>
   )
 }
-
-    

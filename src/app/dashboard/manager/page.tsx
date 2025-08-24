@@ -310,10 +310,9 @@ function CreateNoticeDialog({
 
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
-  const { user, loading, userRole, authChecked, onboardingComplete } = useAuth();
+  const { user, loading, userRole, authChecked, canAccessRole } = useAuth();
   
   React.useEffect(() => {
-    // --- Load persistent data ---
     if (typeof window !== "undefined") {
       const savedBuildings = localStorage.getItem('encargadoBuildings');
       if (savedBuildings) {
@@ -346,13 +345,13 @@ export default function ManagerDashboard() {
      }
   };
   
-  if (loading || !authChecked || (user && userRole !== 'encargado')) {
+  if (!canAccessRole('encargado')) {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />
         <p className="ml-2">Verificando información...</p>
       </div>
-    )
+    );
   }
   
   return (
