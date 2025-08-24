@@ -89,15 +89,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (user && userRole) {
         // Usuario logueado
         if (isAuthPage) {
-            // Si está en login/register, redirigir al panel correspondiente
             const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
             router.push(targetDashboard);
         } else if (isDashboardPage) {
-            // Verificar si está en el panel correcto
-            if (userRole === 'encargado' && pathname.startsWith('/dashboard') && !pathname.startsWith('/dashboard/manager') && !pathname.startsWith('/dashboard/chat')) {
+            // Redirigir si está en el panel incorrecto
+            if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
+                router.push('/dashboard');
+            } else if (userRole === 'encargado' && pathname === '/dashboard') {
                  router.push('/dashboard/manager');
-            } else if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
-                 router.push('/dashboard');
             }
         }
     } else {
