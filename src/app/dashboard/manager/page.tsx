@@ -20,7 +20,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
+import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 
 
 const noticeSchema = z.object({
@@ -310,16 +310,30 @@ function CreateNoticeDialog({
 
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
-  const { user, loading, userRole, authChecked, canAccessRole } = useAuth();
+  const { user, loading, userRole, authChecked } = useSimpleAuth();
+  const router = useRouter();
   
   React.useEffect(() => {
+    if (loading) return; // Wait for auth to be checked
+    if (!authChecked) return;
+    
+    if (!user) {
+        router.push('/login');
+        return;
+    }
+
+    if (userRole !== 'encargado') {
+        router.push('/dashboard');
+        return;
+    }
+
     if (typeof window !== "undefined") {
       const savedBuildings = localStorage.getItem('encargadoBuildings');
       if (savedBuildings) {
         setBuildings(JSON.parse(savedBuildings));
       }
     }
-  }, []);
+  }, [user, loading, authChecked, userRole, router]);
   
   const handleNoticeCreated = (buildingId: number, notice: any) => {
     setBuildings(currentBuildings => {
@@ -345,7 +359,7 @@ export default function ManagerDashboard() {
      }
   };
   
-  if (!canAccessRole('encargado')) {
+  if (loading || !authChecked || !user || userRole !== 'encargado') {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />

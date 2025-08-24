@@ -2,10 +2,10 @@
 "use client";
 
 import { Suspense, useState, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/navigation";
+import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 import Link from "next/link";
-import { Home } from "lucide-react";
+import { Home, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,21 +14,29 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
 function LoginContent() {
-  const { user, loading, loginWithEmail, signInWithGoogle, isAuthenticating, authChecked } = useAuth();
+  const { user, loading, loginWithEmail, loginWithGoogle, isAuthenticating, userRole } = useSimpleAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (loading) return;
+    if (user) {
+        const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+        router.push(targetDashboard);
+    }
+  }, [user, loading, userRole, router]);
+
   const handleGoogleSignIn = async () => {
     try {
-        const result = await signInWithGoogle('asesor');
-        if (result.user) {
-            toast({
-                title: "¡Bienvenido/a!",
-                description: "Has iniciado sesión correctamente.",
-            });
-        }
+        // Asumimos 'asesor' por defecto, el registro de encargado tiene su propio flujo
+        localStorage.setItem("userRole", 'asesor'); 
+        await loginWithGoogle();
+        toast({
+            title: "¡Bienvenido/a!",
+            description: "Has iniciado sesión correctamente.",
+        });
     } catch (error: any) {
         let description = "Ocurrió un error al intentar iniciar sesión. Por favor, intentá de nuevo.";
         switch (error.code) {
@@ -53,6 +61,7 @@ function LoginContent() {
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+        localStorage.setItem("userRole", 'asesor');
         await loginWithEmail(email, password);
         toast({
             title: "¡Bienvenido/a!",
@@ -68,30 +77,17 @@ function LoginContent() {
     }
   }
 
-  if (loading || (isAuthenticating && !authChecked) || (!authChecked && !user) ) {
+  if (loading || user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto"></div>
-          <p className="mt-4 text-lg">Verificando sesión...</p>
+          <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
+          <p className="mt-4 text-lg">{user ? `¡Bienvenido, ${user.displayName || user.email}!` : 'Verificando sesión...'}</p>
+          {user && <p className="text-sm mt-1">Accediendo al panel...</p>}
         </div>
       </div>
     );
   }
-
-  // AuthProvider se encarga de la redirección, pero podemos mostrar un mensaje mientras ocurre.
-  if (user && authChecked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
-        <div className="text-center text-white">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-400 mx-auto"></div>
-          <p className="mt-4 text-lg">¡Bienvenido de vuelta, {user.displayName || user.email}!</p>
-          <p className="text-sm mt-1">Accediendo al panel...</p>
-        </div>
-      </div>
-    );
-  }
-
 
   return (
     <div className="flex items-center justify-center min-h-screen p-4 bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
@@ -166,7 +162,7 @@ function LoginContent() {
           <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating}>
              {isAuthenticating ? (
                 <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
                   Iniciando sesión...
                 </>
               ) : (
@@ -191,7 +187,6 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    // Removido el AuthProvider de aquí, ya que estará en RootLayout
     <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
         <LoginContent />
     </Suspense>

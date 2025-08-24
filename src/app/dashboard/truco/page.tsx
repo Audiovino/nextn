@@ -9,7 +9,7 @@ import { Swords, Users, Bot, VenetianMask, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { createRoom, createAiRoom } from '@/lib/truco-logic';
-import { useAuth } from '@/context/AuthContext';
+import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 
 
 // --- Componente principal: Lobby ---
@@ -17,7 +17,7 @@ export default function TrucoLobbyPage() {
   const [isLoading, setIsLoading] = useState<null | 'create' | 'join' | 'ai'>(null);
   const router = useRouter();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user } = useSimpleAuth();
   
   if (!user) {
      return <div className="flex justify-center items-center h-full"><Loader2 className="w-8 h-8 animate-spin" /> Verificando usuario...</div>

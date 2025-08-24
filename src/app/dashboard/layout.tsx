@@ -35,7 +35,7 @@ import { usePathname } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
 import React from "react"
-import { AuthProvider, useAuth } from "@/context/AuthContext"
+import { useSimpleAuth } from "@/hooks/useSimpleAuth"
 
 function IsActiveProvider({
   children,
@@ -57,7 +57,7 @@ function DashboardLayoutContent({
   children: React.ReactNode
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
-  const { logout } = useAuth();
+  const { logout, user } = useSimpleAuth();
   
   const closeSidebar = () => {
     setOpen(false)
@@ -239,9 +239,9 @@ function DashboardLayoutContent({
                               <AvatarFallback>U</AvatarFallback>
                             </Avatar>
                             <div className="flex w-full flex-col items-start text-left">
-                              <span className="font-medium">Usuario</span>
+                              <span className="font-medium">{user?.displayName || 'Usuario'}</span>
                               <span className="text-xs text-sidebar-foreground/70">
-                                asesor@demo.com
+                                {user?.email}
                               </span>
                             </div>
                           </Link>
@@ -282,11 +282,7 @@ export default function DashboardLayout({
 }) {
   return (
     <SidebarProvider>
-      <AuthProvider>
-        <DashboardLayoutContent>{children}</DashboardLayoutContent>
-      </AuthProvider>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
     </SidebarProvider>
   )
 }
-
-    

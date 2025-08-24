@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -5,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Loader2, User, Swords, Shield } from 'lucide-react';
-import { useAuth } from '@/context/AuthContext';
+import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 import { allCards } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -58,7 +59,7 @@ const PlayingCard = ({ cardId, isFaceDown = false, onClick, className }: { cardI
 
 // --- Componente: Mesa de Juego ---
 function TrucoGameTable({ game }: { game: GameState }) {
-  const { user } = useAuth();
+  const { user } = useSimpleAuth();
   if (!user) return <div>Inicia sesión para jugar.</div>;
 
   const getPlayer = (position: 'bottom' | 'top' | 'left' | 'right') => {

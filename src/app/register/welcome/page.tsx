@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
+import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,7 @@ import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function WelcomePage() {
-  const { user, loading, completeOnboarding, onboardingComplete, authChecked } = useAuth();
+  const { user, loading, completeOnboarding, authChecked } = useSimpleAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -23,17 +23,20 @@ export default function WelcomePage() {
   useEffect(() => {
     if (!loading && authChecked) {
       if (!user) {
-        // Si no hay usuario, volver al login
         router.push('/login');
-      } else if (onboardingComplete) {
-        // Si ya completó el onboarding, ir al panel
-        router.push('/dashboard/manager');
+        return;
+      }
+      
+      const onboardingDataRaw = localStorage.getItem('onboardingData');
+      if (onboardingDataRaw) {
+          const data = JSON.parse(onboardingDataRaw);
+          setName(data.name || user.displayName || '');
+          setAddress(data.address || '');
       } else {
-        // Pre-rellenar el nombre si está disponible
-        setName(user.displayName || '');
+          setName(user.displayName || '');
       }
     }
-  }, [user, loading, authChecked, onboardingComplete, router]);
+  }, [user, loading, authChecked, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +52,7 @@ export default function WelcomePage() {
     setIsSubmitting(true);
     try {
       await completeOnboarding({ name, address });
+      localStorage.removeItem('onboardingData');
       toast({
         title: '¡Bienvenido/a!',
         description: 'Tu perfil ha sido configurado correctamente.',

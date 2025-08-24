@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Home, Loader2 } from "lucide-react";
 import React, { Suspense, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/AuthContext";
+import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -21,7 +21,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 function RegisterForm() {
     const router = useRouter();
     const { toast } = useToast();
-    const { signUpWithEmail, signInWithGoogle, isAuthenticating } = useAuth();
+    const { signUpWithEmail, loginWithGoogle, isAuthenticating } = useSimpleAuth();
     const searchParams = useSearchParams();
 
     const initialRole = searchParams.get('role') === 'encargado' ? 'encargado' : 'asesor';
@@ -40,16 +40,25 @@ function RegisterForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
 
-    const handleGoogleSignInEncargado = async (onboardingData: any = null) => {
+    const handleGoogleSignInEncargado = async (isNewUser: boolean, onboardingData?: any) => {
         try {
-            await signInWithGoogle('encargado', onboardingData);
+            localStorage.setItem("userRole", "encargado");
+            
+            if (isNewUser && onboardingData) {
+                localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
+            }
+            
+            await loginWithGoogle();
+            
             toast({
                 title: "¡Bienvenido/a!",
                 description: "Has iniciado sesión correctamente.",
             });
-            // La redirección se gestiona en el AuthContext
+            // La redirección se gestiona en el hook
         } catch (error: any) {
             console.error("Error en Google Sign In (Encargado):", error);
+            localStorage.removeItem("userRole");
+            localStorage.removeItem("onboardingData");
             toast({
                 variant: "destructive",
                 title: "Error de autenticación",
@@ -72,28 +81,27 @@ function RegisterForm() {
         try {
             const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
             
-            if (exists) {
-                setRegisterModalOpen(false);
-                toast({
-                    title: "Cuenta existente",
-                    description: "Ya tenés una cuenta. Iniciando sesión con Google...",
-                });
-                await handleGoogleSignInEncargado();
-                return;
-            }
-            
             const onboardingData = {
                 name: encargadoName,
                 address: encargadoBuildingAddress,
                 whatsapp: encargadoWhatsapp,
             };
-            
+
             setRegisterModalOpen(false);
-            toast({
-                title: "¡Último paso!",
-                description: "Completá el registro iniciando sesión con tu cuenta de Google.",
-            });
-            await handleGoogleSignInEncargado(onboardingData);
+
+            if (exists) {
+                toast({
+                    title: "Cuenta existente",
+                    description: "Ya tenés una cuenta. Iniciando sesión con Google...",
+                });
+                await handleGoogleSignInEncargado(false);
+            } else {
+                 toast({
+                    title: "¡Último paso!",
+                    description: "Completá el registro iniciando sesión con tu cuenta de Google.",
+                });
+                await handleGoogleSignInEncargado(true, onboardingData);
+            }
             
         } catch (error) {
             toast({
@@ -110,17 +118,15 @@ function RegisterForm() {
     const handleAsesorSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         
-        // No es necesario setear el rol aquí, se hace en signUpWithEmail
-        
         try {
+            localStorage.setItem("userRole", 'asesor');
             const userCredential = await signUpWithEmail(asesorEmail, asesorPassword);
             
             toast({
                 title: "¡Registro exitoso!",
                 description: "Ahora serás redirigido.",
             });
-            
-            // La redirección se gestiona en el AuthContext
+            // La redirección se gestiona en el hook
 
         } catch (error: any) {
             let description = "No se pudo crear la cuenta. Por favor, intentá de nuevo.";
@@ -231,7 +237,7 @@ function RegisterForm() {
                                     <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
                                 </div>
                                
-                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" onClick={() => handleGoogleSignInEncargado()}>
+                               <Button variant="outline" className="w-full py-6 text-base bg-black/30 border-white/30 text-white hover:bg-white/10 font-bold" onClick={() => handleGoogleSignInEncargado(false)}>
                                     ¿Ya tenés cuenta? Ingresá acá
                                 </Button>
                             </div>

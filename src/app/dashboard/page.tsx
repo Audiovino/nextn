@@ -19,9 +19,7 @@ import { NoticeCard } from "@/components/notice-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import { useAuth } from "@/context/AuthContext";
+import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 import dynamic from 'next/dynamic';
 import { Badge } from "@/components/ui/badge";
 
@@ -208,7 +206,24 @@ export default function AsesorDashboard() {
   const [filterType, setFilterType] = useState("all");
   const [displayedNotices, setDisplayedNotices] = useState(allNotices);
   const [showInstagramTool, setShowInstagramTool] = useState(false);
-  const { canAccessRole } = useAuth();
+  const { user, userRole, loading, authChecked } = useSimpleAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return; // Wait for auth to be checked
+    if (!authChecked) return;
+
+    if (!user) {
+        router.push('/login');
+        return;
+    }
+    
+    if (userRole !== 'asesor') {
+        router.push('/dashboard/manager');
+        return;
+    }
+  }, [user, userRole, loading, authChecked, router]);
+
 
   useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
@@ -238,7 +253,7 @@ export default function AsesorDashboard() {
       });
   };
 
-  if (!canAccessRole('asesor')) {
+  if (loading || !authChecked || !user || userRole !== 'asesor') {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />
