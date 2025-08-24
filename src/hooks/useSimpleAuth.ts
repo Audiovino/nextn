@@ -16,9 +16,6 @@ import {
 } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
-let initialized = false;
-
-// Este es el hook principal que manejará el estado de autenticación
 export function useSimpleAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -27,76 +24,43 @@ export function useSimpleAuth() {
   const [authChecked, setAuthChecked] = useState(false);
   const router = useRouter();
 
-  const checkOnboarding = async (uid: string) => {
-    const userData = localStorage.getItem(`onboarding_${uid}`);
-    return !!userData;
-  };
-
-  const completeOnboarding = async (data: any) => {
-    if (!user) throw new Error("Usuario no autenticado");
-    localStorage.setItem(`onboarding_${user.uid}`, JSON.stringify(data));
-  };
-  
-  const handleAuthChange = useCallback(async (firebaseUser: User | null) => {
-    setIsAuthenticating(true);
+  const handleUserAuth = useCallback(async (firebaseUser: User | null) => {
     if (firebaseUser) {
       setUser(firebaseUser);
       const role = localStorage.getItem('userRole');
       setUserRole(role);
 
-      if (role === 'encargado') {
-        const isOnboarded = await checkOnboarding(firebaseUser.uid);
-        const onboardingData = localStorage.getItem('onboardingData');
-        
-        if (!isOnboarded && onboardingData) {
-            router.push('/register/welcome');
-        } else if (!isOnboarded && !onboardingData) {
-            // Caso borde: usuario nuevo pero sin datos de onboarding
-            // Podríamos redirigirlo a una página de error o a completar datos
-            router.push('/register'); 
-        } else {
-            router.push('/dashboard/manager');
-        }
-      } else {
-        router.push('/dashboard');
-      }
+      const targetDashboard = role === 'encargado' ? '/dashboard/manager' : '/dashboard';
+      const isOnboarded = localStorage.getItem(`onboarding_${firebaseUser.uid}`);
+      const onboardingData = localStorage.getItem('onboardingData');
 
+      if (role === 'encargado' && !isOnboarded && onboardingData) {
+        router.push('/register/welcome');
+      } else {
+        router.push(targetDashboard);
+      }
     } else {
       setUser(null);
       setUserRole(null);
-      // No redirigir aquí para permitir el acceso a páginas públicas
     }
     setLoading(false);
-    setIsAuthenticating(false);
     setAuthChecked(true);
+    setIsAuthenticating(false);
   }, [router]);
 
   useEffect(() => {
-    if (initialized) return;
-    initialized = true;
-    
-    // Intenta obtener el resultado de un redirect
-    getRedirectResult(auth).then((result) => {
-      if (result) {
-        handleAuthChange(result.user);
-      } else {
-        // Si no hay redirect, escucha el estado normal
-        const unsubscribe = onAuthStateChanged(auth, handleAuthChange);
-        return () => unsubscribe();
-      }
-    }).catch(error => {
-      console.error("Redirect Result Error:", error);
-      const unsubscribe = onAuthStateChanged(auth, handleAuthChange);
-      return () => unsubscribe();
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setLoading(true);
+      await handleUserAuth(firebaseUser);
     });
-  }, [handleAuthChange]);
-
+    return () => unsubscribe();
+  }, [handleUserAuth]);
 
   const loginWithEmail = async (email: string, password: string) => {
     setIsAuthenticating(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      // handleAuthChange se encargará de la redirección
+      // onAuthStateChanged will handle the rest
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -107,30 +71,24 @@ export function useSimpleAuth() {
       setIsAuthenticating(true);
       try {
           await createUserWithEmailAndPassword(auth, email, password);
-          // handleAuthChange se encargará de la redirección
+          // onAuthStateChanged will handle the rest
       } catch (error) {
           setIsAuthenticating(false);
           throw error;
       }
   };
 
-
-  const loginWithGoogle = async () => {
+  const loginWithGoogle = async (role: 'asesor' | 'encargado') => {
     setIsAuthenticating(true);
+    localStorage.setItem("userRole", role);
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-
     try {
-      // Detección de entorno para usar redirect en vez de popup si es necesario
-      const isFirebaseStudio = window.location.hostname.includes('cloudworkstations.dev');
-      if (isFirebaseStudio) {
-        await signInWithRedirect(auth, provider);
-      } else {
         await signInWithPopup(auth, provider);
-        // handleAuthChange se encargará del resto
-      }
+        // onAuthStateChanged will handle the rest
     } catch (error) {
       setIsAuthenticating(false);
+      localStorage.removeItem("userRole");
       throw error;
     }
   };
@@ -150,6 +108,12 @@ export function useSimpleAuth() {
       setIsAuthenticating(false);
     }
   };
+  
+  const completeOnboarding = async (data: any) => {
+    if (!user) throw new Error("Usuario no autenticado");
+    localStorage.setItem(`onboarding_${user.uid}`, JSON.stringify(data));
+  };
+
 
   return {
     user,
@@ -164,3 +128,5 @@ export function useSimpleAuth() {
     completeOnboarding,
   };
 }
+
+    

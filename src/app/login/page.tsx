@@ -21,18 +21,18 @@ function LoginContent() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || isAuthenticating) return;
     if (user) {
         const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
         router.push(targetDashboard);
     }
-  }, [user, loading, userRole, router]);
+  }, [user, userRole, loading, isAuthenticating, router]);
 
   const handleGoogleSignIn = async () => {
     try {
-        // Asumimos 'asesor' por defecto, el registro de encargado tiene su propio flujo
+        // Asumimos 'asesor' por defecto para el login general, el registro de encargado tiene su propio flujo
         localStorage.setItem("userRole", 'asesor'); 
-        await loginWithGoogle();
+        await loginWithGoogle('asesor');
         toast({
             title: "¡Bienvenido/a!",
             description: "Has iniciado sesión correctamente.",
@@ -77,7 +77,7 @@ function LoginContent() {
     }
   }
 
-  if (loading || user) {
+  if (loading || (isAuthenticating && !user) || (user && userRole)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
@@ -192,3 +192,5 @@ export default function LoginPage() {
     </Suspense>
   );
 }
+
+    

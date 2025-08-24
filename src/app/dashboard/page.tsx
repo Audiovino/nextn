@@ -210,21 +210,28 @@ export default function AsesorDashboard() {
   const router = useRouter();
 
   useEffect(() => {
-    if (loading || !authChecked) return;
+    // Wait until auth state is confirmed
+    if (loading || !authChecked) {
+      return;
+    }
 
+    // If no user, redirect to login
     if (!user) {
-        router.push('/login');
-        return;
+      router.push('/login');
+      return;
     }
     
+    // If user is not an 'asesor', redirect to the correct dashboard
     if (userRole !== 'asesor') {
-        router.push('/dashboard/manager');
-        return;
+      router.push('/dashboard/manager'); // Encargado's dashboard
+      return;
     }
 
+    // Filter notices once role is confirmed
     const lowercasedQuery = searchQuery.toLowerCase();
     
     const filtered = allNotices.filter(notice => {
+      // This is just a simulation, in a real app, you might not need this check if API returns correct data
       if (notice.asesorId !== currentAsesorId) {
         return false;
       }
