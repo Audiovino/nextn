@@ -1,3 +1,4 @@
+
 "use client"
 import Link from "next/link"
 import Image from "next/image"
@@ -120,11 +121,11 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/truco">
                     {(isActive) => (
-                      <SidebarMenuButton asChild tooltip="Juego Truco" isActive={isActive} onClick={closeSidebar}>
-                        <Link href="/dashboard/truco" className="flex items-center gap-2">
+                      <SidebarMenuButton tooltip="Juego Truco" isActive={isActive} onClick={closeSidebar} disabled>
+                        <div className="flex items-center gap-2">
                           <Swords />
                           <span>Juego Truco</span>
-                        </Link>
+                        </div>
                       </SidebarMenuButton>
                     )}
                 </IsActiveProvider>
@@ -287,3 +288,5 @@ export default function DashboardLayout({
     </SidebarProvider>
   )
 }
+
+    

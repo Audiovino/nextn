@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, PlusCircle, Star, Copy, MessageSquare, Info, Swords, FileText, Loader2 } from "lucide-react";
+import { Search, PlusCircle, Star, Copy, MessageSquare, Info, Swords, FileText, Loader2, Wrench } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -23,6 +23,7 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/context/AuthContext";
 import dynamic from 'next/dynamic';
+import { Badge } from "@/components/ui/badge";
 
 const InstagramToolModal = dynamic(() => import('@/components/modals/InstagramToolModal'), { ssr: false });
 
@@ -212,6 +213,12 @@ export default function AsesorDashboard() {
   const { toast } = useToast();
 
   useEffect(() => {
+    if (!loading && authChecked && user && userRole !== 'asesor') {
+      router.push('/dashboard/manager');
+    }
+  }, [user, loading, authChecked, userRole, router]);
+
+  useEffect(() => {
     const lowercasedQuery = searchQuery.toLowerCase();
     
     const filtered = allNotices.filter(notice => {
@@ -233,38 +240,13 @@ export default function AsesorDashboard() {
   }, [searchQuery, filterType]);
 
   const handleCreateTrucoRoom = async () => {
-    if (!user) {
       toast({
-        variant: "destructive",
-        title: "No estás autenticado",
-        description: "Por favor, inicia sesión para crear una sala."
+        title: "En construcción",
+        description: "El juego de Truco estará disponible próximamente.",
       });
-      return;
-    }
-
-    try {
-      const newRoom = {
-        jugadores: [],
-        estado: "esperando",
-        createdAt: serverTimestamp(),
-      };
-      const docRef = await addDoc(collection(db, "salas"), newRoom);
-      toast({
-        title: "Sala de Truco creada",
-        description: `ID de la sala: ${docRef.id}`
-      })
-      router.push(`/dashboard/truco/${docRef.id}`);
-    } catch (error) {
-      console.error("Error creating Truco room: ", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "No se pudo crear la sala de Truco."
-      })
-    }
   };
 
-  if (loading || !authChecked || (user && userRole !== 'asesor')) {
+  if (loading || !authChecked || !user) {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />
@@ -341,9 +323,9 @@ export default function AsesorDashboard() {
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    🛠️ Herramientas
+                    <Wrench /> Herramientas
                 </CardTitle>
-                <CardDescription>Herramientas útiles para tu trabajo</CardDescription>
+                <CardDescription>Utilidades para potenciar tu trabajo diario.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -359,17 +341,15 @@ export default function AsesorDashboard() {
                         </div>
                     </button>
                     
-                    {/* Botón Juego Truco */}
-                    <button
-                        onClick={handleCreateTrucoRoom}
-                        className="group bg-gradient-to-br from-emerald-500 to-green-500 p-4 rounded-lg text-white hover:from-emerald-600 hover:to-green-600 transition-all duration-200 transform hover:scale-105"
-                    >
-                        <div className="text-2xl mb-2"><Swords /></div>
-                        <div className="text-left">
-                            <h4 className="font-semibold text-sm">Juego Truco</h4>
-                            <p className="text-xs opacity-90">Crear una sala de juego</p>
-                        </div>
-                    </button>
+                    {/* Botón Juego Truco - En construcción */}
+                    <div className="group relative bg-gradient-to-br from-slate-600 to-slate-700 p-4 rounded-lg text-white cursor-not-allowed opacity-70">
+                         <div className="text-2xl mb-2"><Swords /></div>
+                         <div className="text-left">
+                             <h4 className="font-semibold text-sm">Juego Truco</h4>
+                             <p className="text-xs opacity-90">Crear una sala de juego</p>
+                         </div>
+                         <Badge variant="secondary" className="absolute top-2 right-2">Próximamente</Badge>
+                     </div>
 
                     {/* Nueva herramienta - Calcular Sol Propiedad */}
                     <div
@@ -386,8 +366,8 @@ export default function AsesorDashboard() {
                             <p className="text-xs text-white opacity-90">Calculadora de posición solar</p>
                         </div>
                     </div>
-                    {/*
-                     <Link href="/dashboard/ficha-limpia" className="group bg-gradient-to-br from-cyan-500 to-blue-500 p-4 rounded-lg text-white hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 flex flex-col justify-between">
+                    
+                    <Link href="/dashboard/ficha-limpia" className="group relative bg-gradient-to-br from-cyan-500 to-blue-500 p-4 rounded-lg text-white hover:from-cyan-600 hover:to-blue-600 transition-all duration-200 transform hover:scale-105 flex flex-col justify-between cursor-not-allowed opacity-70">
                         <div className="flex items-center justify-center w-10 h-10 bg-white bg-opacity-20 rounded-lg mb-3">
                             <FileText className="w-6 h-6 text-white"/>
                         </div>
@@ -395,8 +375,9 @@ export default function AsesorDashboard() {
                             <h4 className="font-semibold text-sm">Ficha Limpia</h4>
                             <p className="text-xs opacity-90">Generar PDF sin logos</p>
                         </div>
+                        <Badge variant="secondary" className="absolute top-2 right-2">Mantenimiento</Badge>
                     </Link>
-                    */}
+                    
                 </div>
             </CardContent>
         </Card>
@@ -409,3 +390,5 @@ export default function AsesorDashboard() {
     </div>
   )
 }
+
+    
