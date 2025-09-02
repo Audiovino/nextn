@@ -38,7 +38,7 @@ function RegisterForm() {
     const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
-
+    
     const handleGoogleSignInEncargado = async () => {
         try {
             console.log("🔍 DEBUG: Iniciando login como ENCARGADO");
@@ -69,6 +69,10 @@ function RegisterForm() {
             
         } catch (error: any) {
             console.error("❌ Error en Google Sign In (Encargado):", error);
+            if (error.code === 'auth/popup-closed-by-user') {
+                console.log("El usuario cerró la ventana de login.");
+                return;
+            }
             localStorage.removeItem("onboardingData");
             toast({
                 variant: "destructive",
@@ -80,9 +84,14 @@ function RegisterForm() {
     
     const handleGoogleSignInAsesor = async () => {
         try {
+            console.log("🔍 DEBUG: Iniciando login como ASESOR");
             await loginWithGoogle('asesor');
         } catch (error: any) {
             console.error("Error en Google Sign In (Asesor):", error);
+             if (error.code === 'auth/popup-closed-by-user') {
+                console.log("El usuario cerró la ventana de login.");
+                return;
+            }
             toast({
                 variant: "destructive",
                 title: "Error de autenticación",
@@ -201,7 +210,7 @@ function RegisterForm() {
                                     type="button"
                                     variant="outline" 
                                     className="w-full py-2.5 text-sm bg-white/10 border-white/30 text-white hover:bg-white/20 font-bold" 
-                                    onClick={() => loginWithGoogle('asesor')}
+                                    onClick={handleGoogleSignInAsesor}
                                     disabled={isAuthenticating}
                                 >
                                     ¿Ya tenés cuenta? Ingresá con Google

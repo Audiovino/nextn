@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { auth, googleProvider } from "@/lib/firebase";
-import { User, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { User, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, getRedirectResult, signInWithRedirect } from "firebase/auth";
 
 export function useSimpleAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -29,28 +29,39 @@ export function useSimpleAuth() {
 
     return () => unsubscribe();
   }, []);
+  
+  // Manejar el resultado del redirect de Google
+  useEffect(() => {
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          const role = localStorage.getItem("userRole");
+          if (role === 'asesor') {
+            router.push('/asesores');
+          } else if (role === 'encargado') {
+             const onboardingData = localStorage.getItem('onboardingData');
+             if(onboardingData) {
+                router.push('/register/welcome');
+             } else {
+                router.push('/dashboard/manager');
+             }
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("Redirect Result Error:", error);
+      })
+  }, [router]);
+
 
   const loginWithGoogle = async (role: "asesor" | "encargado") => {
     setIsAuthenticating(true);
     try {
       console.log("🔥 Iniciando login como:", role);
-      localStorage.setItem("userRole", role); 
-
-      const result = await signInWithPopup(auth, googleProvider);
-      const user = result.user;
-      console.log("✅ Usuario autenticado:", user.email);
-
-      // REDIRECCIÓN CONTROLADA AQUÍ
-      if (role === "encargado") {
-        const onboardingData = localStorage.getItem('onboardingData');
-        if(onboardingData) {
-            router.replace('/register/welcome');
-        } else {
-            router.replace("/dashboard/manager");
-        }
-      } else {
-        router.replace("/asesores");
-      }
+      localStorage.setItem("userRole", role);
+      // Usamos redirect para evitar problemas con popups
+      await signInWithRedirect(auth, googleProvider);
+      // La redirección es manejada por el useEffect de getRedirectResult
     } catch (error: any) {
       console.error("❌ Error login Google:", error.message);
       setIsAuthenticating(false);
@@ -88,7 +99,7 @@ export function useSimpleAuth() {
       await signOut(auth);
       localStorage.removeItem("userRole");
       localStorage.removeItem('onboardingData');
-      router.replace("/");
+      router.push("/");
     } catch (error) {
       console.error("❌ Error al cerrar sesión", error);
     }

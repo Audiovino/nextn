@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Suspense, useState, useEffect } from "react";
@@ -23,28 +22,23 @@ function LoginContent() {
   useEffect(() => {
     if (loading || isAuthenticating) return;
     if (user) {
-        const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard';
+        const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/asesores';
         router.push(targetDashboard);
     }
   }, [user, userRole, loading, isAuthenticating, router]);
 
   const handleGoogleSignIn = async () => {
     try {
-        // Asumimos 'asesor' por defecto para el login general, el registro de encargado tiene su propio flujo
-        localStorage.setItem("userRole", 'asesor'); 
         await loginWithGoogle('asesor');
-        toast({
-            title: "¡Bienvenido/a!",
-            description: "Has iniciado sesión correctamente.",
-        });
     } catch (error: any) {
+        if (error.code === 'auth/popup-closed-by-user') {
+            console.log("El usuario cerró la ventana de login.");
+            return;
+        }
         let description = "Ocurrió un error al intentar iniciar sesión. Por favor, intentá de nuevo.";
         switch (error.code) {
             case "auth/popup-blocked":
                 description = "El navegador bloqueó la ventana emergente. Por favor, habilítala para este sitio.";
-                break;
-            case "auth/popup-closed-by-user":
-                description = "El proceso de inicio de sesión fue cancelado.";
                 break;
             case "auth/network-request-failed":
                 description = "Error de red. Por favor, verificá tu conexión a internet.";
@@ -61,12 +55,7 @@ function LoginContent() {
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-        localStorage.setItem("userRole", 'asesor');
         await loginWithEmail(email, password);
-        toast({
-            title: "¡Bienvenido/a!",
-            description: "Has iniciado sesión correctamente.",
-        });
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({
