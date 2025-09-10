@@ -92,6 +92,9 @@ function LoginContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <CardDescription className="text-center text-xs text-slate-400 mb-4">
+             El login con Email/Contraseña es solo para Asesores.
+          </CardDescription>
           <form onSubmit={handleEmailSignIn} className="space-y-4">
             <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>

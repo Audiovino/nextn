@@ -8,13 +8,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Home, Loader2 } from "lucide-react";
+import { Home, Loader2, Info } from "lucide-react";
 import React, { Suspense, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 
 function RegisterForm() {
@@ -203,11 +204,18 @@ function RegisterForm() {
 
                         {/* Encargado Panel */}
                         <TabsContent value="encargado">
-                            <div className="text-center space-y-6 pt-6">
-                               <Dialog open={isRegisterModalOpen} onOpenChange={setRegisterModalOpen}>
+                            <div className="text-center space-y-4 pt-4">
+                                <Alert className="text-left">
+                                  <Info className="h-4 w-4" />
+                                  <AlertTitle>Registro Simplificado</AlertTitle>
+                                  <AlertDescription>
+                                    Para los encargados, el registro e inicio de sesión es únicamente a través de Google. Esto mantiene tu cuenta segura y simple.
+                                  </AlertDescription>
+                                </Alert>
+                                <Dialog open={isRegisterModalOpen} onOpenChange={setRegisterModalOpen}>
                                     <DialogTrigger asChild>
                                          <Button className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
-                                            Registrarse / Ingresar
+                                            Registrarse / Ingresar con Google
                                         </Button>
                                     </DialogTrigger>
                                     <DialogContent className="text-white">
