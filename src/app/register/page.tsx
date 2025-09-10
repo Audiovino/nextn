@@ -84,11 +84,11 @@ function RegisterForm() {
         try {
             await loginWithGoogle('asesor');
         } catch (error: any) {
-            console.error("Error en Google Sign In (Asesor):", error);
-             if (error.code === 'auth/popup-closed-by-user') {
+             if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
                 console.log("El usuario cerró la ventana de login.");
                 return;
             }
+            console.error("Error en Google Sign In (Asesor):", error);
             toast({
                 variant: "destructive",
                 title: "Error de autenticación",

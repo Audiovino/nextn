@@ -143,7 +143,7 @@ const HomePage: React.FC = () => {
                     Soy Asesor
                 </Button>
                  <Button size="lg" className="btn btn-secondary" onClick={() => handleRoleClick('encargado')}>
-                    ¿Eres Encargado?
+                    Soy Encargado
                 </Button>
             </div>
           </div>

@@ -324,7 +324,7 @@ export default function ManagerDashboard() {
     }
     
     if (userRole !== 'encargado') {
-      router.push('/dashboard');
+      router.push('/asesores');
       return;
     }
 

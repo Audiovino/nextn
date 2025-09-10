@@ -218,10 +218,10 @@ function DashboardLayoutContent({
             </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Cerrar Sesión" onClick={handleLogout}>
-                  <Link href="/login" className="flex items-center gap-2">
+                  <button className="w-full flex items-center gap-2">
                       <LogOut />
                       <span>Cerrar Sesión</span>
-                  </Link>
+                  </button>
                 </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
