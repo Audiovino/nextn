@@ -31,7 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      console.log('Auth state changed:', firebaseUser ? firebaseUser.email : 'No user');
+      console.log("🔥 Usuario detectado en Firebase:", firebaseUser);
       setUser(firebaseUser);
       if (firebaseUser) {
         const role = localStorage.getItem('userRole');
