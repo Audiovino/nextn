@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Suspense, useState, useEffect } from "react";
@@ -13,17 +14,28 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
 function LoginContent() {
-  const { user, loading, loginWithEmail, loginWithGoogle, isAuthenticating } = useSimpleAuth();
+  const { user, loading, loginWithEmail, loginWithGoogle, isAuthenticating, authChecked, userRole } = useSimpleAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (!loading && authChecked && user) {
+        if (userRole === 'asesor') {
+            router.replace('/asesores');
+        } else if (userRole === 'encargado') {
+            router.replace('/dashboard/manager');
+        }
+    }
+  }, [user, userRole, loading, authChecked, router]);
+
+
   const handleGoogleSignIn = async () => {
     try {
         await loginWithGoogle('asesor');
     } catch (error: any) {
-        if (error.code === 'auth/popup-closed-by-user') {
+        if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
             console.log("El usuario cerró la ventana de login.");
             return;
         }
@@ -58,7 +70,7 @@ function LoginContent() {
     }
   }
 
-  if (loading || isAuthenticating) {
+  if (loading || isAuthenticating || (authChecked && user)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">

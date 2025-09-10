@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link"
@@ -197,7 +198,7 @@ function RegisterForm() {
                                     onClick={handleGoogleSignInAsesor}
                                     disabled={isAuthenticating}
                                 >
-                                    ¿Ya tenés cuenta? Ingresá con Google
+                                    Registrarse o Ingresar con Google
                                 </Button>
                             </form>
                         </TabsContent>
