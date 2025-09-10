@@ -12,7 +12,7 @@ export default function AsesoresDashboard() {
     const { user, loading, logout, userRole, authChecked } = useSimpleAuth();
 
     React.useEffect(() => {
-        if (loading || !authChecked) return; // Esperar a que la autenticación termine
+        if (loading || !authChecked) return; 
         
         if (!user) {
             router.replace("/login");
@@ -20,7 +20,6 @@ export default function AsesoresDashboard() {
         }
 
         if (userRole !== "asesor") {
-            // Si no es asesor, no debería estar aquí
             router.replace("/dashboard/manager");
         }
     }, [user, userRole, loading, authChecked, router]);
@@ -29,7 +28,6 @@ export default function AsesoresDashboard() {
     const handleLogout = async () => {
         try {
             await logout();
-            router.push('/');
         } catch (error) {
             console.error('Error al cerrar sesión:', error);
         }
