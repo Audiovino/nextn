@@ -13,6 +13,21 @@ export function useSimpleAuth() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
   const router = useRouter();
 
+  const handleSuccessfulLogin = useCallback((role: string, user: User) => {
+      let targetDashboard = '/login'; // Fallback
+      if (role === 'asesor') {
+          targetDashboard = '/asesores';
+      } else if (role === 'encargado') {
+          const onboardingData = localStorage.getItem('onboardingData');
+          if (onboardingData) {
+              targetDashboard = '/register/welcome';
+          } else {
+              targetDashboard = '/dashboard/manager';
+          }
+      }
+      router.push(targetDashboard);
+  }, [router]);
+  
   // Escuchar solo autenticación, SIN redirección automática
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -35,23 +50,17 @@ export function useSimpleAuth() {
     getRedirectResult(auth)
       .then((result) => {
         if (result) {
+          const user = result.user;
           const role = localStorage.getItem("userRole");
-          if (role === 'asesor') {
-            router.push('/asesores');
-          } else if (role === 'encargado') {
-             const onboardingData = localStorage.getItem('onboardingData');
-             if(onboardingData) {
-                router.push('/register/welcome');
-             } else {
-                router.push('/dashboard/manager');
-             }
+          if(role) {
+            handleSuccessfulLogin(role, user);
           }
         }
       })
       .catch((error) => {
         console.error("Redirect Result Error:", error);
       })
-  }, [router]);
+  }, [handleSuccessfulLogin]);
 
 
   const loginWithGoogle = async (role: "asesor" | "encargado") => {
@@ -59,9 +68,7 @@ export function useSimpleAuth() {
     try {
       console.log("🔥 Iniciando login como:", role);
       localStorage.setItem("userRole", role);
-      // Usamos redirect para evitar problemas con popups
       await signInWithRedirect(auth, googleProvider);
-      // La redirección es manejada por el useEffect de getRedirectResult
     } catch (error: any) {
       console.error("❌ Error login Google:", error.message);
       setIsAuthenticating(false);
@@ -72,9 +79,9 @@ export function useSimpleAuth() {
   const loginWithEmail = async (email: string, password: string) => {
     setIsAuthenticating(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const result = await signInWithEmailAndPassword(auth, email, password);
       localStorage.setItem("userRole", "asesor"); // Asesores son los únicos que usan email/pass
-      router.replace('/asesores');
+      handleSuccessfulLogin('asesor', result.user);
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -84,9 +91,9 @@ export function useSimpleAuth() {
    const signUpWithEmail = async (email: string, password: string) => {
       setIsAuthenticating(true);
       try {
-          await createUserWithEmailAndPassword(auth, email, password);
+          const result = await createUserWithEmailAndPassword(auth, email, password);
           localStorage.setItem("userRole", "asesor");
-          router.replace('/asesores');
+          handleSuccessfulLogin('asesor', result.user);
       } catch (error) {
           setIsAuthenticating(false);
           throw error;

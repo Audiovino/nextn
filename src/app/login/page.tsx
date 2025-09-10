@@ -13,19 +13,11 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 
 function LoginContent() {
-  const { user, loading, loginWithEmail, loginWithGoogle, isAuthenticating, userRole } = useSimpleAuth();
+  const { user, loading, loginWithEmail, loginWithGoogle, isAuthenticating } = useSimpleAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
   const { toast } = useToast();
-
-  useEffect(() => {
-    if (loading || isAuthenticating) return;
-    if (user) {
-        const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/asesores';
-        router.push(targetDashboard);
-    }
-  }, [user, userRole, loading, isAuthenticating, router]);
 
   const handleGoogleSignIn = async () => {
     try {
@@ -66,13 +58,12 @@ function LoginContent() {
     }
   }
 
-  if (loading || (isAuthenticating && !user) || (user && userRole)) {
+  if (loading || isAuthenticating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">{user ? `¡Bienvenido, ${user.displayName || user.email}!` : 'Verificando sesión...'}</p>
-          {user && <p className="text-sm mt-1">Accediendo al panel...</p>}
+          <p className="mt-4 text-lg">Iniciando sesión...</p>
         </div>
       </div>
     );

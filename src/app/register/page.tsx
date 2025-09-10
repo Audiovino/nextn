@@ -41,8 +41,6 @@ function RegisterForm() {
     
     const handleGoogleSignInEncargado = async () => {
         try {
-            console.log("🔍 DEBUG: Iniciando login como ENCARGADO");
-            
             const onboardingData = {
                 name: encargadoName,
                 address: encargadoBuildingAddress,
@@ -84,7 +82,6 @@ function RegisterForm() {
     
     const handleGoogleSignInAsesor = async () => {
         try {
-            console.log("🔍 DEBUG: Iniciando login como ASESOR");
             await loginWithGoogle('asesor');
         } catch (error: any) {
             console.error("Error en Google Sign In (Asesor):", error);
@@ -131,12 +128,6 @@ function RegisterForm() {
         
         try {
             await signUpWithEmail(asesorEmail, asesorPassword);
-            
-            toast({
-                title: "¡Registro exitoso!",
-                description: "Ahora serás redirigido.",
-            });
-
         } catch (error: any) {
             let description = "No se pudo crear la cuenta. Por favor, intentá de nuevo.";
             if(error.code === 'auth/email-already-in-use') {
