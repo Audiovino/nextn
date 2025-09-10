@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -313,17 +314,15 @@ export default function ManagerDashboard() {
   const router = useRouter();
   
   React.useEffect(() => {
-    if (loading || !authChecked) {
-      return;
-    }
+    if (loading || !authChecked) return;
 
     if (!user) {
-      router.push('/login');
+      router.replace('/login');
       return;
     }
     
     if (userRole !== 'encargado') {
-      router.push('/asesores');
+      router.replace('/asesores');
       return;
     }
 

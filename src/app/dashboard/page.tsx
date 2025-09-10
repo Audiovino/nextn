@@ -6,35 +6,37 @@ import { useRouter } from 'next/navigation';
 import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 import { Loader2 } from 'lucide-react';
 
-// Esta página ahora actúa como un enrutador principal del dashboard.
+// This page now acts as a central router for the dashboard.
 export default function DashboardRedirector() {
     const { user, userRole, loading, authChecked } = useSimpleAuth();
     const router = useRouter();
 
     useEffect(() => {
         if (loading || !authChecked) {
-            // Aún estamos verificando, no hagas nada.
+            // Still verifying auth state, do nothing.
             return;
         }
 
         if (!user) {
-            // Si no hay usuario, se va al login.
+            // If no user is found after checks, send to login.
             router.replace('/login');
             return;
         }
 
-        // Si hay usuario, redirige según su rol.
+        // If user is authenticated, redirect based on their role.
         if (userRole === 'asesor') {
             router.replace('/asesores');
         } else if (userRole === 'encargado') {
             router.replace('/dashboard/manager');
         } else {
-            // Si por alguna razón no hay rol, se va a la página principal.
-            router.replace('/');
+            // If there's a user but no role for some reason, default to login.
+            // This is a safe fallback.
+            console.warn("User authenticated but no role found. Redirecting to login.");
+            router.replace('/login');
         }
     }, [user, userRole, loading, authChecked, router]);
 
-    // Muestra un loader mientras se determina la redirección.
+    // Show a loading spinner while the redirection logic is processed.
     return (
         <div className="flex h-screen items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin" />

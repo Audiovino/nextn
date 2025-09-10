@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, useCallback, useContext, createContext } from "react";
@@ -5,13 +6,12 @@ import { useRouter } from "next/navigation";
 import { auth, googleProvider } from "@/lib/firebase";
 import { 
   User, 
-  signInWithPopup, 
+  signInWithRedirect, 
   onAuthStateChanged, 
   signOut, 
   createUserWithEmailAndPassword, 
   signInWithEmailAndPassword, 
   getRedirectResult, 
-  signInWithRedirect, 
   updateProfile 
 } from "firebase/auth";
 
@@ -32,73 +32,57 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [userRole, setUserRole] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [userRole, setUserRole] = useState<string | null>(null);
+  const [isAuthenticating, setIsAuthenticating] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
   const router = useRouter();
 
-  const handleSuccessfulLogin = useCallback((role: string, user: User) => {
-    let targetDashboard = '/login'; // Fallback
-    if (role === 'asesor') {
-      targetDashboard = '/asesores';
-    } else if (role === 'encargado') {
-      const onboardingData = localStorage.getItem('onboardingData');
-      if (onboardingData) {
-        targetDashboard = '/register/welcome';
-      } else {
-        targetDashboard = '/dashboard/manager';
-      }
-    }
-    router.replace(targetDashboard);
-  }, [router]);
-
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const handleAuth = async (firebaseUser: User | null) => {
       setUser(firebaseUser);
+      setAuthChecked(true);
+
       if (firebaseUser) {
-        const role = localStorage.getItem("userRole");
+        const role = localStorage.getItem('userRole');
         setUserRole(role);
-        if (role) {
-             handleSuccessfulLogin(role, firebaseUser);
-        }
+        // Do not redirect here to avoid loops. Let pages handle redirection.
       } else {
         setUserRole(null);
-        localStorage.removeItem("userRole");
+        localStorage.removeItem('userRole');
       }
       setLoading(false);
-      setAuthChecked(true);
-    });
-
-    return () => unsubscribe();
-  }, [handleSuccessfulLogin]);
-
-  useEffect(() => {
-    const checkRedirect = async () => {
-      setIsAuthenticating(true);
-      try {
-        const result = await getRedirectResult(auth);
-        if (result) {
-          const user = result.user;
-          const role = localStorage.getItem("userRole");
-          if (role) {
-            handleSuccessfulLogin(role, user);
-          }
-        }
-      } catch (error) {
-        console.error("Redirect Result Error:", error);
-      } finally {
-        setIsAuthenticating(false);
-      }
+      setIsAuthenticating(false);
     };
-    checkRedirect();
-  }, [handleSuccessfulLogin]);
+
+    const unsubscribe = onAuthStateChanged(auth, handleAuth);
+
+    // Check for redirect result on initial load
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+           handleAuth(result.user);
+        } else {
+          // This allows onAuthStateChanged to handle non-redirect logins
+           setIsAuthenticating(false); 
+        }
+      })
+      .catch((error) => {
+        console.error("Redirect Result Error:", error);
+        setIsAuthenticating(false);
+        setLoading(false);
+      });
+      
+    return () => unsubscribe();
+  }, []);
+
 
   const loginWithGoogle = async (role: "asesor" | "encargado") => {
     setIsAuthenticating(true);
     try {
       localStorage.setItem("userRole", role);
       await signInWithRedirect(auth, googleProvider);
+      // Redirect will be handled by the useEffect after page reloads
     } catch (error: any) {
       console.error("❌ Error login Google:", error.message);
       setIsAuthenticating(false);
@@ -109,9 +93,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginWithEmail = async (email: string, password: string) => {
     setIsAuthenticating(true);
     try {
-      const result = await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, email, password);
       localStorage.setItem("userRole", "asesor");
-      handleSuccessfulLogin('asesor', result.user);
+      router.replace('/dashboard');
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -121,9 +105,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signUpWithEmail = async (email: string, password: string) => {
     setIsAuthenticating(true);
     try {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
+      await createUserWithEmailAndPassword(auth, email, password);
       localStorage.setItem("userRole", "asesor");
-      handleSuccessfulLogin('asesor', result.user);
+      router.replace('/dashboard');
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -133,6 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       await signOut(auth);
+      // The onAuthStateChanged listener will handle state cleanup
       router.push("/");
     } catch (error) {
       console.error("❌ Error al cerrar sesión", error);
