@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -52,7 +51,7 @@ export default function WelcomePage() {
     setIsSubmitting(true);
     try {
       await completeOnboarding({ name, address });
-      localStorage.removeItem('onboardingData');
+      
       toast({
         title: '¡Bienvenido/a!',
         description: 'Tu perfil ha sido configurado correctamente.',

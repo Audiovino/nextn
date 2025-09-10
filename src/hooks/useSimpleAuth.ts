@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { auth, googleProvider } from "@/lib/firebase";
-import { User, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, getRedirectResult, signInWithRedirect } from "firebase/auth";
+import { User, signInWithPopup, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, getRedirectResult, signInWithRedirect, updateProfile } from "firebase/auth";
 
 export function useSimpleAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -31,7 +31,6 @@ export function useSimpleAuth() {
   // Escuchar solo autenticación, SIN redirección automática
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      console.log("🔍 Auth state changed:", firebaseUser?.email);
       setUser(firebaseUser);
       if (firebaseUser) {
         setUserRole(localStorage.getItem("userRole"));
@@ -47,26 +46,27 @@ export function useSimpleAuth() {
   
   // Manejar el resultado del redirect de Google
   useEffect(() => {
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result) {
-          const user = result.user;
-          const role = localStorage.getItem("userRole");
-          if(role) {
-            handleSuccessfulLogin(role, user);
-          }
+    const checkRedirect = async () => {
+        try {
+            const result = await getRedirectResult(auth);
+            if (result) {
+                const user = result.user;
+                const role = localStorage.getItem("userRole");
+                if(role) {
+                    handleSuccessfulLogin(role, user);
+                }
+            }
+        } catch(error) {
+             console.error("Redirect Result Error:", error);
         }
-      })
-      .catch((error) => {
-        console.error("Redirect Result Error:", error);
-      })
+    }
+    checkRedirect();
   }, [handleSuccessfulLogin]);
 
 
   const loginWithGoogle = async (role: "asesor" | "encargado") => {
     setIsAuthenticating(true);
     try {
-      console.log("🔥 Iniciando login como:", role);
       localStorage.setItem("userRole", role);
       await signInWithRedirect(auth, googleProvider);
     } catch (error: any) {
@@ -112,10 +112,13 @@ export function useSimpleAuth() {
     }
   };
   
-  const completeOnboarding = async (data: any) => {
+  const completeOnboarding = async (data: { name: string; address: string; }) => {
     if (!user) throw new Error("Usuario no autenticado");
-    localStorage.setItem(`onboarding_${user.uid}`, JSON.stringify(data));
     await updateProfile(user, { displayName: data.name });
+    // Guardamos la info extra en un lugar asociado al UID del usuario.
+    // Esto es solo un ejemplo, idealmente sería en Firestore.
+    localStorage.setItem(`building_info_${user.uid}`, JSON.stringify({ address: data.address }));
+    localStorage.removeItem('onboardingData');
   };
 
   return {

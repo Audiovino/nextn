@@ -40,6 +40,7 @@ function RegisterForm() {
     const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
     
     const handleGoogleSignInEncargado = async () => {
+        setIsSubmitting(true);
         try {
             const onboardingData = {
                 name: encargadoName,
@@ -67,8 +68,9 @@ function RegisterForm() {
             
         } catch (error: any) {
             console.error("❌ Error en Google Sign In (Encargado):", error);
-            if (error.code === 'auth/popup-closed-by-user') {
+            if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
                 console.log("El usuario cerró la ventana de login.");
+                setIsSubmitting(false);
                 return;
             }
             localStorage.removeItem("onboardingData");
@@ -77,6 +79,8 @@ function RegisterForm() {
                 title: "Error de autenticación",
                 description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
             });
+        } finally {
+            setIsSubmitting(false);
         }
     };
     
@@ -107,19 +111,7 @@ function RegisterForm() {
             });
             return;
         }
-
-        setIsSubmitting(true);
-        try {
-            await handleGoogleSignInEncargado();
-        } catch (error) {
-             toast({
-                variant: "destructive",
-                title: "Error en el registro",
-                description: "No se pudo verificar la información. Por favor, intentá de nuevo.",
-            });
-        } finally {
-            setIsSubmitting(false);
-        }
+        await handleGoogleSignInEncargado();
     };
 
 
