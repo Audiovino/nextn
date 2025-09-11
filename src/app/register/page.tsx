@@ -14,10 +14,9 @@ import React, { Suspense, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
-import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { auth, googleProvider } from "@/lib/firebase";
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithRedirect, User } from "firebase/auth";
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
 
 function RegisterForm() {
     const router = useRouter();
@@ -27,13 +26,11 @@ function RegisterForm() {
     const initialRole = searchParams.get('role') === 'encargado' ? 'encargado' : 'asesor';
     const [role, setRole] = useState(initialRole);
     
-    // Form states
     const [asesorEmail, setAsesorEmail] = useState('');
     const [asesorPassword, setAsesorPassword] = useState('');
     const [asesorAgency, setAsesorAgency] = useState('');
     const [asesorTos, setAsesorTos] = useState(false);
 
-    // Encargado specific states
     const [encargadoName, setEncargadoName] = useState('');
     const [encargadoBuildingAddress, setEncargadoBuildingAddress] = useState('');
     const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
@@ -59,8 +56,17 @@ function RegisterForm() {
                 }
             }
         });
+
+        getRedirectResult(auth).then((result) => {
+          setIsAuthenticating(false);
+        }).catch((error) => {
+          console.error("Redirect Result Error:", error);
+          toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro." });
+          setIsAuthenticating(false);
+        });
+
         return () => unsubscribe();
-    }, [router]);
+    }, [router, toast]);
 
     
     const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
@@ -85,12 +91,13 @@ function RegisterForm() {
         
         try {
             await signInWithPopup(auth, googleProvider);
+            setIsAuthenticating(false);
         } catch (error: any) {
             if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
                 await signInWithRedirect(auth, googleProvider);
             } else {
                 console.error("Google Sign In Error:", error);
-                toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo iniciar sesión con Google." });
+                toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo registrar con Google." });
                 setIsAuthenticating(false);
             }
         }
@@ -151,7 +158,6 @@ function RegisterForm() {
                             <TabsTrigger value="encargado">Soy Encargado</TabsTrigger>
                         </TabsList>
                         
-                        {/* Asesor Panel */}
                         <TabsContent value="asesor">
                              <form onSubmit={handleAsesorSubmit} className="space-y-4 pt-4">
                                 <div className="grid gap-2">
@@ -191,7 +197,6 @@ function RegisterForm() {
                             </form>
                         </TabsContent>
 
-                        {/* Encargado Panel */}
                         <TabsContent value="encargado">
                             <div className="text-center space-y-4 pt-4">
                                 <Alert className="text-left">

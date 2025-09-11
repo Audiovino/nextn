@@ -83,6 +83,7 @@ function DashboardLayoutContent({
   const handleLogout = async () => {
     closeSidebar();
     await signOut(auth);
+    localStorage.removeItem('userRole');
     router.push('/');
   }
 
@@ -147,11 +148,11 @@ function DashboardLayoutContent({
             <SidebarMenuItem>
                 <IsActiveProvider path="/dashboard/truco">
                     {(isActive) => (
-                      <SidebarMenuButton tooltip="Juego Truco" isActive={isActive} onClick={closeSidebar} disabled>
-                        <div className="flex items-center gap-2">
+                      <SidebarMenuButton asChild tooltip="Juego Truco" isActive={isActive} onClick={closeSidebar}>
+                        <Link href="/dashboard/truco" className="flex items-center gap-2">
                           <Swords />
                           <span>Juego Truco</span>
-                        </div>
+                        </Link>
                       </SidebarMenuButton>
                     )}
                 </IsActiveProvider>
@@ -262,7 +263,7 @@ function DashboardLayoutContent({
                           <Link href="/dashboard/settings" className="flex items-center gap-2">
                             <Avatar className="size-8">
                               <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person portrait" />
-                              <AvatarFallback>U</AvatarFallback>
+                              <AvatarFallback>{user?.displayName?.charAt(0) || user?.email?.charAt(0) || 'U'}</AvatarFallback>
                             </Avatar>
                             <div className="flex w-full flex-col items-start text-left">
                               <span className="font-medium">{user?.displayName || 'Usuario'}</span>

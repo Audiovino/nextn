@@ -24,35 +24,40 @@ function LoginContent() {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
+    // 1. Handle redirect result
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
+          // Redirection will be handled by onAuthStateChanged
+        }
+      })
+      .catch((error) => {
+        console.error("Redirect Result Error:", error);
+        toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión." });
+      })
+      .finally(() => {
+        // This is important to only show loader on initial page load
+        // not after redirect result is processed.
+      });
+
+    // 2. Subscribe to auth state changes
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
       setLoading(false);
       if (currentUser) {
-        // Determine role and redirect
+        setIsAuthenticating(false); // Stop any loading indicators
         const role = localStorage.getItem('userRole');
         if (role === 'asesor') {
             router.replace('/asesores');
         } else if (role === 'encargado') {
             router.replace('/dashboard/manager');
         } else {
-            router.replace('/dashboard'); // Fallback
+            console.warn("User authenticated but no role found. Defaulting to dashboard.");
+            router.replace('/dashboard'); 
         }
       }
     });
-
-    // Handle redirect result
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result) {
-          toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
-        }
-      })
-      .catch((error) => {
-        console.error("Redirect Result Error:", error);
-        toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión." });
-      }).finally(() => {
-        setLoading(false);
-      });
 
     return () => unsubscribe();
   }, [router, toast]);
@@ -62,9 +67,12 @@ function LoginContent() {
     setIsAuthenticating(true);
     localStorage.setItem("userRole", role);
     try {
+        // Prioritize popup sign-in
         await signInWithPopup(auth, googleProvider);
+        // The onAuthStateChanged listener will handle the success case
     } catch (error: any) {
         if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
+            // Fallback to redirect if popup is blocked
             await signInWithRedirect(auth, googleProvider);
         } else {
             console.error("Google Sign In Error:", error);
@@ -79,12 +87,12 @@ function LoginContent() {
     if (isAuthenticating) return;
     setIsAuthenticating(true);
     try {
+        localStorage.setItem("userRole", "asesor"); // Email/password is for asesores
         await signInWithEmailAndPassword(auth, email, password);
-        localStorage.setItem("userRole", "asesor");
+        // The onAuthStateChanged listener will handle the success case
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({ variant: "destructive", title: "Error de autenticación", description: "Email o contraseña incorrectos." });
-    } finally {
         setIsAuthenticating(false);
     }
   }
@@ -94,7 +102,7 @@ function LoginContent() {
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">Cargando...</p>
+          <p className="mt-4 text-lg">Verificando sesión...</p>
         </div>
       </div>
     );
@@ -158,7 +166,7 @@ function LoginContent() {
                 />
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating}>
-                {isAuthenticating ? "Ingresando..." : "Ingresar"}
+                {isAuthenticating ? (<><Loader2 className="h-4 w-4 animate-spin mr-2" /> Ingresando...</>) : "Ingresar"}
             </Button>
           </form>
 
@@ -206,3 +214,5 @@ export default function LoginPage() {
     </Suspense>
   );
 }
+
+    
