@@ -24,41 +24,35 @@ function LoginContent() {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // 1. Handle redirect result first
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result) {
-          toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
-          // Redirection will be handled by onAuthStateChanged
-        }
-      })
-      .catch((error) => {
-        console.error("Redirect Result Error:", error);
-        toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión con Google." });
-      })
-      .finally(() => {
-        // This is important to only show loader on initial page load
-        // not after redirect result is processed.
-      });
-
-    // 2. Subscribe to auth state changes
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-      if (currentUser) {
-        setIsAuthenticating(false); // Stop any loading indicators
-        // Use a small delay to ensure localStorage is set before redirecting
-        setTimeout(() => {
-            const role = localStorage.getItem('userRole');
-            if (role === 'asesor') {
-                router.replace('/asesores');
-            } else if (role === 'encargado') {
-                router.replace('/dashboard/manager');
-            } else {
-                console.warn("User authenticated but no role found. Defaulting to dashboard.");
-                router.replace('/dashboard'); 
+    const processRedirect = async () => {
+        try {
+            const result = await getRedirectResult(auth);
+            if (result) {
+                // This means the user has successfully signed in via redirect.
+                // The onAuthStateChanged listener will handle the redirection to the dashboard.
+                toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
             }
-        }, 100);
+        } catch (error) {
+            console.error("Redirect Result Error:", error);
+            toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión." });
+        } finally {
+            // Only set loading to false after redirect is processed
+            setLoading(false);
+        }
+    };
+
+    processRedirect();
+
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        // If user is logged in, redirect them to the main dashboard page
+        // which will handle the role-based redirection.
+        router.replace('/dashboard');
+      } else {
+        // No user, stay on login page.
+        setUser(null);
+        setLoading(false);
       }
     });
 
@@ -67,15 +61,21 @@ function LoginContent() {
 
 
   const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
-    setIsAuthenticating(true);
+    // Crucially, set the role BEFORE initiating the sign-in flow.
     localStorage.setItem("userRole", role);
+    console.log(`Role set in localStorage: '${role}'`);
+
+    setIsAuthenticating(true);
+    
     try {
         await signInWithPopup(auth, googleProvider);
+        // On success, the onAuthStateChanged listener will redirect to /dashboard.
     } catch (error: any) {
         if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
+            // If popup is blocked, fall back to redirect method.
             await signInWithRedirect(auth, googleProvider);
         } else if (error.code === 'auth/popup-closed-by-user') {
-            // User closed the popup, so we just stop the loading state. No error message needed.
+            // User closed the popup, this is not an error, just stop loading.
             setIsAuthenticating(false);
         } else {
             console.error("Google Sign In Error:", error);
@@ -88,11 +88,16 @@ function LoginContent() {
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isAuthenticating) return;
+    
+    // Email/password is for asesores only.
+    localStorage.setItem("userRole", "asesor");
+    console.log("Role set in localStorage: 'asesor'");
+
     setIsAuthenticating(true);
+
     try {
-        localStorage.setItem("userRole", "asesor"); // Email/password is for asesores
         await signInWithEmailAndPassword(auth, email, password);
-        // The onAuthStateChanged listener will handle the success case
+        // On success, the onAuthStateChanged listener will redirect to /dashboard.
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({ variant: "destructive", title: "Error de autenticación", description: "Email o contraseña incorrectos." });
@@ -105,7 +110,7 @@ function LoginContent() {
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">Verificando sesión...</p>
+          <p className="mt-4 text-lg">Cargando...</p>
         </div>
       </div>
     );
@@ -134,9 +139,27 @@ function LoginContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <CardDescription className="text-center text-xs text-slate-400 mb-4">
-             El login con Email/Contraseña es solo para Asesores.
-          </CardDescription>
+          <div className="space-y-4">
+            <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={() => handleGoogleSignIn('asesor')} disabled={isAuthenticating}>
+               <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+              Soy Asesor (Ingresar con Google)
+            </Button>
+            <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={() => handleGoogleSignIn('encargado')} disabled={isAuthenticating}>
+              <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
+              Soy Encargado (Ingresar con Google)
+            </Button>
+          </div>
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-slate-700" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-slate-400 backdrop-blur-sm">
+                O (Solo Asesores)
+              </span>
+            </div>
+          </div>
+
           <form onSubmit={handleEmailSignIn} className="space-y-4">
             <div className="grid gap-2">
                 <Label htmlFor="email">Email</Label>
@@ -169,35 +192,9 @@ function LoginContent() {
                 />
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating}>
-                {isAuthenticating ? (<><Loader2 className="h-4 w-4 animate-spin mr-2" /> Ingresando...</>) : "Ingresar"}
+                {isAuthenticating ? (<><Loader2 className="h-4 w-4 animate-spin mr-2" /> Ingresando...</>) : "Ingresar con Email"}
             </Button>
           </form>
-
-            <div className="relative my-4">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-slate-700" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-2 text-slate-400 backdrop-blur-sm">
-                  O
-                </span>
-              </div>
-            </div>
-
-          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={() => handleGoogleSignIn('asesor')} disabled={isAuthenticating}>
-             {isAuthenticating ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  Conectando...
-                </>
-              ) : (
-                <>
-                  <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>
-                  Continuar con Google
-                </>
-              )}
-          </Button>
-
            <div className="mt-4 text-center text-sm text-slate-300">
             ¿No tenés una cuenta?{" "}
             <Link href="/register" className="underline hover:text-primary">

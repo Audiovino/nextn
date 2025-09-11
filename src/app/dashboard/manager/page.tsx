@@ -316,19 +316,22 @@ export default function ManagerDashboard() {
   
   React.useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        if (currentUser) {
-            const role = localStorage.getItem('userRole');
-            if (role !== 'encargado') {
-                router.replace('/asesores');
-            } else {
-                setUser(currentUser);
-                const savedBuildings = localStorage.getItem('encargadoBuildings');
-                if (savedBuildings) {
-                    setBuildings(JSON.parse(savedBuildings));
-                }
-            }
-        } else {
+        if (!currentUser) {
             router.replace('/login');
+            return;
+        }
+
+        const role = localStorage.getItem('userRole');
+        if (role !== 'encargado') {
+            console.log(`Acceso denegado a Manager Dashboard. Rol: ${role}. Redirigiendo...`);
+            router.replace('/dashboard'); // Redirect to the main dispatcher
+            return;
+        }
+        
+        setUser(currentUser);
+        const savedBuildings = localStorage.getItem('encargadoBuildings');
+        if (savedBuildings) {
+            setBuildings(JSON.parse(savedBuildings));
         }
         setLoading(false);
     });
@@ -356,7 +359,7 @@ export default function ManagerDashboard() {
     localStorage.setItem('encargadoBuildings', JSON.stringify(newBuildings));
   };
   
-  if (loading || !user) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />

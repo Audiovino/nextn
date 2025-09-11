@@ -64,6 +64,8 @@ function DashboardLayoutContent({
   const [loading, setLoading] = useState(true);
   
   useEffect(() => {
+    // This is the general guard for the entire dashboard area.
+    // The /dashboard page itself handles role-specific redirection.
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (!currentUser) {
         router.replace('/login');

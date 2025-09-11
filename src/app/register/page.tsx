@@ -39,29 +39,35 @@ function RegisterForm() {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
+     useEffect(() => {
+        const processRedirect = async () => {
+            try {
+                const result = await getRedirectResult(auth);
+                if (result) {
+                    toast({ title: "¡Cuenta creada!", description: "Completando configuración..." });
+                    // The onAuthStateChanged listener will handle the final redirection.
+                }
+            } catch (error) {
+                console.error("Redirect Result Error:", error);
+                toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro." });
+            } finally {
+                setIsAuthenticating(false);
+            }
+        };
+
+        processRedirect();
+
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setUser(currentUser);
             setLoading(false);
-            if(currentUser) {
+            if (currentUser) {
                 const userRole = localStorage.getItem('userRole');
-                 if (userRole === 'encargado' && localStorage.getItem('onboardingData')) {
+                if (userRole === 'encargado' && localStorage.getItem('onboardingData')) {
                     router.replace('/register/welcome');
-                } else if (userRole === 'asesor') {
-                    router.replace('/asesores');
-                } else if (userRole === 'encargado') {
-                    router.replace('/dashboard/manager');
                 } else {
-                    router.replace('/dashboard');
+                    router.replace('/dashboard'); // Let the dashboard dispatcher handle it
                 }
             }
-        });
-
-        getRedirectResult(auth).catch((error) => {
-          console.error("Redirect Result Error:", error);
-          toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro." });
-        }).finally(() => {
-          setIsAuthenticating(false);
         });
 
         return () => unsubscribe();
@@ -69,8 +75,11 @@ function RegisterForm() {
 
     
     const handleGoogleSignIn = async (selectedRole: 'asesor' | 'encargado') => {
-        setIsAuthenticating(true);
+        // Crucially, set the role BEFORE initiating the sign-in flow.
         localStorage.setItem("userRole", selectedRole);
+        console.log(`Role set in localStorage: '${selectedRole}'`);
+        
+        setIsAuthenticating(true);
 
         if (selectedRole === 'encargado') {
             if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
@@ -78,30 +87,20 @@ function RegisterForm() {
                 setIsAuthenticating(false);
                 return;
             }
-            try {
-              const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
-              if (exists) {
-                  toast({ title: "Cuenta existente", description: "Ya tenés una cuenta. Serás redirigido para iniciar sesión." });
-              } else {
-                  toast({ title: "¡Último paso!", description: "Completá el registro con tu cuenta de Google." });
-                  const onboardingData = { name: encargadoName, address: encargadoBuildingAddress, whatsapp: encargadoWhatsapp };
-                  localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
-              }
-            } catch (e) {
-                toast({ variant: "destructive", title: "Error", description: "No se pudo verificar tu número. Intenta de nuevo." });
-                setIsAuthenticating(false);
-                return;
-            }
+             // Store encargado pre-reg data. This will be picked up on the welcome page.
+            const onboardingData = { name: encargadoName, address: encargadoBuildingAddress, whatsapp: encargadoWhatsapp };
+            localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
+            console.log('Onboarding data saved for encargado.');
         }
         
         try {
             await signInWithPopup(auth, googleProvider);
+            // On success, onAuthStateChanged will trigger and handle redirection.
         } catch (error: any) {
             if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
                 await signInWithRedirect(auth, googleProvider);
             } else if (error.code === 'auth/popup-closed-by-user') {
-                // User closed the popup, so we just stop the loading state. No error message needed.
-                setIsAuthenticating(false);
+                setIsAuthenticating(false); // User cancelled, not an error.
             } else {
                 console.error("Google Sign In Error:", error);
                 toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo registrar con Google." });
@@ -114,11 +113,15 @@ function RegisterForm() {
     const handleAsesorSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsAuthenticating(true);
+        // Set role for asesor before creating account
+        localStorage.setItem("userRole", "asesor");
+        console.log("Role set in localStorage: 'asesor'");
+
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, asesorEmail, asesorPassword);
             await updateProfile(userCredential.user, { displayName: asesorName });
-            localStorage.setItem("userRole", "asesor");
             toast({ title: "¡Cuenta creada!", description: "Serás redirigido a tu panel." });
+            // onAuthStateChanged will handle the redirection.
         } catch (error: any) {
             let description = "No se pudo crear la cuenta.";
             if(error.code === 'auth/email-already-in-use') description = "Este email ya está registrado. Por favor, inicia sesión.";
@@ -142,6 +145,7 @@ function RegisterForm() {
     }
 
     const isAsesorFormValid = asesorEmail && asesorPassword && asesorName && asesorTos;
+    const isEncargadoFormValid = encargadoName && encargadoBuildingAddress && encargadoWhatsapp;
 
     return (
         <div className="flex items-center justify-center min-h-screen p-4 bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
@@ -212,7 +216,7 @@ function RegisterForm() {
                                   <Info className="h-4 w-4" />
                                   <AlertTitle>Registro Simplificado</AlertTitle>
                                   <AlertDescription>
-                                    Para los encargados, el registro e inicio de sesión es únicamente a través de Google. Esto mantiene tu cuenta segura y simple.
+                                    Para los encargados, el registro es únicamente a través de Google. Esto mantiene tu cuenta segura y simple.
                                   </AlertDescription>
                                 </Alert>
                                 <div className="grid gap-4 py-4 text-left">
@@ -229,7 +233,7 @@ function RegisterForm() {
                                         <Input id="whatsapp" type="tel" value={encargadoWhatsapp} onChange={(e) => setEncargadoWhatsapp(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
                                     </div>
                                 </div>
-                                <Button onClick={() => handleGoogleSignIn('encargado')} disabled={isAuthenticating} className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
+                                <Button onClick={() => handleGoogleSignIn('encargado')} disabled={isAuthenticating || !isEncargadoFormValid} className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
                                     {isAuthenticating ? <Loader2 className="h-5 w-5 animate-spin"/> : "Continuar con Google"}
                                 </Button>
                             </div>
@@ -247,14 +251,10 @@ function RegisterForm() {
     );
 }
 
-function RegisterPageContent() {
-    return <RegisterForm />;
-}
-
 export default function RegisterPage() {
   return (
     <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
-      <RegisterPageContent />
+      <RegisterForm />
     </Suspense>
   );
 }
