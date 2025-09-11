@@ -17,54 +17,49 @@ export default function AsesoresDashboard() {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
-                const role = localStorage.getItem('userRole');
-                if (role !== 'asesor') {
-                    router.replace('/dashboard/manager');
-                } else {
-                    setUser(currentUser);
-                }
-            } else {
-                router.replace("/login");
+                setUser(currentUser);
             }
+            // The layout handles redirection if not logged in.
             setLoading(false);
         });
         return () => unsubscribe();
     }, [router]);
 
-
     const handleLogout = async () => {
         try {
             await signOut(auth);
+            localStorage.removeItem('userRole');
+            router.push('/login');
         } catch (error) {
             console.error('Error al cerrar sesión:', error);
         }
     };
 
-    if (loading || !user) {
+    if (loading) {
         return (
-            <div className="flex items-center justify-center min-h-screen">
-                <Loader2 className="h-8 w-8 animate-spin" />
-                <span className="ml-2">Verificando...</span>
+            <div className="flex items-center justify-center min-h-screen bg-gray-50">
+                <Loader2 className="h-8 w-8 animate-spin text-gray-800" />
+                <span className="ml-2 text-gray-800">Verificando...</span>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
+        <div className="min-h-screen bg-gray-50 p-6 text-gray-900">
             <div className="max-w-6xl mx-auto">
                 <div className="flex justify-between items-center mb-8">
                     <div>
-                        <h1 className="text-3xl font-bold text-gray-900">
+                        <h1 className="text-4xl font-bold">
                             Panel de Asesor
                         </h1>
                         <p className="text-gray-600 mt-1">
-                            Bienvenido/a, {user.displayName || user.email}
+                            Bienvenido/a, {user?.displayName || user?.email}
                         </p>
                     </div>
                     <Button 
                         variant="outline" 
                         onClick={handleLogout}
-                        className="flex items-center gap-2"
+                        className="flex items-center gap-2 bg-gray-800 text-white hover:bg-gray-700 border-gray-700"
                     >
                         <LogOut className="h-4 w-4" />
                         Cerrar Sesión
@@ -72,44 +67,44 @@ export default function AsesoresDashboard() {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <Card>
+                    <Card className="bg-gray-900 text-white border-gray-800">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <User className="h-5 w-5" />
                                 Mi Perfil
                             </CardTitle>
-                            <CardDescription>
+                            <CardDescription className="text-gray-400">
                                 Gestiona tu información personal
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Button className="w-full">
+                            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
                                 Editar Perfil
                             </Button>
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="bg-gray-900 text-white border-gray-800">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Building className="h-5 w-5" />
                                 Propiedades
                             </CardTitle>
-                            <CardDescription>
+                            <CardDescription className="text-gray-400">
                                 Administra tus propiedades
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Button className="w-full">
+                            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
                                 Ver Propiedades
                             </Button>
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="bg-gray-900 text-white border-gray-800 lg:col-span-1 md:col-span-2">
                         <CardHeader>
                             <CardTitle>Estadísticas</CardTitle>
-                            <CardDescription>
+                            <CardDescription className="text-gray-400">
                                 Resumen de tu actividad
                             </CardDescription>
                         </CardHeader>
