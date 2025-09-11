@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { auth, googleProvider } from "@/lib/firebase";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, User } from "firebase/auth";
+import { cn } from "@/lib/utils";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -20,6 +21,7 @@ function LoginContent() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [role, setRole] = useState<'asesor' | 'encargado' | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -37,7 +39,16 @@ function LoginContent() {
   }, [router]);
 
 
-  const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
+  const handleGoogleSignIn = async () => {
+    if (!role) {
+      toast({
+        variant: "destructive",
+        title: "Selección requerida",
+        description: "Por favor, elegí si sos Asesor o Encargado antes de continuar.",
+      });
+      return;
+    }
+    
     // 1. Set the role in localStorage BEFORE initiating the sign-in flow.
     localStorage.setItem("userRole", role);
     console.log(`Role set in localStorage: '${role}'`);
@@ -113,13 +124,31 @@ function LoginContent() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={() => handleGoogleSignIn('asesor')} disabled={isAuthenticating}>
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button 
+                    variant="outline" 
+                    className={cn(
+                        "w-full text-white bg-white/10 hover:bg-white/20 border-white/20",
+                        role === 'asesor' && "bg-primary/80 border-primary"
+                    )}
+                    onClick={() => setRole('asesor')}
+                >
+                    Soy Asesor
+                </Button>
+                <Button 
+                    variant="outline"
+                    className={cn(
+                        "w-full text-white bg-white/10 hover:bg-white/20 border-white/20",
+                        role === 'encargado' && "bg-primary/80 border-primary"
+                    )}
+                    onClick={() => setRole('encargado')}
+                >
+                    Soy Encargado
+                </Button>
+              </div>
+            <Button className="w-full" onClick={handleGoogleSignIn} disabled={isAuthenticating}>
                {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
-              Soy Asesor (Ingresar con Google)
-            </Button>
-            <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={() => handleGoogleSignIn('encargado')} disabled={isAuthenticating}>
-              {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
-              Soy Encargado (Ingresar con Google)
+              Continuar con Google
             </Button>
           </div>
           <div className="relative my-4">
@@ -187,5 +216,3 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-
-    
