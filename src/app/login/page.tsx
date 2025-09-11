@@ -3,7 +3,6 @@
 
 import { Suspense, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 import Link from "next/link";
 import { Home, Loader2 } from "lucide-react";
 import Image from "next/image";
@@ -12,77 +11,90 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { auth, googleProvider } from "@/lib/firebase";
+import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
 
 function LoginContent() {
-  const { user, loading, loginWithEmail, loginWithGoogle, isAuthenticating, authChecked, userRole } = useSimpleAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
   const { toast } = useToast();
+  const [loading, setLoading] = useState(true);
+  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    if (!loading && authChecked && user) {
-        if (userRole === 'asesor') {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setLoading(false);
+      if (currentUser) {
+        // Determine role and redirect
+        const role = localStorage.getItem('userRole');
+        if (role === 'asesor') {
             router.replace('/asesores');
-        } else if (userRole === 'encargado') {
+        } else if (role === 'encargado') {
             router.replace('/dashboard/manager');
+        } else {
+            router.replace('/dashboard'); // Fallback
         }
-    }
-  }, [user, userRole, loading, authChecked, router]);
+      }
+    });
+
+    // Handle redirect result
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
+        }
+      })
+      .catch((error) => {
+        console.error("Redirect Result Error:", error);
+        toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión." });
+      }).finally(() => {
+        setLoading(false);
+      });
+
+    return () => unsubscribe();
+  }, [router, toast]);
 
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
+    setIsAuthenticating(true);
+    localStorage.setItem("userRole", role);
     try {
-        // Asesor role is default for this generic Google Sign-in button
-        await loginWithGoogle('asesor');
+        await signInWithPopup(auth, googleProvider);
     } catch (error: any) {
-        if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
-            console.log("El usuario cerró la ventana de login.");
-            toast({
-                variant: "destructive",
-                title: "Inicio de sesión cancelado",
-                description: "La ventana de inicio de sesión fue cerrada.",
-            });
-            return;
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
+            await signInWithRedirect(auth, googleProvider);
+        } else {
+            console.error("Google Sign In Error:", error);
+            toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo iniciar sesión con Google." });
+            setIsAuthenticating(false);
         }
-        let description = "Ocurrió un error al intentar iniciar sesión. Por favor, intentá de nuevo.";
-        switch (error.code) {
-            case "auth/popup-blocked":
-                description = "El navegador bloqueó la ventana emergente. Por favor, habilítala para este sitio.";
-                break;
-            case "auth/network-request-failed":
-                description = "Error de red. Por favor, verificá tu conexión a internet.";
-                break;
-        }
-        toast({
-            variant: "destructive",
-            title: "Error de autenticación",
-            description: description,
-        });
     }
   };
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isAuthenticating) return;
+    setIsAuthenticating(true);
     try {
-        await loginWithEmail(email, password);
+        await signInWithEmailAndPassword(auth, email, password);
+        localStorage.setItem("userRole", "asesor");
     } catch (error) {
         console.error("Email Sign In Error: ", error);
-        toast({
-            variant: "destructive",
-            title: "Error de autenticación",
-            description: "Email o contraseña incorrectos. Por favor, intentá de nuevo.",
-        });
+        toast({ variant: "destructive", title: "Error de autenticación", description: "Email o contraseña incorrectos." });
+    } finally {
+        setIsAuthenticating(false);
     }
   }
 
-  if (loading || (authChecked && user && !isAuthenticating)) {
+  if (loading || user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">Cargando dashboard...</p>
+          <p className="mt-4 text-lg">Cargando...</p>
         </div>
       </div>
     );
@@ -161,7 +173,7 @@ function LoginContent() {
               </div>
             </div>
 
-          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={handleGoogleSignIn} disabled={isAuthenticating}>
+          <Button variant="outline" className="w-full text-white bg-white/10 hover:bg-white/20 border-white/20" onClick={() => handleGoogleSignIn('asesor')} disabled={isAuthenticating}>
              {isAuthenticating ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />

@@ -12,7 +12,6 @@ import { Label } from "@/components/ui/label";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -20,7 +19,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-import { useSimpleAuth } from "@/hooks/useSimpleAuth";
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 
 const noticeSchema = z.object({
@@ -310,29 +310,31 @@ function CreateNoticeDialog({
 
 export default function ManagerDashboard() {
   const [buildings, setBuildings] = React.useState<any[]>([]);
-  const { user, loading, userRole, authChecked } = useSimpleAuth();
+  const [user, setUser] = React.useState<User | null>(null);
+  const [loading, setLoading] = React.useState(true);
   const router = useRouter();
   
   React.useEffect(() => {
-    if (loading || !authChecked) return;
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        if (currentUser) {
+            const role = localStorage.getItem('userRole');
+            if (role !== 'encargado') {
+                router.replace('/asesores');
+            } else {
+                setUser(currentUser);
+                const savedBuildings = localStorage.getItem('encargadoBuildings');
+                if (savedBuildings) {
+                    setBuildings(JSON.parse(savedBuildings));
+                }
+            }
+        } else {
+            router.replace('/login');
+        }
+        setLoading(false);
+    });
 
-    if (!user) {
-      router.replace('/login');
-      return;
-    }
-    
-    if (userRole !== 'encargado') {
-      router.replace('/asesores');
-      return;
-    }
-
-    if (typeof window !== "undefined") {
-      const savedBuildings = localStorage.getItem('encargadoBuildings');
-      if (savedBuildings) {
-        setBuildings(JSON.parse(savedBuildings));
-      }
-    }
-  }, [user, userRole, loading, authChecked, router]);
+    return () => unsubscribe();
+  }, [router]);
   
   const handleNoticeCreated = (buildingId: number, notice: any) => {
     setBuildings(currentBuildings => {
@@ -343,9 +345,7 @@ export default function ManagerDashboard() {
         }
         return building;
       });
-      if (typeof window !== "undefined") {
-        localStorage.setItem('encargadoBuildings', JSON.stringify(updatedBuildings));
-      }
+      localStorage.setItem('encargadoBuildings', JSON.stringify(updatedBuildings));
       return updatedBuildings;
     });
   };
@@ -353,12 +353,10 @@ export default function ManagerDashboard() {
   const handleBuildingCreated = (building: any) => {
     const newBuildings = [...buildings, building];
     setBuildings(newBuildings);
-     if (typeof window !== "undefined") {
-        localStorage.setItem('encargadoBuildings', JSON.stringify(newBuildings));
-     }
+    localStorage.setItem('encargadoBuildings', JSON.stringify(newBuildings));
   };
   
-  if (loading || !authChecked || !user || userRole !== 'encargado') {
+  if (loading || !user) {
     return (
       <div className="flex items-center justify-center h-full">
         <Loader2 className="w-8 h-8 animate-spin" />

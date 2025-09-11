@@ -1,42 +1,38 @@
 
 "use client";
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 import { Loader2 } from 'lucide-react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
-// This page now acts as a central router for the dashboard.
 export default function DashboardRedirector() {
-    const { user, userRole, loading, authChecked } = useSimpleAuth();
     const router = useRouter();
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (loading || !authChecked) {
-            // Still verifying auth state, do nothing.
-            return;
-        }
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                router.replace('/login');
+                return;
+            }
 
-        if (!user) {
-            // If no user is found after checks, send to login.
-            router.replace('/login');
-            return;
-        }
+            const userRole = localStorage.getItem('userRole');
+            if (userRole === 'asesor') {
+                router.replace('/asesores');
+            } else if (userRole === 'encargado') {
+                router.replace('/dashboard/manager');
+            } else {
+                // Fallback if role is not set, maybe default to asesor or login
+                console.warn("User authenticated but no role found. Defaulting to asesor panel.");
+                router.replace('/asesores');
+            }
+        });
 
-        // If user is authenticated, redirect based on their role.
-        if (userRole === 'asesor') {
-            router.replace('/asesores');
-        } else if (userRole === 'encargado') {
-            router.replace('/dashboard/manager');
-        } else {
-            // If there's a user but no role for some reason, default to login.
-            // This is a safe fallback.
-            console.warn("User authenticated but no role found. Redirecting to login.");
-            router.replace('/login');
-        }
-    }, [user, userRole, loading, authChecked, router]);
+        return () => unsubscribe();
+    }, [router]);
 
-    // Show a loading spinner while the redirection logic is processed.
     return (
         <div className="flex h-screen items-center justify-center">
             <Loader2 className="h-8 w-8 animate-spin" />

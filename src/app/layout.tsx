@@ -4,25 +4,19 @@ import React, { useEffect } from 'react';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { HomeButton } from '@/components/HomeButton';
-import { AuthProvider } from '@/hooks/useSimpleAuth';
-
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
   useEffect(() => {
-    // Este script se ejecuta en el cliente para limpiar atributos no deseados
-    // que algunas extensiones de navegador inyectan en el DOM.
     const attributesToRemove = [
       'data-lt-installed',
       'data-grammarly-shadow-root',
       'data-new-gr-c-s-check-loaded',
       'data-gr-ext-installed',
-      'rtrvr-listeners' // El atributo específico del error de hidratación
+      'rtrvr-listeners'
     ];
 
     const cleanBrowserExtensions = () => {
       const html = document.documentElement;
-
-      // Función para remover atributos de un elemento
       const removeAttributes = (element: Element) => {
         attributesToRemove.forEach(attr => {
           if (element.hasAttribute(attr)) {
@@ -31,23 +25,17 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
         });
       };
 
-      // Limpia el elemento <html> y el <body>
       removeAttributes(html);
       if(document.body) {
         removeAttributes(document.body);
       }
      
-
-      // Limpia todos los elementos hijos
       const allElements = document.querySelectorAll('*');
       allElements.forEach(removeAttributes);
     };
 
-    // Ejecuta la limpieza tan pronto como sea posible
     cleanBrowserExtensions();
 
-    // Utiliza un MutationObserver para vigilar cambios y volver a limpiar.
-    // Esto es crucial para manejar elementos que se añaden dinámicamente.
     const observer = new MutationObserver((mutations) => {
       let shouldClean = false;
       for (const mutation of mutations) {
@@ -68,7 +56,6 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
       attributeFilter: attributesToRemove
     });
 
-    // Limpieza al desmontar el componente
     return () => observer.disconnect();
   }, []);
 
@@ -87,9 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
         className="font-body antialiased"
         suppressHydrationWarning
       >
-        <AuthProvider>
           {children}
-        </AuthProvider>
         <Toaster />
         <HomeButton />
       </body>

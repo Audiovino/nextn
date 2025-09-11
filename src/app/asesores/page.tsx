@@ -6,35 +6,41 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader2, LogOut, User, Building } from "lucide-react";
-import { useSimpleAuth } from "@/hooks/useSimpleAuth";
+import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 export default function AsesoresDashboard() {
     const router = useRouter();
-    const { user, loading, logout, userRole, authChecked } = useSimpleAuth();
+    const [user, setUser] = useState<FirebaseUser | null>(null);
+    const [loading, setLoading] = useState(true);
 
     React.useEffect(() => {
-        if (loading || !authChecked) return; 
-        
-        if (!user) {
-            router.replace("/login");
-            return;
-        }
-
-        if (userRole !== "asesor") {
-            router.replace("/dashboard/manager");
-        }
-    }, [user, userRole, loading, authChecked, router]);
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            if (currentUser) {
+                const role = localStorage.getItem('userRole');
+                if (role !== 'asesor') {
+                    router.replace('/dashboard/manager');
+                } else {
+                    setUser(currentUser);
+                }
+            } else {
+                router.replace("/login");
+            }
+            setLoading(false);
+        });
+        return () => unsubscribe();
+    }, [router]);
 
 
     const handleLogout = async () => {
         try {
-            await logout();
+            await signOut(auth);
         } catch (error) {
             console.error('Error al cerrar sesión:', error);
         }
     };
 
-    if (loading || !authChecked || !user || userRole !== "asesor") {
+    if (loading || !user) {
         return (
             <div className="flex items-center justify-center min-h-screen">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -46,7 +52,6 @@ export default function AsesoresDashboard() {
     return (
         <div className="min-h-screen bg-gray-50 p-6">
             <div className="max-w-6xl mx-auto">
-                {/* Header */}
                 <div className="flex justify-between items-center mb-8">
                     <div>
                         <h1 className="text-3xl font-bold text-gray-900">
@@ -66,7 +71,6 @@ export default function AsesoresDashboard() {
                     </Button>
                 </div>
 
-                {/* Dashboard Content */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <Card>
                         <CardHeader>

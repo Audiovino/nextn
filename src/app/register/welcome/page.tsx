@@ -2,43 +2,61 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSimpleAuth } from '@/hooks/useSimpleAuth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { onAuthStateChanged, updateProfile, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 export default function WelcomePage() {
-  const { user, loading, completeOnboarding, authChecked } = useSimpleAuth();
   const router = useRouter();
   const { toast } = useToast();
+
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (!loading && authChecked) {
-      if (!user) {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (!currentUser) {
         router.push('/login');
         return;
       }
       
+      setUser(currentUser);
       const onboardingDataRaw = localStorage.getItem('onboardingData');
       if (onboardingDataRaw) {
           const data = JSON.parse(onboardingDataRaw);
-          setName(data.name || user.displayName || '');
+          setName(data.name || currentUser.displayName || '');
           setAddress(data.address || '');
       } else {
-          setName(user.displayName || '');
+          // If there's no onboarding data, maybe they are already onboarded
+          // or they landed here by mistake.
+           const existingBuilding = localStorage.getItem(`building_info_${currentUser.uid}`);
+           if (existingBuilding) {
+               router.replace('/dashboard/manager');
+           } else {
+               setName(currentUser.displayName || '');
+           }
       }
-    }
-  }, [user, loading, authChecked, router]);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+        toast({ variant: 'destructive', title: 'Error', description: 'No estás autenticado.' });
+        return;
+    }
     if (!name || !address) {
       toast({
         variant: 'destructive',
@@ -50,7 +68,9 @@ export default function WelcomePage() {
     
     setIsSubmitting(true);
     try {
-      await completeOnboarding({ name, address });
+      await updateProfile(user, { displayName: name });
+      localStorage.setItem(`building_info_${user.uid}`, JSON.stringify({ address: address }));
+      localStorage.removeItem('onboardingData');
       
       toast({
         title: '¡Bienvenido/a!',
@@ -68,7 +88,7 @@ export default function WelcomePage() {
     }
   };
 
-  if (loading || !authChecked || !user) {
+  if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin" />

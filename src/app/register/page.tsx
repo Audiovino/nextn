@@ -12,17 +12,16 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Home, Loader2, Info } from "lucide-react";
 import React, { Suspense, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { useSimpleAuth } from "@/hooks/useSimpleAuth";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
+import { auth, googleProvider } from "@/lib/firebase";
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithRedirect, User } from "firebase/auth";
 
 function RegisterForm() {
     const router = useRouter();
     const { toast } = useToast();
-    const { signUpWithEmail, loginWithGoogle, isAuthenticating } = useSimpleAuth();
     const searchParams = useSearchParams();
 
     const initialRole = searchParams.get('role') === 'encargado' ? 'encargado' : 'asesor';
@@ -38,103 +37,94 @@ function RegisterForm() {
     const [encargadoName, setEncargadoName] = useState('');
     const [encargadoBuildingAddress, setEncargadoBuildingAddress] = useState('');
     const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
     
-    const handleGoogleSignInEncargado = async () => {
-        setIsSubmitting(true);
-        try {
-            const onboardingData = {
-                name: encargadoName,
-                address: encargadoBuildingAddress,
-                whatsapp: encargadoWhatsapp,
-            };
-            
-            const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
+    const [isAuthenticating, setIsAuthenticating] = useState(false);
+    const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(true);
 
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setUser(currentUser);
+            setLoading(false);
+            if(currentUser) {
+                const userRole = localStorage.getItem('userRole');
+                 if (userRole === 'encargado' && localStorage.getItem('onboardingData')) {
+                    router.replace('/register/welcome');
+                } else if (userRole === 'asesor') {
+                    router.replace('/asesores');
+                } else if (userRole === 'encargado') {
+                    router.replace('/dashboard/manager');
+                } else {
+                    router.replace('/dashboard');
+                }
+            }
+        });
+        return () => unsubscribe();
+    }, [router]);
+
+    
+    const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
+        setIsAuthenticating(true);
+        localStorage.setItem("userRole", role);
+
+        if (role === 'encargado') {
+            if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
+                toast({ variant: "destructive", title: "Campos incompletos", description: "Por favor, completa todos tus datos antes de continuar." });
+                setIsAuthenticating(false);
+                return;
+            }
+            const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
             if (exists) {
-                 toast({
-                    title: "Cuenta existente",
-                    description: "Ya tenés una cuenta. Iniciando sesión...",
-                });
+                toast({ title: "Cuenta existente", description: "Ya tenés una cuenta. Iniciando sesión..." });
             } else {
-                 toast({
-                    title: "¡Último paso!",
-                    description: "Completá el registro con tu cuenta de Google.",
-                });
+                toast({ title: "¡Último paso!", description: "Completá el registro con tu cuenta de Google." });
+                const onboardingData = { name: encargadoName, address: encargadoBuildingAddress, whatsapp: encargadoWhatsapp };
                 localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             }
-            
-            await loginWithGoogle('encargado');
-            
-        } catch (error: any) {
-            console.error("❌ Error en Google Sign In (Encargado):", error);
-            if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
-                console.log("El usuario cerró la ventana de login.");
-                setIsSubmitting(false);
-                return;
-            }
-            localStorage.removeItem("onboardingData");
-            toast({
-                variant: "destructive",
-                title: "Error de autenticación",
-                description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
-            });
-        } finally {
-            setIsSubmitting(false);
         }
-    };
-    
-    const handleGoogleSignInAsesor = async () => {
+        
         try {
-            await loginWithGoogle('asesor');
+            await signInWithPopup(auth, googleProvider);
         } catch (error: any) {
-             if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
-                console.log("El usuario cerró la ventana de login.");
-                return;
+            if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
+                await signInWithRedirect(auth, googleProvider);
+            } else {
+                console.error("Google Sign In Error:", error);
+                toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo iniciar sesión con Google." });
+                setIsAuthenticating(false);
             }
-            console.error("Error en Google Sign In (Asesor):", error);
-            toast({
-                variant: "destructive",
-                title: "Error de autenticación",
-                description: "No se pudo iniciar sesión con Google. Por favor, intentá de nuevo.",
-            });
         }
-    };
-
-
-    const handleEncargadoFirstTimeSubmit = async () => {
-        if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
-            toast({
-                variant: "destructive",
-                title: "Campos incompletos",
-                description: "Por favor, completa todos los datos para registrarte."
-            });
-            return;
-        }
-        await handleGoogleSignInEncargado();
     };
 
 
     const handleAsesorSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+        setIsAuthenticating(true);
         try {
-            await signUpWithEmail(asesorEmail, asesorPassword);
+            await createUserWithEmailAndPassword(auth, asesorEmail, asesorPassword);
+            localStorage.setItem("userRole", "asesor");
         } catch (error: any) {
-            let description = "No se pudo crear la cuenta. Por favor, intentá de nuevo.";
-            if(error.code === 'auth/email-already-in-use') {
-                description = "Este email ya está registrado. Por favor, inicia sesión.";
-            } else if (error.code === 'auth/weak-password') {
-                description = "La contraseña es muy débil. Debe tener al menos 6 caracteres."
-            }
-            toast({
-                variant: "destructive",
-                title: "Error en el registro",
-                description: description,
-            });
+            let description = "No se pudo crear la cuenta.";
+            if(error.code === 'auth/email-already-in-use') description = "Este email ya está registrado. Por favor, inicia sesión.";
+            else if (error.code === 'auth/weak-password') description = "La contraseña debe tener al menos 6 caracteres."
+            
+            toast({ variant: "destructive", title: "Error en el registro", description });
+        } finally {
+            setIsAuthenticating(false);
         }
     }
     
+    if (loading || user) {
+        return (
+          <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
+            <div className="text-center text-white">
+              <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
+              <p className="mt-4 text-lg">Cargando...</p>
+            </div>
+          </div>
+        );
+    }
+
     const isAsesorFormValid = asesorEmail && asesorPassword && asesorAgency && asesorTos;
 
     return (
@@ -193,7 +183,7 @@ function RegisterForm() {
                                     type="button"
                                     variant="outline" 
                                     className="w-full py-2.5 text-sm bg-white/10 border-white/30 text-white hover:bg-white/20 font-bold" 
-                                    onClick={handleGoogleSignInAsesor}
+                                    onClick={() => handleGoogleSignIn('asesor')}
                                     disabled={isAuthenticating}
                                 >
                                     Registrarse o Ingresar con Google
@@ -211,40 +201,23 @@ function RegisterForm() {
                                     Para los encargados, el registro e inicio de sesión es únicamente a través de Google. Esto mantiene tu cuenta segura y simple.
                                   </AlertDescription>
                                 </Alert>
-                                <Dialog>
-                                    <DialogTrigger asChild>
-                                         <Button className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
-                                            Registrarse / Ingresar con Google
-                                        </Button>
-                                    </DialogTrigger>
-                                    <DialogContent className="text-white">
-                                        <DialogHeader>
-                                        <DialogTitle>Registro de Encargado</DialogTitle>
-                                        <DialogDescription className="text-slate-400">
-                                            Ingresá tus datos para crear tu perfil o iniciar sesión.
-                                        </DialogDescription>
-                                        </DialogHeader>
-                                        <div className="grid gap-4 py-4">
-                                            <div className="grid grid-cols-4 items-center gap-4">
-                                                <Label htmlFor="name" className="text-right">Nombre</Label>
-                                                <Input id="name" value={encargadoName} onChange={(e) => setEncargadoName(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
-                                            </div>
-                                            <div className="grid grid-cols-4 items-center gap-4">
-                                                <Label htmlFor="address" className="text-right">Dirección Edificio</Label>
-                                                <Input id="address" value={encargadoBuildingAddress} onChange={(e) => setEncargadoBuildingAddress(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
-                                            </div>
-                                             <div className="grid grid-cols-4 items-center gap-4">
-                                                <Label htmlFor="whatsapp" className="text-right">WhatsApp</Label>
-                                                <Input id="whatsapp" type="tel" value={encargadoWhatsapp} onChange={(e) => setEncargadoWhatsapp(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
-                                            </div>
-                                        </div>
-                                        <DialogFooter>
-                                        <Button onClick={handleEncargadoFirstTimeSubmit} disabled={isSubmitting}>
-                                            {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin"/> : "Continuar con Google"}
-                                        </Button>
-                                        </DialogFooter>
-                                    </DialogContent>
-                                </Dialog>
+                                <div className="grid gap-4 py-4 text-left">
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="name" className="text-right">Nombre</Label>
+                                        <Input id="name" value={encargadoName} onChange={(e) => setEncargadoName(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
+                                    </div>
+                                    <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="address" className="text-right">Dirección Edificio</Label>
+                                        <Input id="address" value={encargadoBuildingAddress} onChange={(e) => setEncargadoBuildingAddress(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
+                                    </div>
+                                     <div className="grid grid-cols-4 items-center gap-4">
+                                        <Label htmlFor="whatsapp" className="text-right">WhatsApp</Label>
+                                        <Input id="whatsapp" type="tel" value={encargadoWhatsapp} onChange={(e) => setEncargadoWhatsapp(e.target.value)} className="col-span-3 bg-slate-800/50 border-slate-600" />
+                                    </div>
+                                </div>
+                                <Button onClick={() => handleGoogleSignIn('encargado')} disabled={isAuthenticating} className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
+                                    {isAuthenticating ? <Loader2 className="h-5 w-5 animate-spin"/> : "Continuar con Google"}
+                                </Button>
                             </div>
                         </TabsContent>
                     </Tabs>
@@ -254,11 +227,9 @@ function RegisterForm() {
     );
 }
 
-
 function RegisterPageContent() {
     return <RegisterForm />;
 }
-
 
 export default function RegisterPage() {
   return (

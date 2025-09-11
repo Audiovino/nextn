@@ -1,3 +1,4 @@
+
 "use client"
 import Link from "next/link"
 import Image from "next/image"
@@ -34,8 +35,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { usePathname, useRouter } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
-import React from "react"
-import { useSimpleAuth } from "@/hooks/useSimpleAuth"
+import React, { useEffect, useState } from "react"
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
 
 function IsActiveProvider({
   children,
@@ -57,15 +59,21 @@ function DashboardLayoutContent({
   children: React.ReactNode
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
-  const { logout, user, loading, authChecked } = useSimpleAuth();
   const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
   
-  React.useEffect(() => {
-    if (!loading && authChecked && !user) {
-      router.replace('/login');
-    }
-  }, [user, loading, authChecked, router]);
-
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+        if (!currentUser) {
+            router.replace('/login');
+        } else {
+            setUser(currentUser);
+        }
+        setLoading(false);
+    });
+    return () => unsubscribe();
+  }, [router]);
 
   const closeSidebar = () => {
     setOpen(false)
@@ -74,10 +82,11 @@ function DashboardLayoutContent({
 
   const handleLogout = async () => {
     closeSidebar();
-    await logout();
+    await signOut(auth);
+    router.push('/');
   }
 
-  if (loading || !authChecked || !user) {
+  if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin" />
