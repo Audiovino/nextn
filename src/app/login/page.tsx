@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { auth, googleProvider } from "@/lib/firebase";
-import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
+import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, User } from "firebase/auth";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -20,51 +20,25 @@ function LoginContent() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    const processRedirect = async () => {
-        setIsAuthenticating(true);
-        try {
-            const result = await getRedirectResult(auth);
-            if (result) {
-                // This means the user has successfully signed in via redirect.
-                // The onAuthStateChanged listener will handle the redirection to the dashboard.
-                toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
-            }
-        } catch (error) {
-            console.error("Redirect Result Error:", error);
-            if ((error as any).code !== 'auth/popup-closed-by-user') {
-              toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión." });
-            }
-        } finally {
-            // Only set loading to false after redirect is processed
-            setIsAuthenticating(false);
-            setLoading(false);
-        }
-    };
-
-    processRedirect();
-
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
-        setUser(currentUser);
         // If user is logged in, redirect them to the main dashboard page
         // which will handle the role-based redirection.
         router.replace('/dashboard');
       } else {
         // No user, stay on login page.
-        setUser(null);
         setLoading(false);
       }
     });
 
     return () => unsubscribe();
-  }, [router, toast]);
+  }, [router]);
 
 
   const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
-    // Crucially, set the role BEFORE initiating the sign-in flow.
+    // 1. Set the role in localStorage BEFORE initiating the sign-in flow.
     localStorage.setItem("userRole", role);
     console.log(`Role set in localStorage: '${role}'`);
 
@@ -72,19 +46,15 @@ function LoginContent() {
     
     try {
         await signInWithPopup(auth, googleProvider);
-        // On success, the onAuthStateChanged listener will redirect to /dashboard.
+        // On success, the onAuthStateChanged listener above will trigger and redirect to /dashboard.
+        toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
     } catch (error: any) {
-        if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
-            // If popup is blocked, fall back to redirect method.
-            await signInWithRedirect(auth, googleProvider);
-        } else if (error.code === 'auth/popup-closed-by-user') {
-            // User closed the popup, this is not an error, just stop loading.
-            setIsAuthenticating(false);
-        } else {
-            console.error("Google Sign In Error:", error);
+        console.error("Google Sign In Error:", error);
+        if (error.code !== 'auth/popup-closed-by-user') {
             toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo iniciar sesión con Google." });
-            setIsAuthenticating(false);
         }
+    } finally {
+        setIsAuthenticating(false);
     }
   };
 
@@ -108,7 +78,7 @@ function LoginContent() {
     }
   }
 
-  if (loading || user) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
@@ -217,3 +187,5 @@ export default function LoginPage() {
     </Suspense>
   );
 }
+
+    
