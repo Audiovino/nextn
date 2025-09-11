@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link"
@@ -13,7 +12,6 @@ import { Home, Loader2, Info } from "lucide-react";
 import React, { Suspense, useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { auth, googleProvider } from "@/lib/firebase";
 import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, User, updateProfile } from "firebase/auth";
@@ -41,6 +39,7 @@ function RegisterForm() {
 
      useEffect(() => {
         const processRedirect = async () => {
+            setIsAuthenticating(true);
             try {
                 const result = await getRedirectResult(auth);
                 if (result) {
@@ -49,7 +48,9 @@ function RegisterForm() {
                 }
             } catch (error) {
                 console.error("Redirect Result Error:", error);
-                toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro." });
+                 if ((error as any).code !== 'auth/popup-closed-by-user') {
+                    toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro." });
+                 }
             } finally {
                 setIsAuthenticating(false);
             }
@@ -58,15 +59,17 @@ function RegisterForm() {
         processRedirect();
 
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            setUser(currentUser);
             setLoading(false);
             if (currentUser) {
+                setUser(currentUser);
                 const userRole = localStorage.getItem('userRole');
                 if (userRole === 'encargado' && localStorage.getItem('onboardingData')) {
                     router.replace('/register/welcome');
                 } else {
                     router.replace('/dashboard'); // Let the dashboard dispatcher handle it
                 }
+            } else {
+              setUser(null);
             }
         });
 
@@ -191,7 +194,9 @@ function RegisterForm() {
                                       Acepto los <Link href="/legal" className="underline hover:text-primary">términos y condiciones</Link>.
                                     </Label>
                                 </div>
-                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isAsesorFormValid}>Crear cuenta de Asesor</Button>
+                                <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isAuthenticating || !isAsesorFormValid}>
+                                  {isAuthenticating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Crear cuenta de Asesor"}
+                                </Button>
                                 
                                 <div className="relative">
                                     <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
