@@ -13,6 +13,7 @@ import {
   Swords,
   Dribbble,
   HeartPulse,
+  Loader2,
 } from "lucide-react"
 import {
   Sidebar,
@@ -30,7 +31,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
 import React from "react"
@@ -56,8 +57,16 @@ function DashboardLayoutContent({
   children: React.ReactNode
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
-  const { logout, user } = useSimpleAuth();
+  const { logout, user, loading, authChecked } = useSimpleAuth();
+  const router = useRouter();
   
+  React.useEffect(() => {
+    if (!loading && authChecked && !user) {
+      router.replace('/login');
+    }
+  }, [user, loading, authChecked, router]);
+
+
   const closeSidebar = () => {
     setOpen(false)
     setOpenMobile(false)
@@ -66,6 +75,15 @@ function DashboardLayoutContent({
   const handleLogout = async () => {
     closeSidebar();
     await logout();
+  }
+
+  if (loading || !authChecked || !user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Verificando sesión...</span>
+      </div>
+    );
   }
   
   return (
