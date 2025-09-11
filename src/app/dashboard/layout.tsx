@@ -76,15 +76,12 @@ function DashboardLayoutContent({
       const userRole = localStorage.getItem('userRole');
 
       // More granular role-based redirection logic
-      if (userRole === 'asesor' && pathname === '/dashboard/manager') {
-        // Asesor trying to access the specific manager dashboard page
-        router.replace('/asesores');
-      } else if (userRole === 'encargado' && pathname === '/asesores') {
-        // Encargado trying to access the asesor dashboard page
-        router.replace('/dashboard/manager');
+      if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
+          router.replace('/asesores');
+      } else if (userRole === 'encargado' && pathname.startsWith('/asesores')) {
+          router.replace('/dashboard/manager');
       } else {
-        // Allow access to shared dashboard/* routes for both
-        setLoading(false);
+          setLoading(false);
       }
     });
     return () => unsubscribe();
