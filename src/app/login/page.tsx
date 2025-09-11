@@ -33,10 +33,16 @@ function LoginContent() {
 
   const handleGoogleSignIn = async () => {
     try {
+        // Asesor role is default for this generic Google Sign-in button
         await loginWithGoogle('asesor');
     } catch (error: any) {
         if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
             console.log("El usuario cerró la ventana de login.");
+            toast({
+                variant: "destructive",
+                title: "Inicio de sesión cancelado",
+                description: "La ventana de inicio de sesión fue cerrada.",
+            });
             return;
         }
         let description = "Ocurrió un error al intentar iniciar sesión. Por favor, intentá de nuevo.";
@@ -58,6 +64,7 @@ function LoginContent() {
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isAuthenticating) return;
     try {
         await loginWithEmail(email, password);
     } catch (error) {
@@ -70,12 +77,12 @@ function LoginContent() {
     }
   }
 
-  if (loading || isAuthenticating || (authChecked && user)) {
+  if (loading || (authChecked && user && !isAuthenticating)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">Iniciando sesión...</p>
+          <p className="mt-4 text-lg">Cargando dashboard...</p>
         </div>
       </div>
     );
@@ -158,7 +165,7 @@ function LoginContent() {
              {isAuthenticating ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  Iniciando sesión...
+                  Conectando...
                 </>
               ) : (
                 <>

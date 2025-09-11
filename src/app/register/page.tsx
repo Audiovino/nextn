@@ -39,7 +39,6 @@ function RegisterForm() {
     const [encargadoBuildingAddress, setEncargadoBuildingAddress] = useState('');
     const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isRegisterModalOpen, setRegisterModalOpen] = useState(false);
     
     const handleGoogleSignInEncargado = async () => {
         setIsSubmitting(true);
@@ -65,7 +64,6 @@ function RegisterForm() {
                 localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             }
             
-            setRegisterModalOpen(false);
             await loginWithGoogle('encargado');
             
         } catch (error: any) {
@@ -213,7 +211,7 @@ function RegisterForm() {
                                     Para los encargados, el registro e inicio de sesión es únicamente a través de Google. Esto mantiene tu cuenta segura y simple.
                                   </AlertDescription>
                                 </Alert>
-                                <Dialog open={isRegisterModalOpen} onOpenChange={setRegisterModalOpen}>
+                                <Dialog>
                                     <DialogTrigger asChild>
                                          <Button className="w-full py-6 text-base bg-primary hover:bg-primary/90 text-primary-foreground">
                                             Registrarse / Ingresar con Google

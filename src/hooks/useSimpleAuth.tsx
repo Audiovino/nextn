@@ -2,7 +2,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect } from 'react';
-import { onAuthStateChanged, signOut as firebaseSignOut, User, signInWithRedirect } from 'firebase/auth';
+import { onAuthStateChanged, signOut as firebaseSignOut, User, signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 
@@ -52,9 +52,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthenticating(true);
     try {
       localStorage.setItem("userRole", role);
-      await signInWithRedirect(auth, googleProvider);
+      await signInWithPopup(auth, googleProvider);
+      // The onAuthStateChanged listener will handle the user state and redirection logic
     } catch (error) {
       console.error("❌ Error login Google:", error);
+      // Clean up role if login fails
+      localStorage.removeItem("userRole");
       setIsAuthenticating(false);
       throw error;
     }
@@ -66,7 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { signInWithEmailAndPassword } = await import('firebase/auth');
       await signInWithEmailAndPassword(auth, email, password);
       localStorage.setItem("userRole", "asesor");
-      router.push('/dashboard');
+      // The onAuthStateChanged listener will handle the redirection
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -79,7 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { createUserWithEmailAndPassword } = await import('firebase/auth');
       await createUserWithEmailAndPassword(auth, email, password);
       localStorage.setItem("userRole", "asesor");
-      router.push('/dashboard');
+      // The onAuthStateChanged listener will handle the redirection
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
