@@ -9,9 +9,9 @@ import { getStorage } from 'firebase/storage';
 const firebaseConfig = {
   "projectId": "encaprop",
   "appId": "1:798701196232:web:40e310b1878a10f18be6fd",
-  "storageBucket": "encaprop.firebasestorage.app",
+  "storageBucket": "encaprop.appspot.com",
   "apiKey": "AIzaSyDm4us4-QmtyCOCmpIyhtjN7CktM1i35PM",
-  "authDomain": "encaprop-49e68.firebaseapp.com",
+  "authDomain": "encaprop.firebaseapp.com",
   "messagingSenderId": "798701196232"
 };
 

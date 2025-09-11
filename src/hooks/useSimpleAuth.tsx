@@ -1,8 +1,15 @@
-// src/hooks/useSimpleAuth.tsx
+
 "use client";
 
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { onAuthStateChanged, signOut as firebaseSignOut, User, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { 
+    onAuthStateChanged, 
+    signOut as firebaseSignOut, 
+    User, 
+    signInWithRedirect, // Cambiado de signInWithPopup
+    signInWithEmailAndPassword, 
+    createUserWithEmailAndPassword 
+} from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 
@@ -28,17 +35,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticating, setIsAuthenticating] = useState(true);
   const [authChecked, setAuthChecked] = useState(false);
   const router = useRouter();
-
-  const handleRedirect = useCallback((role: string | null) => {
-    console.log(`Redirecting based on role: ${role}`);
-    if (role === 'asesor') {
-      router.replace('/asesores');
-    } else if (role === 'encargado') {
-      router.replace('/dashboard/manager');
-    } else {
-      router.replace('/login');
-    }
-  }, [router]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -68,14 +64,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthenticating(true);
     try {
       localStorage.setItem("userRole", role);
-      await signInWithPopup(auth, googleProvider);
-      // onAuthStateChanged will handle redirection
+      // Usar signInWithRedirect
+      await signInWithRedirect(auth, googleProvider);
     } catch (error) {
       console.error("❌ Error login Google:", error);
       localStorage.removeItem("userRole");
       setIsAuthenticating(false);
       throw error;
     }
+    // No es necesario setIsAuthenticating(false) aquí porque la página se recargará
   };
   
   const loginWithEmail = async (email: string, password: string) => {
@@ -83,7 +80,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       localStorage.setItem("userRole", "asesor");
-      // onAuthStateChanged will handle redirection
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -95,7 +91,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await createUserWithEmailAndPassword(auth, email, password);
       localStorage.setItem("userRole", "asesor");
-      // onAuthStateChanged will handle redirection
     } catch (error) {
       setIsAuthenticating(false);
       throw error;
@@ -116,10 +111,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!user) throw new Error("Usuario no autenticado");
     const { updateProfile } = await import('firebase/auth');
     await updateProfile(user, { displayName: data.name });
-    // This is just a simulation, in a real app you'd save this to a DB
     localStorage.setItem(`building_info_${user.uid}`, JSON.stringify({ address: data.address }));
     localStorage.removeItem('onboardingData');
-    // Set role again after onboarding is complete to trigger correct state
     setUserRole('encargado');
   };
 
