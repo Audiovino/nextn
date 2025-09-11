@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from 'react';
@@ -19,13 +18,10 @@ export default function DashboardRedirector() {
             }
 
             const userRole = localStorage.getItem('userRole');
-            if (userRole === 'asesor') {
-                router.replace('/asesores');
-            } else if (userRole === 'encargado') {
+            if (userRole === 'encargado') {
                 router.replace('/dashboard/manager');
             } else {
-                // Fallback if role is not set, maybe default to asesor or login
-                console.warn("User authenticated but no role found. Defaulting to asesor panel.");
+                // Default to asesor if role is 'asesor' or not set
                 router.replace('/asesores');
             }
         });

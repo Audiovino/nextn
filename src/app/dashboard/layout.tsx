@@ -1,4 +1,3 @@
-
 "use client"
 import Link from "next/link"
 import Image from "next/image"
@@ -61,7 +60,6 @@ function DashboardLayoutContent({
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
   const router = useRouter();
-  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   
@@ -69,23 +67,13 @@ function DashboardLayoutContent({
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (!currentUser) {
         router.replace('/login');
-        return;
-      }
-
-      setUser(currentUser);
-      const userRole = localStorage.getItem('userRole');
-
-      // More granular role-based redirection logic
-      if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
-          router.replace('/asesores');
-      } else if (userRole === 'encargado' && pathname.startsWith('/asesores')) {
-          router.replace('/dashboard/manager');
       } else {
-          setLoading(false);
+        setUser(currentUser);
+        setLoading(false);
       }
     });
     return () => unsubscribe();
-  }, [router, pathname]);
+  }, [router]);
 
   const closeSidebar = () => {
     setOpen(false)
