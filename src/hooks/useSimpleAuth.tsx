@@ -6,9 +6,10 @@ import {
     onAuthStateChanged, 
     signOut as firebaseSignOut, 
     User, 
-    signInWithRedirect, // Cambiado de signInWithPopup
+    signInWithRedirect,
     signInWithEmailAndPassword, 
-    createUserWithEmailAndPassword 
+    createUserWithEmailAndPassword,
+    getRedirectResult
 } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
@@ -38,22 +39,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      console.log("🔥 Usuario detectado en Firebase:", firebaseUser?.email || "null");
       setAuthChecked(true);
-      setIsAuthenticating(false);
       
       if (firebaseUser) {
         setUser(firebaseUser);
         const storedRole = localStorage.getItem('userRole');
         setUserRole(storedRole);
-        setLoading(false);
-        // Onboarding check for encargado
-        if (storedRole === 'encargado' && localStorage.getItem('onboardingData')) {
-            router.replace('/register/welcome');
-        }
+        
+        // Handle redirect result if it exists
+        getRedirectResult(auth).then((result) => {
+          if (result) {
+            // User just signed in via redirect.
+            if (storedRole === 'encargado' && localStorage.getItem('onboardingData')) {
+                router.replace('/register/welcome');
+            } else if (storedRole === 'asesor') {
+                router.replace('/asesores');
+            } else if (storedRole === 'encargado') {
+                router.replace('/dashboard/manager');
+            }
+          }
+           setIsAuthenticating(false);
+           setLoading(false);
+        }).catch(() => {
+           setIsAuthenticating(false);
+           setLoading(false);
+        });
+
       } else {
         setUser(null);
         setUserRole(null);
         localStorage.removeItem('userRole');
+        setIsAuthenticating(false);
         setLoading(false);
       }
     });
@@ -64,7 +81,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthenticating(true);
     try {
       localStorage.setItem("userRole", role);
-      // Usar signInWithRedirect
       await signInWithRedirect(auth, googleProvider);
     } catch (error) {
       console.error("❌ Error login Google:", error);
@@ -72,7 +88,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsAuthenticating(false);
       throw error;
     }
-    // No es necesario setIsAuthenticating(false) aquí porque la página se recargará
   };
   
   const loginWithEmail = async (email: string, password: string) => {
@@ -100,7 +115,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     try {
       await firebaseSignOut(auth);
-      localStorage.removeItem("userRole");
       router.push("/");
     } catch (error) {
       console.error("❌ Error al cerrar sesión", error);
@@ -113,7 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await updateProfile(user, { displayName: data.name });
     localStorage.setItem(`building_info_${user.uid}`, JSON.stringify({ address: data.address }));
     localStorage.removeItem('onboardingData');
-    setUserRole('encargado');
+    setUserRole('encargado'); // Explicitly set role after onboarding
   };
 
   const value = {
