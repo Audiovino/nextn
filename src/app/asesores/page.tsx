@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, LogOut, User, Building } from "lucide-react";
 import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
+import Link from "next/link";
 
 export default function AsesoresDashboard() {
     const router = useRouter();
@@ -66,7 +67,7 @@ export default function AsesoresDashboard() {
                     </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <Card className="bg-gray-900 text-white border-gray-800">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
@@ -78,8 +79,8 @@ export default function AsesoresDashboard() {
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                                Editar Perfil
+                            <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                                <Link href="/dashboard/settings">Editar Perfil</Link>
                             </Button>
                         </CardContent>
                     </Card>
@@ -95,13 +96,15 @@ export default function AsesoresDashboard() {
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                                Ver Propiedades
+                            <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                               <Link href="/dashboard/manager">Ver Propiedades</Link>
                             </Button>
                         </CardContent>
                     </Card>
+                </div>
 
-                    <Card className="bg-gray-900 text-white border-gray-800 lg:col-span-1 md:col-span-2">
+                <div className="mt-6">
+                    <Card className="bg-gray-900 text-white border-gray-800">
                         <CardHeader>
                             <CardTitle>Estadísticas</CardTitle>
                             <CardDescription className="text-gray-400">
