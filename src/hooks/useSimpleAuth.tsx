@@ -6,6 +6,7 @@ import {
     onAuthStateChanged, 
     signOut as firebaseSignOut, 
     User, 
+    signInWithPopup,
     signInWithRedirect,
     signInWithEmailAndPassword, 
     createUserWithEmailAndPassword,
@@ -47,21 +48,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const storedRole = localStorage.getItem('userRole');
         setUserRole(storedRole);
         
-        // Handle redirect result if it exists
+        // Handle redirect result if it exists. This runs when the user returns to the app.
         getRedirectResult(auth).then((result) => {
           if (result) {
-            // User just signed in via redirect.
-            if (storedRole === 'encargado' && localStorage.getItem('onboardingData')) {
+            console.log("✅ Usuario logueado con redirect:", result.user);
+            const role = localStorage.getItem('userRole');
+            if (role === 'encargado' && localStorage.getItem('onboardingData')) {
                 router.replace('/register/welcome');
-            } else if (storedRole === 'asesor') {
+            } else if (role === 'asesor') {
                 router.replace('/asesores');
-            } else if (storedRole === 'encargado') {
+            } else if (role === 'encargado') {
                 router.replace('/dashboard/manager');
             }
           }
            setIsAuthenticating(false);
            setLoading(false);
-        }).catch(() => {
+        }).catch((error) => {
+           console.error("❌ Error en redirect:", error);
            setIsAuthenticating(false);
            setLoading(false);
         });
@@ -79,14 +82,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const loginWithGoogle = async (role: "asesor" | "encargado") => {
     setIsAuthenticating(true);
+    localStorage.setItem("userRole", role);
     try {
-      localStorage.setItem("userRole", role);
-      await signInWithRedirect(auth, googleProvider);
-    } catch (error) {
-      console.error("❌ Error login Google:", error);
-      localStorage.removeItem("userRole");
-      setIsAuthenticating(false);
-      throw error;
+      // 1. Try with popup
+      await signInWithPopup(auth, googleProvider);
+      // onAuthStateChanged will handle the rest
+      
+    } catch (error: any) {
+      console.warn("Error con popup:", error.message);
+      // 2. If popup fails, use redirect as fallback
+      if (error.code === "auth/popup-blocked" || error.code === "auth/cancelled-popup-request") {
+        console.log("Usando redirect porque el popup fue bloqueado...");
+        await signInWithRedirect(auth, googleProvider);
+      } else {
+        console.error("Error inesperado en login con Google:", error);
+        setIsAuthenticating(false); // Stop loading on unexpected errors
+        throw error;
+      }
     }
   };
   
