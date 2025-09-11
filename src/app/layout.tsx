@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { HomeButton } from '@/components/HomeButton';
-import { AuthProvider } from '@/hooks/useSimpleAuth.tsx';
+import { AuthProvider } from '@/hooks/useSimpleAuth';
 
 
 export default function RootLayout({ children }: { children: React.ReactNode; }) {
