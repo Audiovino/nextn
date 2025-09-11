@@ -67,22 +67,25 @@ function DashboardLayoutContent({
   
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        if (!currentUser) {
-            router.replace('/login');
-            return;
-        } 
-        
-        setUser(currentUser);
-        const userRole = localStorage.getItem('userRole');
+      if (!currentUser) {
+        router.replace('/login');
+        return;
+      }
 
-        // Role-based redirection logic
-        if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
-            router.replace('/asesores');
-        } else if (userRole === 'encargado' && pathname.startsWith('/asesores')) {
-            router.replace('/dashboard/manager');
-        } else {
-            setLoading(false);
-        }
+      setUser(currentUser);
+      const userRole = localStorage.getItem('userRole');
+
+      // More granular role-based redirection logic
+      if (userRole === 'asesor' && pathname === '/dashboard/manager') {
+        // Asesor trying to access the specific manager dashboard page
+        router.replace('/asesores');
+      } else if (userRole === 'encargado' && pathname === '/asesores') {
+        // Encargado trying to access the asesor dashboard page
+        router.replace('/dashboard/manager');
+      } else {
+        // Allow access to shared dashboard/* routes for both
+        setLoading(false);
+      }
     });
     return () => unsubscribe();
   }, [router, pathname]);
@@ -337,5 +340,3 @@ export default function DashboardLayout({
     </SidebarProvider>
   )
 }
-
-    
