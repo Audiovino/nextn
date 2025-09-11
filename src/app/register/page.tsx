@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { checkEncargadoByWhatsapp } from "@/ai/flows/checkEncargadoByWhatsapp";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { auth, googleProvider } from "@/lib/firebase";
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, User, updateProfile } from "firebase/auth";
 
 function RegisterForm() {
     const router = useRouter();
@@ -28,7 +28,7 @@ function RegisterForm() {
     
     const [asesorEmail, setAsesorEmail] = useState('');
     const [asesorPassword, setAsesorPassword] = useState('');
-    const [asesorAgency, setAsesorAgency] = useState('');
+    const [asesorName, setAsesorName] = useState('');
     const [asesorTos, setAsesorTos] = useState(false);
 
     const [encargadoName, setEncargadoName] = useState('');
@@ -57,11 +57,10 @@ function RegisterForm() {
             }
         });
 
-        getRedirectResult(auth).then((result) => {
-          setIsAuthenticating(false);
-        }).catch((error) => {
+        getRedirectResult(auth).catch((error) => {
           console.error("Redirect Result Error:", error);
           toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro." });
+        }).finally(() => {
           setIsAuthenticating(false);
         });
 
@@ -69,32 +68,40 @@ function RegisterForm() {
     }, [router, toast]);
 
     
-    const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
+    const handleGoogleSignIn = async (selectedRole: 'asesor' | 'encargado') => {
         setIsAuthenticating(true);
-        localStorage.setItem("userRole", role);
+        localStorage.setItem("userRole", selectedRole);
 
-        if (role === 'encargado') {
+        if (selectedRole === 'encargado') {
             if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
                 toast({ variant: "destructive", title: "Campos incompletos", description: "Por favor, completa todos tus datos antes de continuar." });
                 setIsAuthenticating(false);
                 return;
             }
-            const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
-            if (exists) {
-                toast({ title: "Cuenta existente", description: "Ya tenés una cuenta. Iniciando sesión..." });
-            } else {
-                toast({ title: "¡Último paso!", description: "Completá el registro con tu cuenta de Google." });
-                const onboardingData = { name: encargadoName, address: encargadoBuildingAddress, whatsapp: encargadoWhatsapp };
-                localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
+            try {
+              const { exists } = await checkEncargadoByWhatsapp({ whatsapp: encargadoWhatsapp });
+              if (exists) {
+                  toast({ title: "Cuenta existente", description: "Ya tenés una cuenta. Serás redirigido para iniciar sesión." });
+              } else {
+                  toast({ title: "¡Último paso!", description: "Completá el registro con tu cuenta de Google." });
+                  const onboardingData = { name: encargadoName, address: encargadoBuildingAddress, whatsapp: encargadoWhatsapp };
+                  localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
+              }
+            } catch (e) {
+                toast({ variant: "destructive", title: "Error", description: "No se pudo verificar tu número. Intenta de nuevo." });
+                setIsAuthenticating(false);
+                return;
             }
         }
         
         try {
             await signInWithPopup(auth, googleProvider);
-            setIsAuthenticating(false);
         } catch (error: any) {
             if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
                 await signInWithRedirect(auth, googleProvider);
+            } else if (error.code === 'auth/popup-closed-by-user') {
+                // User closed the popup, so we just stop the loading state. No error message needed.
+                setIsAuthenticating(false);
             } else {
                 console.error("Google Sign In Error:", error);
                 toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo registrar con Google." });
@@ -108,8 +115,10 @@ function RegisterForm() {
         e.preventDefault();
         setIsAuthenticating(true);
         try {
-            await createUserWithEmailAndPassword(auth, asesorEmail, asesorPassword);
+            const userCredential = await createUserWithEmailAndPassword(auth, asesorEmail, asesorPassword);
+            await updateProfile(userCredential.user, { displayName: asesorName });
             localStorage.setItem("userRole", "asesor");
+            toast({ title: "¡Cuenta creada!", description: "Serás redirigido a tu panel." });
         } catch (error: any) {
             let description = "No se pudo crear la cuenta.";
             if(error.code === 'auth/email-already-in-use') description = "Este email ya está registrado. Por favor, inicia sesión.";
@@ -132,7 +141,7 @@ function RegisterForm() {
         );
     }
 
-    const isAsesorFormValid = asesorEmail && asesorPassword && asesorAgency && asesorTos;
+    const isAsesorFormValid = asesorEmail && asesorPassword && asesorName && asesorTos;
 
     return (
         <div className="flex items-center justify-center min-h-screen p-4 bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
@@ -161,16 +170,16 @@ function RegisterForm() {
                         <TabsContent value="asesor">
                              <form onSubmit={handleAsesorSubmit} className="space-y-4 pt-4">
                                 <div className="grid gap-2">
+                                    <Label htmlFor="name-asesor" className="text-slate-100">Nombre y Apellido</Label>
+                                    <Input id="name-asesor" placeholder="Ej: Juan Pérez" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={asesorName} onChange={e => setAsesorName(e.target.value)} />
+                                </div>
+                                <div className="grid gap-2">
                                     <Label htmlFor="email-asesor" className="text-slate-100">Email</Label>
                                     <Input id="email-asesor" type="email" placeholder="tu@email.com" required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={asesorEmail} onChange={e => setAsesorEmail(e.target.value)} />
                                 </div>
                                 <div className="grid gap-2">
                                     <Label htmlFor="password-asesor" className="text-slate-100">Contraseña</Label>
                                     <Input id="password-asesor" type="password" required className="bg-slate-800/50 border-slate-600 text-white" value={asesorPassword} onChange={e => setAsesorPassword(e.target.value)}/>
-                                </div>
-                                <div className="grid gap-2">
-                                    <Label htmlFor="agency" className="text-slate-100">Inmobiliaria / Red Asociada</Label>
-                                    <Input id="agency" placeholder="Ej: MegaCasas S.A." required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" value={asesorAgency} onChange={e => setAsesorAgency(e.target.value)} />
                                 </div>
                                 <div className="items-top flex space-x-2">
                                     <Checkbox id="tos-asesor" required checked={asesorTos} onCheckedChange={checked => setAsesorTos(Boolean(checked))} />
@@ -192,7 +201,7 @@ function RegisterForm() {
                                     onClick={() => handleGoogleSignIn('asesor')}
                                     disabled={isAuthenticating}
                                 >
-                                    Registrarse o Ingresar con Google
+                                    {isAuthenticating ? <Loader2 className="h-5 w-5 animate-spin"/> : "Registrarse o Ingresar con Google"}
                                 </Button>
                             </form>
                         </TabsContent>
@@ -226,6 +235,12 @@ function RegisterForm() {
                             </div>
                         </TabsContent>
                     </Tabs>
+                    <div className="mt-4 text-center text-sm text-slate-300">
+                      ¿Ya tenés una cuenta?{" "}
+                      <Link href="/login" className="underline hover:text-primary">
+                        Iniciar sesión
+                      </Link>
+                    </div>
                 </CardContent>
             </Card>
         </div>
@@ -238,7 +253,7 @@ function RegisterPageContent() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center">Cargando...</div>}>
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
       <RegisterPageContent />
     </Suspense>
   );

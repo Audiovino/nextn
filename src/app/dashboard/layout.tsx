@@ -69,8 +69,8 @@ function DashboardLayoutContent({
             router.replace('/login');
         } else {
             setUser(currentUser);
+            setLoading(false);
         }
-        setLoading(false);
     });
     return () => unsubscribe();
   }, [router]);
@@ -89,7 +89,7 @@ function DashboardLayoutContent({
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />
         <span className="ml-2">Verificando sesión...</span>
       </div>
@@ -313,3 +313,5 @@ export default function DashboardLayout({
     </SidebarProvider>
   )
 }
+
+    

@@ -24,7 +24,7 @@ function LoginContent() {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // 1. Handle redirect result
+    // 1. Handle redirect result first
     getRedirectResult(auth)
       .then((result) => {
         if (result) {
@@ -34,7 +34,7 @@ function LoginContent() {
       })
       .catch((error) => {
         console.error("Redirect Result Error:", error);
-        toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión." });
+        toast({ variant: "destructive", title: "Error", description: "No se pudo completar el inicio de sesión con Google." });
       })
       .finally(() => {
         // This is important to only show loader on initial page load
@@ -47,15 +47,18 @@ function LoginContent() {
       setLoading(false);
       if (currentUser) {
         setIsAuthenticating(false); // Stop any loading indicators
-        const role = localStorage.getItem('userRole');
-        if (role === 'asesor') {
-            router.replace('/asesores');
-        } else if (role === 'encargado') {
-            router.replace('/dashboard/manager');
-        } else {
-            console.warn("User authenticated but no role found. Defaulting to dashboard.");
-            router.replace('/dashboard'); 
-        }
+        // Use a small delay to ensure localStorage is set before redirecting
+        setTimeout(() => {
+            const role = localStorage.getItem('userRole');
+            if (role === 'asesor') {
+                router.replace('/asesores');
+            } else if (role === 'encargado') {
+                router.replace('/dashboard/manager');
+            } else {
+                console.warn("User authenticated but no role found. Defaulting to dashboard.");
+                router.replace('/dashboard'); 
+            }
+        }, 100);
       }
     });
 
@@ -67,13 +70,13 @@ function LoginContent() {
     setIsAuthenticating(true);
     localStorage.setItem("userRole", role);
     try {
-        // Prioritize popup sign-in
         await signInWithPopup(auth, googleProvider);
-        // The onAuthStateChanged listener will handle the success case
     } catch (error: any) {
         if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
-            // Fallback to redirect if popup is blocked
             await signInWithRedirect(auth, googleProvider);
+        } else if (error.code === 'auth/popup-closed-by-user') {
+            // User closed the popup, so we just stop the loading state. No error message needed.
+            setIsAuthenticating(false);
         } else {
             console.error("Google Sign In Error:", error);
             toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo iniciar sesión con Google." });
@@ -214,5 +217,3 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-
-    
