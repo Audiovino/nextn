@@ -11,7 +11,7 @@ const firebaseConfig = {
   "appId": "1:798701196232:web:40e310b1878a10f18be6fd",
   "storageBucket": "encaprop.appspot.com",
   "apiKey": "AIzaSyDm4us4-QmtyCOCmpIyhtjN7CktM1i35PM",
-  "authDomain": "encaprop.firebaseapp.com",
+  "authDomain": "encaprop-49e68.firebaseapp.com",
   "messagingSenderId": "798701196232"
 };
 
