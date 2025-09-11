@@ -4,9 +4,9 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { Loader2, User, Swords, Shield } from 'lucide-react';
-import { useSimpleAuth } from '@/hooks/useSimpleAuth';
+import { db, auth } from '@/lib/firebase';
+import type { User } from 'firebase/auth';
+import { Loader2, User as UserIcon, Swords, Shield } from 'lucide-react';
 import { allCards } from '@/lib/cards';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -58,8 +58,7 @@ const PlayingCard = ({ cardId, isFaceDown = false, onClick, className }: { cardI
 }
 
 // --- Componente: Mesa de Juego ---
-function TrucoGameTable({ game }: { game: GameState }) {
-  const { user } = useSimpleAuth();
+function TrucoGameTable({ game, user }: { game: GameState; user: User }) {
   if (!user) return <div>Inicia sesión para jugar.</div>;
 
   const getPlayer = (position: 'bottom' | 'top' | 'left' | 'right') => {
@@ -100,7 +99,7 @@ function TrucoGameTable({ game }: { game: GameState }) {
                  index === 1 && "top-2 left-1/2 -translate-x-1/2",  // top
                  index === 2 && "top-1/2 right-2 -translate-y-1/2" // right
              )}>
-                <User className="w-6 h-6"/>
+                <UserIcon className="w-6 h-6"/>
                 <span className="text-xs font-bold">{player?.name || 'Esperando...'}</span>
                 <div className="flex gap-1 mt-1">
                     <PlayingCard cardId={null} isFaceDown={true} className="w-8 h-12 md:w-10 md:h-14"/>
@@ -120,7 +119,7 @@ function TrucoGameTable({ game }: { game: GameState }) {
           {/* Mano del jugador y acciones */}
           <div className="flex flex-col items-center gap-4">
                <div className="text-center">
-                    <User className="w-6 h-6 mx-auto"/>
+                    <UserIcon className="w-6 h-6 mx-auto"/>
                     <span className="text-sm font-bold">{playerBottom?.name}</span>
                </div>
               <div className="flex items-center justify-center gap-2">
@@ -146,6 +145,14 @@ export default function TrucoRoomPage() {
   const [game, setGame] = useState<GameState | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [user, setUser] = useState<User | null>(auth.currentUser);
+
+  useEffect(() => {
+    const unsubscribeAuth = auth.onAuthStateChanged((currentUser) => {
+      setUser(currentUser);
+    });
+    return () => unsubscribeAuth();
+  }, []);
 
   useEffect(() => {
     if (!roomId) return;
@@ -173,11 +180,11 @@ export default function TrucoRoomPage() {
     return () => unsubscribe();
   }, [roomId]);
 
-  if (loading) {
+  if (loading || !user) {
     return (
       <div className="flex h-full w-full items-center justify-center text-white">
         <Loader2 className="mr-2 h-8 w-8 animate-spin" />
-        Buscando la sala...
+        Buscando la sala y verificando usuario...
       </div>
     );
   }
@@ -210,7 +217,7 @@ export default function TrucoRoomPage() {
 
   return (
     <div className="p-1 md:p-4 h-full w-full">
-        <TrucoGameTable game={game} />
+        <TrucoGameTable game={game} user={user} />
     </div>
   );
 }

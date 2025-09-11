@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,7 +9,8 @@ import { Swords, Users, Bot, VenetianMask, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { createRoom, createAiRoom } from '@/lib/truco-logic';
-import { useSimpleAuth } from '@/hooks/useSimpleAuth';
+import { auth } from '@/lib/firebase';
+import type { User } from 'firebase/auth';
 
 
 // --- Componente principal: Lobby ---
@@ -17,7 +18,12 @@ export default function TrucoLobbyPage() {
   const [isLoading, setIsLoading] = useState<null | 'create' | 'join' | 'ai'>(null);
   const router = useRouter();
   const { toast } = useToast();
-  const { user } = useSimpleAuth();
+  const [user, setUser] = useState<User | null>(auth.currentUser);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged(setUser);
+    return () => unsubscribe();
+  }, []);
   
   if (!user) {
      return <div className="flex justify-center items-center h-full"><Loader2 className="w-8 h-8 animate-spin" /> Verificando usuario...</div>
