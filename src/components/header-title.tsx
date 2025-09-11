@@ -1,3 +1,4 @@
+
 "use client"
 
 import { usePathname } from "next/navigation";
@@ -21,22 +22,13 @@ function getTitleFromPathname(pathname: string) {
         else {
             // Capitalize the first letter and replace hyphens
             currentTitle = lastSegment.charAt(0).toUpperCase() + lastSegment.slice(1).replace('-', ' ');
-            // Specific mapping for 'manager'
-            if (lastSegment === 'manager') {
-                currentTitle = 'Panel Encargado';
-            }
-             if (lastSegment === 'truco') {
-                currentTitle = 'Juego Truco';
-            }
-             if (lastSegment === 'chat') {
-                currentTitle = 'Mis Chats';
-            }
-             if (lastSegment === 'videotutorials') {
-                currentTitle = 'Videotutoriales';
-            }
-             if (lastSegment === 'slideshow') {
-                currentTitle = 'Guía de Uso';
-            }
+            // Specific mapping
+            if (lastSegment === 'manager') currentTitle = 'Panel Encargado';
+            if (lastSegment === 'truco') currentTitle = 'Juego Truco';
+            if (lastSegment === 'chat') currentTitle = 'Mis Chats';
+            if (lastSegment === 'videotutorials') currentTitle = 'Videotutoriales';
+            if (lastSegment === 'slideshow') currentTitle = 'Guía de Uso';
+            if (lastSegment === 'notices') currentTitle = 'Avisos y Alertas';
         }
     }
     
@@ -53,3 +45,5 @@ export function HeaderTitle() {
 
   return <h1 className="text-lg font-semibold">{title}</h1>;
 }
+
+    

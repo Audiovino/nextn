@@ -15,6 +15,7 @@ import {
   Dribbble,
   HeartPulse,
   Loader2,
+  Bell,
 } from "lucide-react"
 import {
   Sidebar,
@@ -60,6 +61,7 @@ function DashboardLayoutContent({
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
   const router = useRouter();
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   
@@ -67,13 +69,23 @@ function DashboardLayoutContent({
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
         if (!currentUser) {
             router.replace('/login');
+            return;
+        } 
+        
+        setUser(currentUser);
+        const userRole = localStorage.getItem('userRole');
+
+        // Role-based redirection logic
+        if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
+            router.replace('/asesores');
+        } else if (userRole === 'encargado' && pathname.startsWith('/asesores')) {
+            router.replace('/dashboard/manager');
         } else {
-            setUser(currentUser);
             setLoading(false);
         }
     });
     return () => unsubscribe();
-  }, [router]);
+  }, [router, pathname]);
 
   const closeSidebar = () => {
     setOpen(false)
@@ -128,6 +140,18 @@ function DashboardLayoutContent({
                         <Link href="/dashboard/manager" className="flex items-center gap-2">
                           <Users />
                           <span>Panel Encargado</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    )}
+                </IsActiveProvider>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+                <IsActiveProvider path="/dashboard/notices">
+                    {(isActive) => (
+                      <SidebarMenuButton asChild tooltip="Avisos y Alertas" isActive={isActive} onClick={closeSidebar}>
+                        <Link href="/dashboard/notices" className="flex items-center gap-2">
+                          <Bell />
+                          <span>Avisos y Alertas</span>
                         </Link>
                       </SidebarMenuButton>
                     )}
@@ -313,3 +337,5 @@ export default function DashboardLayout({
     </SidebarProvider>
   )
 }
+
+    

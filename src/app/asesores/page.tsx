@@ -3,12 +3,132 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Loader2, LogOut, User, Building } from "lucide-react";
+import Link from "next/link";
 import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import Link from "next/link";
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, LogOut, User, Building, MessageSquare, Search } from "lucide-react";
+import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+// Schema para la nueva alerta de búsqueda
+const searchAlertSchema = z.object({
+  searchType: z.string().min(1, "El tipo de búsqueda es requerido."),
+  location: z.string().min(3, "La ubicación debe tener al menos 3 caracteres."),
+  details: z.string().optional(),
+});
+
+function CreateSearchAlertDialog({ onAlertCreated }: { onAlertCreated: (alert: any) => void }) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const form = useForm<z.infer<typeof searchAlertSchema>>({
+    resolver: zodResolver(searchAlertSchema),
+    defaultValues: {
+      searchType: "",
+      location: "",
+      details: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof searchAlertSchema>) {
+    setIsSubmitting(true);
+    // Simular una acción asíncrona
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    const newAlert = {
+        id: Math.random(),
+        type: 'Búsqueda',
+        text: `Busco ${values.searchType} en ${values.location}. ${values.details || ''}`,
+        location: values.location,
+        user: 'Asesor Actual' // En una app real, usar el nombre del usuario
+    };
+
+    onAlertCreated(newAlert);
+    setIsSubmitting(false);
+    setOpen(false);
+    form.reset();
+    toast({
+      title: "¡Éxito!",
+      description: "Tu alerta de búsqueda ha sido publicada.",
+    });
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+          <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+              <Search className="mr-2 h-4 w-4" /> Crear Alerta de Búsqueda
+          </Button>
+      </DialogTrigger>
+      <DialogContent>
+          <DialogHeader>
+              <DialogTitle>Crear Alerta de Búsqueda</DialogTitle>
+              <DialogDescription>
+                  Publicá qué tipo de propiedad o cliente estás buscando. Otros usuarios verán tu alerta.
+              </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="searchType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo de Búsqueda</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ej: Comprador para 2 ambientes" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="location"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Zona / Barrio</FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Ej: Caballito, cerca de Av. Rivadavia" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="details"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Detalles Adicionales (Opcional)</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Ej: Con balcón, piso alto, presupuesto hasta..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <DialogFooter>
+                  <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
+                    {isSubmitting ? "Publicando..." : "Publicar Alerta"}
+                  </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 
 export default function AsesoresDashboard() {
     const router = useRouter();
@@ -24,7 +144,7 @@ export default function AsesoresDashboard() {
             setLoading(false);
         });
         return () => unsubscribe();
-    }, [router]);
+    }, []);
 
     const handleLogout = async () => {
         try {
@@ -34,6 +154,13 @@ export default function AsesoresDashboard() {
         } catch (error) {
             console.error('Error al cerrar sesión:', error);
         }
+    };
+    
+    const handleAlertCreated = (alert: any) => {
+        // En una app real, guardaríamos esta alerta en la DB.
+        // Por ahora, solo redirigimos a la página de avisos.
+        console.log("Nueva alerta creada:", alert);
+        router.push('/dashboard/notices');
     };
 
     if (loading) {
@@ -67,7 +194,7 @@ export default function AsesoresDashboard() {
                     </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     <Card className="bg-gray-900 text-white border-gray-800">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
@@ -75,7 +202,7 @@ export default function AsesoresDashboard() {
                                 Mi Perfil
                             </CardTitle>
                             <CardDescription className="text-gray-400">
-                                Gestiona tu información personal
+                                Gestiona tu información personal.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -89,15 +216,32 @@ export default function AsesoresDashboard() {
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2">
                                 <Building className="h-5 w-5" />
-                                Propiedades
+                                Avisos y Alertas
                             </CardTitle>
                             <CardDescription className="text-gray-400">
-                                Administra tus propiedades
+                                Ver oportunidades y búsquedas.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                               <Link href="/dashboard/manager">Ver Propiedades</Link>
+                               <Link href="/dashboard/notices">Ver Avisos</Link>
+                            </Button>
+                        </CardContent>
+                    </Card>
+
+                    <Card className="bg-gray-900 text-white border-gray-800">
+                        <CardHeader>
+                            <CardTitle className="flex items-center gap-2">
+                                <MessageSquare className="h-5 w-5" />
+                                Mis Chats
+                            </CardTitle>
+                            <CardDescription className="text-gray-400">
+                                Accede a tus conversaciones.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+                               <Link href="/dashboard/chat">Ir a Mis Chats</Link>
                             </Button>
                         </CardContent>
                     </Card>
@@ -106,22 +250,13 @@ export default function AsesoresDashboard() {
                 <div className="mt-6">
                     <Card className="bg-gray-900 text-white border-gray-800">
                         <CardHeader>
-                            <CardTitle>Estadísticas</CardTitle>
-                            <CardDescription className="text-gray-400">
-                                Resumen de tu actividad
+                            <CardTitle>Acción Rápida</CardTitle>
+                             <CardDescription className="text-gray-400">
+                                ¿Buscas algo específico? Publica una alerta.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <div className="space-y-2">
-                                <div className="flex justify-between">
-                                    <span>Propiedades activas:</span>
-                                    <span className="font-semibold">0</span>
-                                </div>
-                                <div className="flex justify-between">
-                                    <span>Consultas recibidas:</span>
-                                    <span className="font-semibold">0</span>
-                                </div>
-                            </div>
+                           <CreateSearchAlertDialog onAlertCreated={handleAlertCreated} />
                         </CardContent>
                     </Card>
                 </div>
@@ -129,3 +264,5 @@ export default function AsesoresDashboard() {
         </div>
     );
 }
+
+    
