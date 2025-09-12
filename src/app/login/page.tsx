@@ -131,7 +131,7 @@ function LoginContent() {
 export default function LoginPage() {
   return (
     <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
-        <LoginContent />
+      <LoginContent />
     </Suspense>
   );
 }

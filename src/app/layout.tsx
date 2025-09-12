@@ -77,9 +77,9 @@ export default function RootLayout({ children }: { children: React.ReactNode; })
       >
         <AuthProvider>
             {children}
+            <Toaster />
+            <HomeButton />
         </AuthProvider>
-        <Toaster />
-        <HomeButton />
       </body>
     </html>
   );
