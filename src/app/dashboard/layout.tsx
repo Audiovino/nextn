@@ -15,6 +15,7 @@ import {
   HeartPulse,
   Loader2,
   Bell,
+  UserCircle,
 } from "lucide-react"
 import {
   Sidebar,
@@ -74,13 +75,13 @@ function DashboardLayoutContent({
       setUser(currentUser);
       const userRole = localStorage.getItem('userRole');
 
-      if (userRole === 'encargado' && pathname.startsWith('/asesores')) {
+      if (userRole === 'encargado' && pathname.startsWith('/dashboard/asesores')) {
         router.replace('/dashboard/manager');
         return;
       }
       
       if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
-        router.replace('/asesores');
+        router.replace('/dashboard/asesores');
         return;
       }
 
@@ -125,11 +126,11 @@ function DashboardLayoutContent({
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
-                <IsActiveProvider path="/asesores" exact={true}>
+                <IsActiveProvider path="/dashboard/asesores" exact={true}>
                     {(isActive) => (
                       <SidebarMenuButton asChild tooltip="Panel Asesor" isActive={isActive} onClick={closeSidebar}>
-                        <Link href="/asesores" className="flex items-center gap-2">
-                          <Home />
+                        <Link href="/dashboard/asesores" className="flex items-center gap-2">
+                          <UserCircle />
                           <span>Panel Asesor</span>
                         </Link>
                       </SidebarMenuButton>

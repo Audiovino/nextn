@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { onAuthStateChanged, signOut, User as FirebaseUser } from 'firebase/auth';
+import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, LogOut, User, Building, MessageSquare, Search } from "lucide-react";
+import { Loader2, User, Building, MessageSquare, Search } from "lucide-react";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
@@ -143,16 +143,6 @@ export default function AsesoresDashboard() {
         });
         return () => unsubscribe();
     }, []);
-
-    const handleLogout = async () => {
-        try {
-            await signOut(auth);
-            localStorage.removeItem('userRole');
-            router.push('/login');
-        } catch (error) {
-            console.error('Error al cerrar sesión:', error);
-        }
-    };
     
     const handleAlertCreated = (alert: any) => {
         console.log("Nueva alerta creada:", alert);
@@ -180,14 +170,6 @@ export default function AsesoresDashboard() {
                             Bienvenido/a, {user?.displayName || user?.email}
                         </p>
                     </div>
-                    <Button 
-                        variant="outline" 
-                        onClick={handleLogout}
-                        className="flex items-center gap-2 bg-gray-800 text-white hover:bg-gray-700 border-gray-700 shrink-0"
-                    >
-                        <LogOut className="h-4 w-4" />
-                        <span className="hidden sm:inline">Cerrar Sesión</span>
-                    </Button>
                 </div>
 
                 <div className="space-y-6">

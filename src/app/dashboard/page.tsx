@@ -25,11 +25,11 @@ export default function DashboardRedirector() {
             if (userRole === 'encargado') {
                 router.replace('/dashboard/manager');
             } else if (userRole === 'asesor') {
-                router.replace('/asesores');
+                router.replace('/dashboard/asesores');
             } else {
                 // Default to asesor dashboard if role is missing or invalid, but log it.
                 console.warn("No valid role found in localStorage, defaulting to asesor panel.");
-                router.replace('/asesores');
+                router.replace('/dashboard/asesores');
             }
         });
 
