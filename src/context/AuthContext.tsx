@@ -1,8 +1,14 @@
-// src/context/AuthContext.tsx
-'use client';
+"use client";
 
-import { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, User, getRedirectResult, signOut } from 'firebase/auth';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { 
+    onAuthStateChanged, 
+    getRedirectResult, 
+    signInWithRedirect,
+    signOut,
+    GoogleAuthProvider,
+    User 
+} from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 
@@ -23,41 +29,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const processRedirect = async () => {
-        try {
-            const result = await getRedirectResult(auth);
-            if (result) {
-                console.log("Redirect result processed.");
+    const processAuth = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          // Usuario acaba de iniciar sesión a través de redirección
+          const role = localStorage.getItem('userRole');
+          if (role === 'encargado') {
+             router.replace('/register/welcome');
+          } else {
+             router.replace('/dashboard');
+          }
+        } else if (auth.currentUser) {
+            // Usuario ya estaba logueado
+            const role = localStorage.getItem('userRole');
+            if (role) {
+                setUserRole(role);
             }
-        } catch (error) {
-            console.error("Error processing redirect result:", error);
         }
+      } catch (error) {
+        console.error("Error al obtener resultado de redirección:", error);
+      }
+      setLoading(false);
     };
 
-    processRedirect();
+    processAuth();
     
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
-      setLoading(false);
-
-      if (firebaseUser) {
-        const role = localStorage.getItem('userRole');
-        setUserRole(role);
-        
-        // Redirection logic
-        if (router) {
-            const currentPath = window.location.pathname;
-            if (currentPath.includes('/login') || currentPath.includes('/register')) {
-                 if (role === 'encargado') {
-                    router.replace('/dashboard/manager');
-                } else {
-                    router.replace('/dashboard/asesores');
-                }
-            }
-        }
-      } else {
-        setUserRole(null);
+      if (!firebaseUser) {
         localStorage.removeItem('userRole');
+        setUserRole(null);
+        setLoading(false);
       }
     });
 
@@ -67,11 +70,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = async (role: 'asesor' | 'encargado') => {
     try {
       localStorage.setItem('userRole', role);
-      const { GoogleAuthProvider, signInWithRedirect } = await import('firebase/auth');
       const provider = new GoogleAuthProvider();
       await signInWithRedirect(auth, provider);
     } catch (error: any) {
-      console.error('❌ Error en login con Google:', error.message);
+      console.error('Error en login con Google:', error.message);
       alert('Hubo un error al iniciar sesión con Google. Intenta de nuevo.');
     }
   };
@@ -80,13 +82,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signOut(auth);
       localStorage.removeItem('userRole');
-      localStorage.removeItem('encargadoBuildings');
-      localStorage.removeItem('futbol_predictions_v2');
-      localStorage.removeItem('futbol_podium_v2');
-      localStorage.removeItem('onboardingData');
-      router.push('/');
+      router.push('/login');
     } catch (error) {
-      console.error('❌ Error al cerrar sesión:', error);
+      console.error('Error al cerrar sesión:', error);
     }
   };
 

@@ -21,9 +21,9 @@ function LoginContent() {
 
   useEffect(() => {
     if (!authLoading && user) {
-        const userRole = localStorage.getItem('userRole');
-        const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard/asesores';
-        router.replace(targetDashboard);
+      const userRole = localStorage.getItem('userRole');
+      const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard/asesores';
+      router.replace(targetDashboard);
     }
   }, [user, authLoading, router]);
 
@@ -41,7 +41,6 @@ function LoginContent() {
     
     setIsSubmitting(true);
     await loginWithGoogle(role);
-    // signInWithRedirect will handle the rest, no need to setIsSubmitting(false) here
   };
 
   if (authLoading || isSubmitting || user) {
@@ -50,7 +49,7 @@ function LoginContent() {
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
           <p className="mt-4 text-lg">
-            {isSubmitting ? "Redirigiendo a Google..." : (user ? "Iniciando sesión..." : "Verificando...")}
+            {isSubmitting ? "Redirigiendo a Google..." : "Verificando sesión..."}
           </p>
         </div>
       </div>
@@ -86,41 +85,46 @@ function LoginContent() {
                     className={cn(
                         "w-full py-3 transition-colors", 
                         role === 'asesor' 
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-500' 
-                            : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700'
+                          ? "bg-primary/90 text-primary-foreground border-primary" 
+                          : "bg-white/10 border-white/30 text-white hover:bg-white/20"
                     )}
-                    onClick={() => setRole('asesor')}
+                    onClick={() => setRole("asesor")}
                 >
                     Soy Asesor
                 </Button>
                 <Button 
                     variant="outline"
                     className={cn(
-                        "w-full py-3 transition-colors", 
+                        "w-full py-3 transition-colors",
                         role === 'encargado' 
-                            ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-500' 
-                            : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700'
+                          ? "bg-primary/90 text-primary-foreground border-primary" 
+                          : "bg-white/10 border-white/30 text-white hover:bg-white/20"
                     )}
-                    onClick={() => setRole('encargado')}
+                    onClick={() => setRole("encargado")}
                 >
                     Soy Encargado
                 </Button>
-             </div>
-            
+            </div>
+
             <Button 
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
                 onClick={handleGoogleSignIn}
                 disabled={isSubmitting || !role}
+                className="w-full bg-white text-black hover:bg-gray-200"
             >
-               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
-                Continuar con Google
+                {isSubmitting ? (
+                    <Loader2 className="h-5 w-5 animate-spin"/>
+                ) : (
+                    <>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" className="mr-2 h-5 w-5"><path fill="currentColor" d="M21.35 11.1H12.18V13.83H18.01C17.5 15.12 16.36 16.08 14.99 16.08C13.06 16.08 11.52 14.54 11.52 12.61C11.52 10.68 13.06 9.14 14.99 9.14C15.82 9.14 16.58 9.45 17.22 10.02L19.33 7.91C17.97 6.69 16.51 6 14.99 6C12.01 6 9.42 8.03 8.16 10.71C6.9 13.39 8.01 16.53 10.51 18.02C12.22 19.01 14.28 19.26 16.14 18.72C18.33 18.08 19.98 16.39 20.62 14.26C21.09 12.94 21.35 11.7 21.35 11.1Z"></path></svg>
+                        Continuar con Google
+                    </>
+                )}
             </Button>
-            
             <div className="mt-4 text-center text-sm text-slate-300">
-              ¿No tenés una cuenta?{" "}
-              <Link href="/register" className="underline hover:text-primary">
-                Crear cuenta
-              </Link>
+                ¿No tenés cuenta?{" "}
+                <Link href="/register" className="underline hover:text-primary">
+                    Registrate
+                </Link>
             </div>
           </CardContent>
         </Card>
