@@ -36,9 +36,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { usePathname, useRouter } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
-import React, { useEffect, useState } from "react"
-import { onAuthStateChanged, signOut, User } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import React, { useEffect } from "react"
+import { useAuth } from "@/context/AuthContext"
+
 
 function IsActiveProvider({
   children,
@@ -61,20 +61,16 @@ function DashboardLayoutContent({
 }) {
   const { setOpen, setOpenMobile } = useSidebar()
   const router = useRouter();
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, loading, userRole, logout } = useAuth();
   const pathname = usePathname();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (!currentUser) {
-        router.replace('/login');
-        return;
-      }
-      
-      setUser(currentUser);
-      const userRole = localStorage.getItem('userRole');
-
+    if (!loading && !user) {
+      router.replace('/login');
+      return;
+    }
+    
+    if (user && userRole) {
       if (userRole === 'encargado' && pathname.startsWith('/dashboard/asesores')) {
         router.replace('/dashboard/manager');
         return;
@@ -84,25 +80,22 @@ function DashboardLayoutContent({
         router.replace('/dashboard/asesores');
         return;
       }
+    }
 
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [router, pathname]);
+  }, [user, loading, userRole, router, pathname]);
 
 
   const handleLogout = async () => {
     closeSidebar();
-    await signOut(auth);
-    localStorage.removeItem('userRole');
-    localStorage.removeItem('encargadoBuildings');
-    localStorage.removeItem('futbol_predictions_v2');
-    localStorage.removeItem('futbol_podium_v2');
-    localStorage.removeItem('onboardingData');
-    router.push('/');
+    await logout();
   }
 
-  if (loading) {
+  const closeSidebar = () => {
+    setOpen(false);
+    setOpenMobile(false);
+  }
+
+  if (loading || !user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-background text-foreground">
         <Loader2 className="h-8 w-8 animate-spin" />

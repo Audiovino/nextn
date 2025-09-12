@@ -8,53 +8,27 @@ import Image from "next/image";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { auth, googleProvider } from "@/lib/firebase";
-import { onAuthStateChanged, signInWithRedirect, getRedirectResult } from "firebase/auth";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const [loading, setLoading] = useState(true);
-  const [isAuthenticating, setIsAuthenticating] = useState(false);
+  const { user, loading: authLoading, loginWithGoogle } = useAuth();
+  
   const [role, setRole] = useState<"asesor" | "encargado" | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    const processRedirect = async () => {
-        setIsAuthenticating(true); 
-        try {
-            const result = await getRedirectResult(auth);
-            if (result) {
-                toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
-            }
-        } catch (error: any) {
-            console.error("Google Redirect Error:", error);
-            toast({
-                variant: "destructive",
-                title: "Error de autenticación",
-                description: "No se pudo completar el inicio de sesión con Google.",
-            });
-            localStorage.removeItem("userRole");
-        } finally {
-            setIsAuthenticating(false);
-        }
-    };
-    
-    processRedirect();
-
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        router.replace('/dashboard');
-      } else {
-        setLoading(false); 
-      }
-    });
-
-    return () => unsubscribe();
-  }, [router, toast]);
+    if (!authLoading && user) {
+        const userRole = localStorage.getItem('userRole');
+        const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard/asesores';
+        router.replace(targetDashboard);
+    }
+  }, [user, authLoading, router]);
 
   const handleGoogleSignIn = async () => {
-    if (isAuthenticating) return;
+    if (isSubmitting) return;
     
     if (!role) {
       toast({
@@ -65,31 +39,19 @@ function LoginContent() {
       return;
     }
     
-    localStorage.setItem("userRole", role);
-    console.log(`Rol guardado en localStorage: '${role}'`);
-    
-    setIsAuthenticating(true);
-    
-    try {
-      await signInWithRedirect(auth, googleProvider);
-    } catch (error: any) {
-      console.error("Google Redirect Start Error:", error);
-      toast({
-        variant: "destructive",
-        title: "Error de autenticación",
-        description: "No se pudo iniciar el proceso de sesión con Google. Por favor, intente de nuevo.",
-      });
-      localStorage.removeItem("userRole");
-      setIsAuthenticating(false);
-    }
+    setIsSubmitting(true);
+    await loginWithGoogle(role);
+    // signInWithRedirect will handle the rest, no need to setIsSubmitting(false) here
   };
 
-  if (loading || isAuthenticating) {
+  if (authLoading || isSubmitting || user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">{isAuthenticating ? "Completando inicio de sesión..." : "Verificando..."}</p>
+          <p className="mt-4 text-lg">
+            {isSubmitting ? "Redirigiendo a Google..." : (user ? "Iniciando sesión..." : "Verificando...")}
+          </p>
         </div>
       </div>
     );
@@ -148,9 +110,9 @@ function LoginContent() {
             <Button 
                 className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
                 onClick={handleGoogleSignIn}
-                disabled={isAuthenticating || !role}
+                disabled={isSubmitting || !role}
             >
-               {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
+               {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
                 Continuar con Google
             </Button>
             

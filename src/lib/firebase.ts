@@ -7,13 +7,14 @@ import { getStorage } from 'firebase/storage';
 
 // --- Firebase Config ---
 const firebaseConfig = {
-  "projectId": "encaprop",
-  "appId": "1:798701196232:web:40e310b1878a10f18be6fd",
-  "storageBucket": "encaprop.appspot.com",
-  "apiKey": "AIzaSyDm4us4-QmtyCOCmpIyhtjN7CktM1i35PM",
-  "authDomain": "encaprop-49e68.firebaseapp.com",
-  "messagingSenderId": "798701196232"
+  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
+
 
 // --- Firebase Initialization ---
 const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
@@ -27,3 +28,4 @@ googleProvider.setCustomParameters({
 });
 
 export { app, db, auth, storage, googleProvider };
+
