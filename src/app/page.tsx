@@ -1,208 +1,141 @@
-
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { BenefitsSection } from '@/components/BenefitsSection';
-import { Menu, X } from 'lucide-react';
-import { RolesSection } from '@/components/RolesSection';
-import { InfoBlocks } from '@/components/InfoBlocks';
-import { TestimonialsSection } from '@/components/TestimonialsSection';
-import { useRouter } from 'next/navigation';
+import { Suspense, useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Home, Loader2 } from "lucide-react";
+import Image from "next/image";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
-const HomePage: React.FC = () => {
-  const [isMounted, setIsMounted] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+function LoginContent() {
   const router = useRouter();
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  // Detectar scroll para efectos del header
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Cerrar menú móvil al hacer scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      if (isMobileMenuOpen) {
-        setIsMobileMenuOpen(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [isMobileMenuOpen]);
+  const { toast } = useToast();
+  const { user, loading: authLoading, loginWithGoogle } = useAuth();
   
-  const handleRoleClick = (role: 'asesor' | 'encargado') => {
-      console.log(`🔍 Setting role to: ${role}`);
-      localStorage.setItem("userRole", role);
-      router.push('/login');
-  }
+  const [role, setRole] = useState<"asesor" | "encargado" | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const navLinks = [
-    { href: "#como-funciona", text: "Cómo funciona" },
-    { href: "#asesores", text: "ASESORES Y ENCARGADOS" },
-    { href: "/faq", text: "Preguntas" },
-    { href: "/legal", text: "Legal" },
-  ];
+  useEffect(() => {
+    if (!authLoading && user) {
+      const userRole = localStorage.getItem('userRole');
+      const targetDashboard = userRole === 'encargado' ? '/dashboard/manager' : '/dashboard/asesores';
+      router.replace(targetDashboard);
+    }
+  }, [user, authLoading, router]);
 
-  if (!isMounted) {
-    return null; // O un esqueleto de carga
+  const handleGoogleSignIn = async () => {
+    if (isSubmitting) return;
+    
+    if (!role) {
+      toast({
+        variant: "destructive",
+        title: "Selección requerida",
+        description: "Por favor, elegí si sos Asesor o Encargado antes de continuar.",
+      });
+      return;
+    }
+    
+    setIsSubmitting(true);
+    await loginWithGoogle(role);
+  };
+
+  if (authLoading || isSubmitting || user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
+        <div className="text-center text-white">
+          <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
+          <p className="mt-4 text-lg">
+            {isSubmitting ? "Redirigiendo a Google..." : "Verificando sesión..."}
+          </p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
-      {/* Header Sticky Mejorado */}
-      <header 
-        className={`header-sticky ${isScrolled ? 'header-scrolled' : 'header-default'}`}
-      >
-        <div className="nav-container">
-          <nav className="nav-content">
-            {/* Logo */}
-            <Link href="/" className="transition-all duration-200">
-                <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={160} height={36} className="object-contain" />
+    <div className="flex items-center justify-center min-h-screen p-4 bg-hero bg-cover bg-center bg-no-repeat bg-fixed text-white">
+        <div className="absolute top-4 left-4">
+            <Link href="/" className="flex items-center gap-2 group text-white hover:text-primary transition-colors">
+                <Home className="h-7 w-7" />
+                <span className="sr-only">Volver al inicio</span>
             </Link>
-
-            {/* Navegación Desktop */}
-            <div className="hidden md:flex items-center space-x-2 lg:space-x-6">
-              {navLinks.map(link => (
-                <Link key={link.href} href={link.href} className="nav-link text-sm lg:text-base">
-                    {link.text}
-                </Link>
-              ))}
-              <Button asChild variant="outline" size="sm" className="text-white border-white/40 hover:bg-white/10 hover:text-white">
-                <Link href="/login">Ingresar</Link>
-              </Button>
-              <Button asChild size="sm" className="btn-primary">
-                <Link href="/register">Crear Cuenta</Link>
-              </Button>
-            </div>
-
-            {/* Botón Menú Móvil */}
-            <div className="md:hidden">
-              <button
-                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="p-2 rounded-md text-white hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white"
-                aria-label={isMobileMenuOpen ? "Cerrar menú" : "Abrir menú"}
-              >
-                {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-            </div>
-          </nav>
-
-          {/* Menú Móvil */}
-          <div 
-            className={`mobile-menu ${isMobileMenuOpen ? 'open' : 'closed'}`}
-          >
-            <nav className="mobile-menu-content">
-              {navLinks.map(link => (
-                 <Link key={link.href} href={link.href} className="mobile-menu-link" onClick={() => setIsMobileMenuOpen(false)}>
-                    {link.text}
-                 </Link>
-              ))}
-              <div className="pt-4 space-y-2">
-                <Button asChild variant="outline" className="w-full text-white border-white/40 hover:bg-white/10 hover:text-white" onClick={() => setIsMobileMenuOpen(false)}>
-                    <Link href="/login">Ingresar</Link>
-                </Button>
-                <Button asChild className="w-full btn-primary" onClick={() => setIsMobileMenuOpen(false)}>
-                    <Link href="/register">Crear Cuenta</Link>
-                </Button>
-              </div>
-            </nav>
-          </div>
         </div>
-      </header>
-
-      {/* Sección Hero con Fondo Responsivo Optimizado */}
-      <div 
-        className="flex-grow flex items-center"
-      >
-        <div className="container mx-auto px-4 py-16 md:py-20 max-w-7xl">
-          <div 
-            className="max-w-4xl mx-auto text-center text-white"
-          >
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
-               Conectando Oportunidades Inmobiliarias
-            </h1>
-            <p className="text-lg md:text-xl lg:text-2xl mb-8 text-slate-200 opacity-90 leading-relaxed max-w-3xl mx-auto">
-              La plataforma que une a encargados de edificios con asesores de forma simple, privada y eficiente.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button size="lg" className="btn btn-primary will-change-transform w-full sm:w-auto" onClick={() => handleRoleClick('asesor')}>
+        <Card className="mx-auto max-w-md w-full z-10 bg-black/20 backdrop-blur-sm border border-white/10 text-white">
+          <CardHeader>
+            <div className="flex justify-center items-center mb-4">
+              <Link href="/" className="flex items-center gap-2 group">
+                  <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={180} height={40} className="object-contain" />
+              </Link>
+            </div>
+            <CardTitle className="text-2xl text-center text-white">
+              Iniciar Sesión
+            </CardTitle>
+            <CardDescription className="text-center text-slate-200">
+              Seleccioná tu rol para continuar
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Button 
+                    variant="outline"
+                    className={cn(
+                        "w-full py-3 transition-colors", 
+                        role === 'asesor' 
+                          ? "bg-primary/90 text-primary-foreground border-primary" 
+                          : "bg-white/10 border-white/30 text-white hover:bg-white/20"
+                    )}
+                    onClick={() => setRole("asesor")}
+                >
                     Soy Asesor
                 </Button>
-                 <Button size="lg" className="btn btn-secondary w-full sm:w-auto" onClick={() => handleRoleClick('encargado')}>
+                <Button 
+                    variant="outline"
+                    className={cn(
+                        "w-full py-3 transition-colors",
+                        role === 'encargado' 
+                          ? "bg-primary/90 text-primary-foreground border-primary" 
+                          : "bg-white/10 border-white/30 text-white hover:bg-white/20"
+                    )}
+                    onClick={() => setRole("encargado")}
+                >
                     Soy Encargado
                 </Button>
             </div>
-          </div>
-        </div>
 
-        {/* Indicador de scroll */}
-        <div className="scroll-indicator">
-          <div className="scroll-indicator-inner">
-            <div className="scroll-indicator-dot"></div>
-          </div>
-        </div>
-      </div>
-
-      {/* Contenido principal con mejor espaciado */}
-      <main className="main-container">
-        <section id="como-funciona" className="content-section">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
-                ¿Cómo funciona?
-              </h2>
-              <p className="text-xl text-slate-200 max-w-3xl mx-auto">
-                Un ecosistema diseñado para la confianza y la oportunidad.
-              </p>
+            <Button 
+                onClick={handleGoogleSignIn}
+                disabled={isSubmitting || !role}
+                className="w-full bg-white text-black hover:bg-gray-200"
+            >
+                {isSubmitting ? (
+                    <Loader2 className="h-5 w-5 animate-spin"/>
+                ) : (
+                    <>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" className="mr-2 h-5 w-5"><path fill="currentColor" d="M21.35 11.1H12.18V13.83H18.01C17.5 15.12 16.36 16.08 14.99 16.08C13.06 16.08 11.52 14.54 11.52 12.61C11.52 10.68 13.06 9.14 14.99 9.14C15.82 9.14 16.58 9.45 17.22 10.02L19.33 7.91C17.97 6.69 16.51 6 14.99 6C12.01 6 9.42 8.03 8.16 10.71C6.9 13.39 8.01 16.53 10.51 18.02C12.22 19.01 14.28 19.26 16.14 18.72C18.33 18.08 19.98 16.39 20.62 14.26C21.09 12.94 21.35 11.7 21.35 11.1Z"></path></svg>
+                        Continuar con Google
+                    </>
+                )}
+            </Button>
+            <div className="mt-4 text-center text-sm text-slate-300">
+                ¿No tenés cuenta?{" "}
+                <Link href="/register" className="underline hover:text-primary">
+                    Registrate
+                </Link>
             </div>
-
-            <InfoBlocks />
-            
-             <BenefitsSection />
-          </div>
-        </section>
-
-        <RolesSection />
-
-        <TestimonialsSection />
-
-      </main>
-
-      {/* Footer mejorado */}
-      <footer className="footer">
-        <div className="footer-container">
-             <div className="flex justify-center mb-4">
-                 <Image src="https://firebasestorage.googleapis.com/v0/b/encaprop.firebasestorage.app/o/Captura_de_pantalla_2025-07-26_211521-removebg-preview.png?alt=media&token=8a061b1f-c64f-40f5-95ad-7b24531b1da7" alt="Encaprop Logo" width={180} height={40} className="object-contain" />
-            </div>
-            <p className="footer-text">
-              &copy; {new Date().getFullYear()} EncaProp. Todos los derechos reservados.
-            </p>
-            <div className="footer-links">
-              <Link href="/faq" className="footer-link">
-                Preguntas
-              </Link>
-              <Link href="/legal" className="footer-link">
-                Legal
-              </Link>
-            </div>
-          </div>
-      </footer>
+          </CardContent>
+        </Card>
     </div>
   );
-};
+}
 
-export default HomePage;
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-screen text-white text-center bg-hero bg-cover">Cargando...</div>}>
+      <LoginContent />
+    </Suspense>
+  );
+}
