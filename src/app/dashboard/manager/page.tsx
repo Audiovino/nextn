@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -116,7 +115,7 @@ function CreateBuildingDialog({ onBuildingCreated, disabled = false }: { onBuild
   return (
      <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogTrigger asChild>
-            <Button className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button className="shrink-0 bg-primary hover:bg-primary/90 text-primary-foreground">
               <PlusCircle className="mr-2 h-4 w-4" />
               Añadir Mi Edificio
             </Button>
@@ -225,9 +224,9 @@ function CreateNoticeDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-          <Button className="w-full sm:w-auto">
+          <Button className="shrink-0">
               <PlusCircle className="mr-2 h-4 w-4" /> Anotar Charla
           </Button>
       </DialogTrigger>
@@ -377,23 +376,17 @@ export default function ManagerDashboard() {
             </CardHeader>
             <CardContent className="space-y-4">
                 <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
-                    <div className="flex items-center gap-3">
-                        <PlusCircle className="h-5 w-5 text-primary"/>
-                        <div>
-                            <p className="font-medium">Añadí tu edificio a la lista</p>
-                            <p className="text-xs text-muted-foreground">(solo se permite uno)</p>
-                        </div>
+                    <div className="flex-1">
+                        <p className="font-medium">Añadí tu edificio a la lista</p>
+                        <p className="text-xs text-muted-foreground">(solo se permite uno)</p>
                     </div>
                     <CreateBuildingDialog onBuildingCreated={handleBuildingCreated} disabled={buildings.length > 0} />
                 </div>
                  <Separator />
                 <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
-                    <div className="flex items-center gap-3">
-                        <MessageCircle className="h-5 w-5 text-primary"/>
-                         <div>
-                            <p className="font-medium">Anotar una nueva charla o rumor</p>
-                            <p className="text-xs text-muted-foreground">Creá un aviso para los asesores</p>
-                        </div>
+                     <div className="flex-1">
+                        <p className="font-medium">Anotar una nueva charla o rumor</p>
+                        <p className="text-xs text-muted-foreground">Creá un aviso para los asesores</p>
                     </div>
                     <CreateNoticeDialog 
                         buildingId={buildings[0]?.id} 
@@ -404,12 +397,9 @@ export default function ManagerDashboard() {
                 </div>
                  <Separator />
                 <div className="flex items-center justify-between p-3 rounded-md bg-background/50">
-                    <div className="flex items-center gap-3">
-                        <MessageCircle className="h-5 w-5 text-primary"/>
-                        <div>
-                            <p className="font-medium">Ver tus conversaciones</p>
-                            <p className="text-xs text-muted-foreground">Accedé a tus chats con asesores</p>
-                        </div>
+                    <div>
+                        <p className="font-medium">Ver tus conversaciones</p>
+                        <p className="text-xs text-muted-foreground">Accedé a tus chats con asesores</p>
                     </div>
                     <Button asChild>
                         <Link href="/dashboard/chat">Ir a Mis Chats</Link>

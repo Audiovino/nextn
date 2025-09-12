@@ -62,20 +62,33 @@ function DashboardLayoutContent({
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  
+  const pathname = usePathname();
+
   useEffect(() => {
-    // This is the general guard for the entire dashboard area.
-    // The /dashboard page itself handles role-specific redirection.
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (!currentUser) {
         router.replace('/login');
-      } else {
-        setUser(currentUser);
-        setLoading(false);
+        return;
       }
+      
+      setUser(currentUser);
+      const userRole = localStorage.getItem('userRole');
+
+      if (userRole === 'encargado' && pathname.startsWith('/asesores')) {
+        router.replace('/dashboard/manager');
+        return;
+      }
+      
+      if (userRole === 'asesor' && pathname.startsWith('/dashboard/manager')) {
+        router.replace('/asesores');
+        return;
+      }
+
+      setLoading(false);
     });
     return () => unsubscribe();
-  }, [router]);
+  }, [router, pathname]);
+
 
   const closeSidebar = () => {
     setOpen(false)
