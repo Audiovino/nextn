@@ -75,16 +75,16 @@ const HomePage: React.FC = () => {
             </Link>
 
             {/* Navegación Desktop */}
-            <div className="hidden md:flex items-center space-x-6">
+            <div className="hidden md:flex items-center space-x-2 lg:space-x-6">
               {navLinks.map(link => (
-                <Link key={link.href} href={link.href} className="nav-link">
+                <Link key={link.href} href={link.href} className="nav-link text-sm lg:text-base">
                     {link.text}
                 </Link>
               ))}
-              <Button asChild variant="outline" className="text-white border-white/40 hover:bg-white/10 hover:text-white">
+              <Button asChild variant="outline" size="sm" className="text-white border-white/40 hover:bg-white/10 hover:text-white">
                 <Link href="/login">Ingresar</Link>
               </Button>
-              <Button asChild className="btn-primary">
+              <Button asChild size="sm" className="btn-primary">
                 <Link href="/register">Crear Cuenta</Link>
               </Button>
             </div>
@@ -132,17 +132,17 @@ const HomePage: React.FC = () => {
           <div 
             className="max-w-4xl mx-auto text-center text-white"
           >
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight">
                Conectando Oportunidades Inmobiliarias
             </h1>
             <p className="text-lg md:text-xl lg:text-2xl mb-8 text-slate-200 opacity-90 leading-relaxed max-w-3xl mx-auto">
               La plataforma que une a encargados de edificios con asesores de forma simple, privada y eficiente.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <Button size="lg" className="btn btn-primary will-change-transform" onClick={() => handleRoleClick('asesor')}>
+                <Button size="lg" className="btn btn-primary will-change-transform w-full sm:w-auto" onClick={() => handleRoleClick('asesor')}>
                     Soy Asesor
                 </Button>
-                 <Button size="lg" className="btn btn-secondary" onClick={() => handleRoleClick('encargado')}>
+                 <Button size="lg" className="btn btn-secondary w-full sm:w-auto" onClick={() => handleRoleClick('encargado')}>
                     Soy Encargado
                 </Button>
             </div>

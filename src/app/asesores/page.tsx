@@ -139,7 +139,6 @@ export default function AsesoresDashboard() {
             if (currentUser) {
                 setUser(currentUser);
             }
-            // The layout handles redirection if not logged in.
             setLoading(false);
         });
         return () => unsubscribe();
@@ -156,8 +155,6 @@ export default function AsesoresDashboard() {
     };
     
     const handleAlertCreated = (alert: any) => {
-        // En una app real, guardaríamos esta alerta en la DB.
-        // Por ahora, solo redirigimos a la página de avisos.
         console.log("Nueva alerta creada:", alert);
         router.push('/dashboard/notices');
     };
@@ -172,21 +169,21 @@ export default function AsesoresDashboard() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6 text-gray-900">
+        <div className="min-h-screen bg-gray-50 p-4 sm:p-6 text-gray-900">
             <div className="max-w-6xl mx-auto">
-                <div className="flex justify-between items-center mb-8">
+                <div className="flex justify-between items-start mb-8">
                     <div>
-                        <h1 className="text-4xl font-bold">
+                        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
                             Panel de Asesor
                         </h1>
-                        <p className="text-gray-600 mt-1">
-                            Bienvenido/a, {user?.displayName || user?.email}
+                        <p className="text-gray-600 mt-2 text-base sm:text-lg">
+                            Bienvenido/a, <br className="sm:hidden" /> {user?.displayName || user?.email}
                         </p>
                     </div>
                     <Button 
                         variant="outline" 
                         onClick={handleLogout}
-                        className="flex items-center gap-2 bg-gray-800 text-white hover:bg-gray-700 border-gray-700"
+                        className="flex items-center gap-2 bg-gray-800 text-white hover:bg-gray-700 border-gray-700 shrink-0"
                     >
                         <LogOut className="h-4 w-4" />
                         Cerrar Sesión

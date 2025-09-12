@@ -26,11 +26,8 @@ function LoginContent() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
-        // If user is logged in, redirect them to the main dashboard page
-        // which will handle the role-based redirection.
         router.replace('/dashboard');
       } else {
-        // No user, stay on login page.
         setLoading(false);
       }
     });
@@ -49,7 +46,6 @@ function LoginContent() {
       return;
     }
     
-    // 1. Set the role in localStorage BEFORE initiating the sign-in flow.
     localStorage.setItem("userRole", role);
     console.log(`Role set in localStorage: '${role}'`);
 
@@ -57,11 +53,9 @@ function LoginContent() {
     
     try {
         await signInWithPopup(auth, googleProvider);
-        // On success, the onAuthStateChanged listener above will trigger and redirect to /dashboard.
         toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
     } catch (error: any) {
         console.error("Google Sign In Error:", error);
-        // Don't show a toast for user-cancelled popups
         if (error.code !== 'auth/popup-closed-by-user') {
             toast({ 
                 variant: "destructive", 
@@ -78,7 +72,6 @@ function LoginContent() {
     e.preventDefault();
     if (isAuthenticating) return;
     
-    // Email/password is for asesores only.
     localStorage.setItem("userRole", "asesor");
     console.log("Role set in localStorage: 'asesor'");
 
@@ -86,7 +79,6 @@ function LoginContent() {
 
     try {
         await signInWithEmailAndPassword(auth, email, password);
-        // On success, the onAuthStateChanged listener will redirect to /dashboard.
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({ variant: "destructive", title: "Error de autenticación", description: "Email o contraseña incorrectos." });
