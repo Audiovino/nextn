@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { auth, googleProvider } from "@/lib/firebase";
-import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, User } from "firebase/auth";
+import { onAuthStateChanged, signInWithEmailAndPassword, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -22,66 +22,67 @@ function LoginContent() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      if (currentUser) {
-        // User is signed in, redirect to the main dashboard dispatcher
-        router.replace('/dashboard');
-      } else {
-        // No user, ready to show login page
+    // 1. Check for redirect result from Google
+    const processRedirectResult = async () => {
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          // User has successfully signed in via redirect.
+          // The onAuthStateChanged listener will handle the final redirection.
+          toast({ title: "¡Éxito!", description: "Has iniciado sesión." });
+        } else {
+           // No redirect result, check for existing session.
+           const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            if (currentUser) {
+              router.replace('/dashboard');
+            }
+            setLoading(false);
+          });
+          return unsubscribe;
+        }
+      } catch (error: any) {
+        console.error("Google Redirect Error:", error);
+        toast({
+          variant: "destructive",
+          title: "Error de autenticación",
+          description: "No se pudo iniciar sesión con Google.",
+        });
+        localStorage.removeItem("userRole"); // Clean up
         setLoading(false);
       }
-    });
+    };
+    
+    processRedirectResult();
 
-    // Cleanup subscription on unmount
-    return () => unsubscribe();
-  }, [router]);
+  }, [router, toast]);
+
 
   const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
     if (isAuthenticating) return;
+    setIsAuthenticating(true);
     
-    // 1. Set role in localStorage BEFORE auth attempt
+    // Set role in localStorage BEFORE redirecting
     localStorage.setItem("userRole", role);
     console.log(`Role set in localStorage: '${role}'`);
 
-    setIsAuthenticating(true);
-    
-    try {
-        await signInWithPopup(auth, googleProvider);
-        // On success, the onAuthStateChanged listener will handle the redirection.
-        toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
-    } catch (error: any) {
-        console.error("Google Sign In Error:", error);
-        // Don't show an error toast if the user simply closed the popup
-        if (error.code !== 'auth/popup-closed-by-user') {
-            toast({ 
-                variant: "destructive", 
-                title: "Error de autenticación", 
-                description: "No se pudo iniciar sesión con Google. Por favor, revisá los dominios autorizados en Firebase."
-            });
-        }
-        localStorage.removeItem("userRole"); // Clean up role if auth failed
-    } finally {
-        setIsAuthenticating(false);
-    }
+    await signInWithRedirect(auth, googleProvider);
   };
+
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isAuthenticating) return;
     
-    // Email login is only for 'asesor'
     localStorage.setItem("userRole", "asesor");
-    console.log("Role set in localStorage: 'asesor' for email login.");
-
     setIsAuthenticating(true);
 
     try {
         await signInWithEmailAndPassword(auth, email, password);
-        // On success, the onAuthStateChanged listener will handle redirection.
+        // onAuthStateChanged will handle redirection.
     } catch (error) {
         console.error("Email Sign In Error: ", error);
-        toast({ variant: "destructive", title: "Error de autenticación", description: "Email o contraseña incorrectos." });
-        setIsAuthenticating(false); // Only set to false on error
+        toast({ variant: "destructive", title: "Error", description: "Email o contraseña incorrectos." });
+        setIsAuthenticating(false);
     }
   }
 
@@ -90,7 +91,7 @@ function LoginContent() {
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">Cargando...</p>
+          <p className="mt-4 text-lg">Verificando sesión...</p>
         </div>
       </div>
     );
@@ -135,7 +136,7 @@ function LoginContent() {
                     onClick={() => handleGoogleSignIn('encargado')}
                     disabled={isAuthenticating}
                 >
-                   {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S11_0.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
+                   {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
                     Encargado (con Google)
                 </Button>
               </div>
