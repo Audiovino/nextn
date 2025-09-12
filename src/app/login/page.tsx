@@ -61,8 +61,13 @@ function LoginContent() {
         toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
     } catch (error: any) {
         console.error("Google Sign In Error:", error);
+        // Don't show a toast for user-cancelled popups
         if (error.code !== 'auth/popup-closed-by-user') {
-            toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo iniciar sesión con Google." });
+            toast({ 
+                variant: "destructive", 
+                title: "Error de autenticación", 
+                description: "No se pudo iniciar sesión con Google. Verificá los dominios autorizados en Firebase."
+            });
         }
     } finally {
         setIsAuthenticating(false);
