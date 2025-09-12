@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -59,8 +58,8 @@ export default function InvitePage() {
   };
 
   const handleShareOnWhatsApp = () => {
-    if (!inviteLink) return;
-    const message = encodeURIComponent(`¡Hola! Te invito a unirte a EncaProp, la plataforma que conecta encargados y asesores. Registrate acá: ${inviteLink}`);
+    if (!qrUrl) return;
+    const message = encodeURIComponent(`¡Hola! Te invito a unirte a EncaProp, la plataforma que conecta encargados y asesores. Registrate acá: ${qrUrl}`);
     window.open(`https://api.whatsapp.com/send?text=${message}`, '_blank');
   };
 
