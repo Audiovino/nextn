@@ -169,15 +169,15 @@ export default function AsesoresDashboard() {
     }
 
     return (
-        <div className="min-h-screen bg-gray-50 p-4 sm:p-6 text-gray-900">
+        <div className="min-h-screen bg-transparent text-gray-100">
             <div className="max-w-6xl mx-auto">
-                <div className="flex justify-between items-start mb-8">
+                <div className="flex justify-between items-start mb-6">
                     <div>
-                        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
+                        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
                             Panel de Asesor
                         </h1>
-                        <p className="text-gray-600 mt-2 text-base sm:text-lg">
-                            Bienvenido/a, <br className="sm:hidden" /> {user?.displayName || user?.email}
+                        <p className="text-gray-400 mt-1 text-sm md:text-base">
+                            Bienvenido/a, {user?.displayName || user?.email}
                         </p>
                     </div>
                     <Button 
@@ -186,76 +186,40 @@ export default function AsesoresDashboard() {
                         className="flex items-center gap-2 bg-gray-800 text-white hover:bg-gray-700 border-gray-700 shrink-0"
                     >
                         <LogOut className="h-4 w-4" />
-                        Cerrar Sesión
+                        <span className="hidden sm:inline">Cerrar Sesión</span>
                     </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="space-y-6">
                     <Card className="bg-gray-900 text-white border-gray-800">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <User className="h-5 w-5" />
-                                Mi Perfil
-                            </CardTitle>
-                            <CardDescription className="text-gray-400">
-                                Gestiona tu información personal.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                                <Link href="/dashboard/settings">Editar Perfil</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="bg-gray-900 text-white border-gray-800">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <Building className="h-5 w-5" />
-                                Avisos y Alertas
-                            </CardTitle>
-                            <CardDescription className="text-gray-400">
-                                Ver oportunidades y búsquedas.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                               <Link href="/dashboard/notices">Ver Avisos</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="bg-gray-900 text-white border-gray-800">
-                        <CardHeader>
-                            <CardTitle className="flex items-center gap-2">
-                                <MessageSquare className="h-5 w-5" />
-                                Mis Chats
-                            </CardTitle>
-                            <CardDescription className="text-gray-400">
-                                Accede a tus conversaciones.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <Button asChild className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                               <Link href="/dashboard/chat">Ir a Mis Chats</Link>
-                            </Button>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <div className="mt-6">
-                    <Card className="bg-gray-900 text-white border-gray-800">
-                        <CardHeader>
-                            <CardTitle>Acción Rápida</CardTitle>
-                             <CardDescription className="text-gray-400">
-                                ¿Buscas algo específico? Publica una alerta.
-                            </CardDescription>
-                        </CardHeader>
-                        <CardContent>
+                        <CardContent className="p-4">
+                            <h3 className="font-semibold mb-2">Acción Rápida</h3>
+                             <p className="text-sm text-gray-400 mb-4">
+                                ¿Buscas algo específico? Publica una alerta para que otros la vean.
+                            </p>
                            <CreateSearchAlertDialog onAlertCreated={handleAlertCreated} />
                         </CardContent>
                     </Card>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                        <Link href="/dashboard/notices" className="block p-4 rounded-lg bg-gray-900 border border-gray-800 hover:bg-gray-800 transition-colors">
+                            <Building className="h-6 w-6 mb-2 text-blue-400" />
+                            <h4 className="font-semibold">Avisos y Alertas</h4>
+                            <p className="text-sm text-gray-400">Ver oportunidades y búsquedas.</p>
+                        </Link>
+                         <Link href="/dashboard/chat" className="block p-4 rounded-lg bg-gray-900 border border-gray-800 hover:bg-gray-800 transition-colors">
+                            <MessageSquare className="h-6 w-6 mb-2 text-blue-400" />
+                            <h4 className="font-semibold">Mis Chats</h4>
+                            <p className="text-sm text-gray-400">Accede a tus conversaciones.</p>
+                        </Link>
+                         <Link href="/dashboard/settings" className="block p-4 rounded-lg bg-gray-900 border border-gray-800 hover:bg-gray-800 transition-colors">
+                            <User className="h-6 w-6 mb-2 text-blue-400" />
+                            <h4 className="font-semibold">Mi Perfil</h4>
+                            <p className="text-sm text-gray-400">Gestiona tu información personal.</p>
+                        </Link>
+                    </div>
                 </div>
+
             </div>
         </div>
     );

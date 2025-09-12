@@ -38,10 +38,10 @@ export default function NoticesPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="flex gap-2">
-                <Button variant={filter === 'all' ? 'default' : 'outline'} onClick={() => setFilter('all')}>Todos</Button>
-                <Button variant={filter === 'avisos' ? 'default' : 'outline'} onClick={() => setFilter('avisos')}>Avisos (Encargados)</Button>
-                <Button variant={filter === 'busquedas' ? 'default' : 'outline'} onClick={() => setFilter('busquedas')}>Búsquedas (Asesores)</Button>
+            <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant={filter === 'all' ? 'default' : 'outline'} onClick={() => setFilter('all')}>Todos</Button>
+                <Button size="sm" variant={filter === 'avisos' ? 'default' : 'outline'} onClick={() => setFilter('avisos')}>Avisos (Encargados)</Button>
+                <Button size="sm" variant={filter === 'busquedas' ? 'default' : 'outline'} onClick={() => setFilter('busquedas')}>Búsquedas (Asesores)</Button>
             </div>
         </CardContent>
       </Card>
@@ -54,26 +54,24 @@ export default function NoticesPage() {
 
             return (
               <Card key={notice.id} className="p-4">
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                       <div className={cn("flex items-center justify-center h-8 w-8 rounded-full shrink-0", isAviso ? 'bg-blue-500/20 text-blue-500' : 'bg-amber-500/20 text-amber-500' )}>
-                          <Icon className="h-5 w-5" />
-                       </div>
+                <div className="flex gap-4">
+                   <div className={cn("flex items-center justify-center h-10 w-10 rounded-full shrink-0 mt-1", isAviso ? 'bg-blue-500/20 text-blue-400' : 'bg-amber-500/20 text-amber-400' )}>
+                      <Icon className="h-5 w-5" />
+                   </div>
+                   <div className="flex-1 space-y-3">
                        <div>
-                          <p className={cn("font-semibold", isAviso ? 'text-blue-300' : 'text-amber-300')}>{notice.type}</p>
-                          <p className="text-xs text-muted-foreground flex items-center gap-1"><User className="h-3 w-3" /> {notice.user}</p>
+                          <p className={cn("font-bold text-lg", isAviso ? 'text-blue-300' : 'text-amber-300')}>{notice.type}</p>
+                          <p className="text-sm text-muted-foreground flex items-center gap-1.5"><User className="h-3 w-3" /> {notice.user}</p>
                        </div>
-                    </div>
-                    <p className="text-foreground ml-11">{notice.text}</p>
-                     <p className="text-sm text-muted-foreground flex items-center gap-1 ml-11 mt-1"><MapPin className="h-3 w-3" /> {notice.location}</p>
+                       <p className="text-foreground leading-snug">{notice.text}</p>
+                       <p className="text-sm text-muted-foreground flex items-center gap-1.5"><MapPin className="h-3 w-3" /> {notice.location}</p>
+                       <Button asChild variant="outline" size="sm" className="w-full">
+                          <Link href={`/dashboard/chat/${notice.id}`}>
+                            <MessageSquare className="mr-2 h-4 w-4" />
+                            Contactar
+                          </Link>
+                       </Button>
                   </div>
-                   <Button asChild variant="outline" size="sm" className="w-full sm:w-auto shrink-0">
-                      <Link href={`/dashboard/chat/${notice.id}`}>
-                        <MessageSquare className="mr-2 h-4 w-4" />
-                        Contactar
-                      </Link>
-                   </Button>
                 </div>
               </Card>
             )
