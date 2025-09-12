@@ -24,16 +24,19 @@ function LoginContent() {
   useEffect(() => {
     const processRedirectResult = async () => {
       try {
+        setIsAuthenticating(true);
         const result = await getRedirectResult(auth);
         if (result) {
+          // User signed in via redirect. onAuthStateChanged will handle the final redirection.
           toast({ title: "¡Éxito!", description: "Has iniciado sesión." });
-          // onAuthStateChanged will handle the final redirection.
         } else {
+          // No redirect result, check if user is already signed in.
            const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
               router.replace('/dashboard');
+            } else {
+              setLoading(false);
             }
-            setLoading(false);
           });
           return unsubscribe;
         }
@@ -42,10 +45,11 @@ function LoginContent() {
         toast({
           variant: "destructive",
           title: "Error de autenticación",
-          description: "No se pudo iniciar sesión con Google.",
+          description: "No se pudo iniciar sesión con Google. Por favor, intente de nuevo.",
         });
         localStorage.removeItem("userRole"); // Clean up
         setLoading(false);
+        setIsAuthenticating(false);
       }
     };
     
@@ -55,11 +59,14 @@ function LoginContent() {
 
   const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
     if (isAuthenticating) return;
-    setIsAuthenticating(true);
     
+    // 1. Set role in localStorage BEFORE redirecting
     localStorage.setItem("userRole", role);
     console.log(`Role set in localStorage: '${role}'`);
+    
+    setIsAuthenticating(true);
 
+    // 2. Initiate redirect sign-in
     await signInWithRedirect(auth, googleProvider).catch(error => {
         console.error("Error starting redirect sign-in", error);
         toast({
@@ -68,6 +75,7 @@ function LoginContent() {
             description: "No se pudo iniciar el proceso de login. Revisa la consola para más detalles."
         });
         setIsAuthenticating(false);
+        localStorage.removeItem("userRole"); // Clean up on failure
     });
   };
 
@@ -75,12 +83,14 @@ function LoginContent() {
     e.preventDefault();
     if (isAuthenticating) return;
     
+    // Only asesores can log in with email
     localStorage.setItem("userRole", "asesor");
     setIsAuthenticating(true);
 
     try {
         await signInWithEmailAndPassword(auth, email, password);
-        // onAuthStateChanged will handle redirection.
+        // onAuthStateChanged will handle successful redirection
+        toast({ title: "Iniciando sesión...", description: "Serás redirigido en breve."});
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({ variant: "destructive", title: "Error", description: "Email o contraseña incorrectos." });
@@ -88,7 +98,7 @@ function LoginContent() {
     }
   }
 
-  if (loading) {
+  if (loading || isAuthenticating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
@@ -206,4 +216,3 @@ export default function LoginPage() {
     </Suspense>
   );
 }
-
