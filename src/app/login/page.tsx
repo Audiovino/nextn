@@ -9,7 +9,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { auth, googleProvider } from "@/lib/firebase";
-import { onAuthStateChanged, signInWithPopup, User } from "firebase/auth";
+import { onAuthStateChanged, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
 import { cn } from "@/lib/utils";
 
 function LoginContent() {
@@ -20,15 +20,40 @@ function LoginContent() {
   const [role, setRole] = useState<"asesor" | "encargado" | null>(null);
 
   useEffect(() => {
+    const processRedirect = async () => {
+        try {
+            const result = await getRedirectResult(auth);
+            if (result) {
+                toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
+                // onAuthStateChanged se encargará de la redirección al dashboard
+            }
+        } catch (error: any) {
+            console.error("Google Redirect Error:", error);
+            toast({
+                variant: "destructive",
+                title: "Error de autenticación",
+                description: "No se pudo completar el inicio de sesión con Google.",
+            });
+            localStorage.removeItem("userRole"); // Limpiar en caso de error
+        } finally {
+             // Siempre detenemos la autenticación visual y cargamos la página
+            setIsAuthenticating(false);
+            setLoading(false);
+        }
+    };
+    
+    processRedirect();
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
         router.replace('/dashboard');
       } else {
-        setLoading(false);
+        setLoading(false); // Solo si no hay usuario ni proceso de redirect
       }
     });
+
     return () => unsubscribe();
-  }, [router]);
+  }, [router, toast]);
 
   const handleGoogleSignIn = async () => {
     if (isAuthenticating) return;
@@ -48,30 +73,26 @@ function LoginContent() {
     setIsAuthenticating(true);
     
     try {
-      await signInWithPopup(auth, googleProvider);
-      // onAuthStateChanged se encargará de la redirección
-      toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
+      await signInWithRedirect(auth, googleProvider);
+      // La redirección ocurrirá aquí. El código en useEffect manejará el resultado al volver.
     } catch (error: any) {
-      console.error("Google Popup Error:", error);
-      if (error.code !== 'auth/popup-closed-by-user') {
-          toast({
-            variant: "destructive",
-            title: "Error de autenticación",
-            description: "No se pudo iniciar sesión con Google. Por favor, intente de nuevo.",
-          });
-      }
+      console.error("Google Redirect Start Error:", error);
+      toast({
+        variant: "destructive",
+        title: "Error de autenticación",
+        description: "No se pudo iniciar el proceso de sesión con Google. Por favor, intente de nuevo.",
+      });
       localStorage.removeItem("userRole"); // Limpiar en caso de error
-    } finally {
       setIsAuthenticating(false);
     }
   };
 
-  if (loading) {
+  if (loading || isAuthenticating) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">Verificando sesión...</p>
+          <p className="mt-4 text-lg">{isAuthenticating ? "Redirigiendo a Google..." : "Verificando sesión..."}</p>
         </div>
       </div>
     );
@@ -103,14 +124,14 @@ function LoginContent() {
              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                 <Button 
                     variant={role === 'asesor' ? 'default' : 'outline'}
-                    className={cn("w-full", role === 'asesor' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'text-white bg-gray-800 hover:bg-gray-700 border-gray-700')}
+                    className={cn("w-full py-3", role === 'asesor' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700')}
                     onClick={() => setRole('asesor')}
                 >
                     Soy Asesor
                 </Button>
                 <Button 
                     variant={role === 'encargado' ? 'default' : 'outline'}
-                    className={cn("w-full", role === 'encargado' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'text-white bg-gray-800 hover:bg-gray-700 border-gray-700')}
+                    className={cn("w-full py-3", role === 'encargado' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700')}
                     onClick={() => setRole('encargado')}
                 >
                     Soy Encargado
