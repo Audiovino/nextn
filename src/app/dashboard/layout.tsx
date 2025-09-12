@@ -100,6 +100,9 @@ function DashboardLayoutContent({
     closeSidebar();
     await signOut(auth);
     localStorage.removeItem('userRole');
+    localStorage.removeItem('encargadoBuildings');
+    localStorage.removeItem('futbol_predictions_v2');
+    localStorage.removeItem('futbol_podium_v2');
     router.push('/');
   }
 
