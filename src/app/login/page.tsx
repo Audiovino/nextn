@@ -12,7 +12,6 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { auth, googleProvider } from "@/lib/firebase";
 import { onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, User } from "firebase/auth";
-import { cn } from "@/lib/utils";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -21,31 +20,26 @@ function LoginContent() {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [isAuthenticating, setIsAuthenticating] = useState(false);
-  const [role, setRole] = useState<'asesor' | 'encargado' | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
+        // User is signed in, redirect to the main dashboard dispatcher
         router.replace('/dashboard');
       } else {
+        // No user, ready to show login page
         setLoading(false);
       }
     });
 
+    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, [router]);
 
-
-  const handleGoogleSignIn = async () => {
-    if (!role) {
-      toast({
-        variant: "destructive",
-        title: "Selección requerida",
-        description: "Por favor, elegí si sos Asesor o Encargado antes de continuar.",
-      });
-      return;
-    }
+  const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
+    if (isAuthenticating) return;
     
+    // 1. Set role in localStorage BEFORE auth attempt
     localStorage.setItem("userRole", role);
     console.log(`Role set in localStorage: '${role}'`);
 
@@ -53,16 +47,19 @@ function LoginContent() {
     
     try {
         await signInWithPopup(auth, googleProvider);
+        // On success, the onAuthStateChanged listener will handle the redirection.
         toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
     } catch (error: any) {
         console.error("Google Sign In Error:", error);
+        // Don't show an error toast if the user simply closed the popup
         if (error.code !== 'auth/popup-closed-by-user') {
             toast({ 
                 variant: "destructive", 
                 title: "Error de autenticación", 
-                description: "No se pudo iniciar sesión con Google. Verificá los dominios autorizados en Firebase."
+                description: "No se pudo iniciar sesión con Google. Por favor, revisá los dominios autorizados en Firebase."
             });
         }
+        localStorage.removeItem("userRole"); // Clean up role if auth failed
     } finally {
         setIsAuthenticating(false);
     }
@@ -72,17 +69,19 @@ function LoginContent() {
     e.preventDefault();
     if (isAuthenticating) return;
     
+    // Email login is only for 'asesor'
     localStorage.setItem("userRole", "asesor");
-    console.log("Role set in localStorage: 'asesor'");
+    console.log("Role set in localStorage: 'asesor' for email login.");
 
     setIsAuthenticating(true);
 
     try {
         await signInWithEmailAndPassword(auth, email, password);
+        // On success, the onAuthStateChanged listener will handle redirection.
     } catch (error) {
         console.error("Email Sign In Error: ", error);
         toast({ variant: "destructive", title: "Error de autenticación", description: "Email o contraseña incorrectos." });
-        setIsAuthenticating(false);
+        setIsAuthenticating(false); // Only set to false on error
     }
   }
 
@@ -123,30 +122,23 @@ function LoginContent() {
           <div className="space-y-4">
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
-                    variant="outline" 
-                    className={cn(
-                        "w-full text-white bg-white/10 hover:bg-white/20 border-white/20",
-                        role === 'asesor' && "bg-primary/80 border-primary"
-                    )}
-                    onClick={() => setRole('asesor')}
+                    className="w-full text-white bg-blue-600 hover:bg-blue-700"
+                    onClick={() => handleGoogleSignIn('asesor')}
+                    disabled={isAuthenticating}
                 >
-                    Soy Asesor
+                   {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
+                    Asesor (con Google)
                 </Button>
                 <Button 
                     variant="outline"
-                    className={cn(
-                        "w-full text-white bg-white/10 hover:bg-white/20 border-white/20",
-                        role === 'encargado' && "bg-primary/80 border-primary"
-                    )}
-                    onClick={() => setRole('encargado')}
+                    className="w-full text-white bg-gray-800 hover:bg-gray-700 border-gray-700"
+                    onClick={() => handleGoogleSignIn('encargado')}
+                    disabled={isAuthenticating}
                 >
-                    Soy Encargado
+                   {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S11_0.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
+                    Encargado (con Google)
                 </Button>
               </div>
-            <Button className="w-full" onClick={handleGoogleSignIn} disabled={isAuthenticating}>
-               {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
-              Continuar con Google
-            </Button>
           </div>
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
@@ -213,3 +205,5 @@ export default function LoginPage() {
     </Suspense>
   );
 }
+
+    
