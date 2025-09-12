@@ -14,7 +14,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { auth, googleProvider } from "@/lib/firebase";
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, User, updateProfile } from "firebase/auth";
+import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithRedirect, getRedirectResult, User, updateProfile } from "firebase/auth";
 
 function RegisterForm() {
     const router = useRouter();
@@ -34,7 +34,6 @@ function RegisterForm() {
     const [encargadoWhatsapp, setEncargadoWhatsapp] = useState('');
     
     const [isAuthenticating, setIsAuthenticating] = useState(false);
-    const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
      useEffect(() => {
@@ -44,13 +43,11 @@ function RegisterForm() {
                 const result = await getRedirectResult(auth);
                 if (result) {
                     toast({ title: "¡Cuenta creada!", description: "Completando configuración..." });
-                    // The onAuthStateChanged listener will handle the final redirection.
+                    // onAuthStateChanged se encargará del resto
                 }
             } catch (error) {
-                console.error("Redirect Result Error:", error);
-                 if ((error as any).code !== 'auth/popup-closed-by-user') {
-                    toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro." });
-                 }
+                 console.error("Error en redirect de registro:", error);
+                 toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro con Google." });
             } finally {
                 setIsAuthenticating(false);
             }
@@ -61,15 +58,12 @@ function RegisterForm() {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             setLoading(false);
             if (currentUser) {
-                setUser(currentUser);
                 const userRole = localStorage.getItem('userRole');
                 if (userRole === 'encargado' && localStorage.getItem('onboardingData')) {
                     router.replace('/register/welcome');
                 } else {
-                    router.replace('/dashboard'); // Let the dashboard dispatcher handle it
+                    router.replace('/dashboard');
                 }
-            } else {
-              setUser(null);
             }
         });
 
@@ -78,9 +72,11 @@ function RegisterForm() {
 
     
     const handleGoogleSignIn = async (selectedRole: 'asesor' | 'encargado') => {
-        // Crucially, set the role BEFORE initiating the sign-in flow.
+        if (isAuthenticating) return;
+        
+        // 1. Guardar rol ANTES de la redirección
         localStorage.setItem("userRole", selectedRole);
-        console.log(`Role set in localStorage: '${selectedRole}'`);
+        console.log(`Rol guardado para registro: '${selectedRole}'`);
         
         setIsAuthenticating(true);
 
@@ -90,25 +86,22 @@ function RegisterForm() {
                 setIsAuthenticating(false);
                 return;
             }
-             // Store encargado pre-reg data. This will be picked up on the welcome page.
+             // Guardar datos de pre-registro para la página de bienvenida
             const onboardingData = { name: encargadoName, address: encargadoBuildingAddress, whatsapp: encargadoWhatsapp };
             localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
-            console.log('Onboarding data saved for encargado.');
+            console.log('Datos de onboarding guardados para encargado.');
         }
         
+        // 2. Iniciar flujo de redirección
         try {
-            await signInWithPopup(auth, googleProvider);
-            // On success, onAuthStateChanged will trigger and handle redirection.
+            await signInWithRedirect(auth, googleProvider);
+            // El usuario será redirigido a Google. El código en useEffect manejará el regreso.
         } catch (error: any) {
-            if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
-                await signInWithRedirect(auth, googleProvider);
-            } else if (error.code === 'auth/popup-closed-by-user') {
-                setIsAuthenticating(false); // User cancelled, not an error.
-            } else {
-                console.error("Google Sign In Error:", error);
-                toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo registrar con Google." });
-                setIsAuthenticating(false);
-            }
+            console.error("Error al iniciar registro con redirect:", error);
+            toast({ variant: "destructive", title: "Error de autenticación", description: "No se pudo iniciar el registro con Google." });
+            setIsAuthenticating(false);
+            localStorage.removeItem('userRole');
+            localStorage.removeItem('onboardingData');
         }
     };
 
@@ -116,15 +109,15 @@ function RegisterForm() {
     const handleAsesorSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsAuthenticating(true);
-        // Set role for asesor before creating account
+        // Guardar rol ANTES de crear cuenta
         localStorage.setItem("userRole", "asesor");
-        console.log("Role set in localStorage: 'asesor'");
+        console.log("Rol guardado para registro: 'asesor'");
 
         try {
             const userCredential = await createUserWithEmailAndPassword(auth, asesorEmail, asesorPassword);
             await updateProfile(userCredential.user, { displayName: asesorName });
             toast({ title: "¡Cuenta creada!", description: "Serás redirigido a tu panel." });
-            // onAuthStateChanged will handle the redirection.
+            // onAuthStateChanged se encargará de la redirección.
         } catch (error: any) {
             let description = "No se pudo crear la cuenta.";
             if(error.code === 'auth/email-already-in-use') description = "Este email ya está registrado. Por favor, inicia sesión.";
@@ -136,7 +129,7 @@ function RegisterForm() {
         }
     }
     
-    if (loading || user) {
+    if (loading) {
         return (
           <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
             <div className="text-center text-white">

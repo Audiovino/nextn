@@ -24,18 +24,24 @@ function LoginContent() {
   useEffect(() => {
     const processRedirectResult = async () => {
       try {
+        // Al volver de la redirección de Google, isAuthenticating será true
         setIsAuthenticating(true);
         const result = await getRedirectResult(auth);
+        
         if (result) {
-          // User signed in via redirect. onAuthStateChanged will handle the final redirection.
-          toast({ title: "¡Éxito!", description: "Has iniciado sesión." });
+          // Si hubo un resultado, el usuario se logueó exitosamente.
+          // onAuthStateChanged se encargará de la redirección final.
+          toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
         } else {
-          // No redirect result, check if user is already signed in.
+          // Si no hay resultado, verificamos el estado actual del usuario.
            const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
+              // Si ya hay un usuario, lo mandamos al dashboard.
               router.replace('/dashboard');
             } else {
+              // Si no hay usuario, terminamos la carga y mostramos la página de login.
               setLoading(false);
+              setIsAuthenticating(false);
             }
           });
           return unsubscribe;
@@ -47,7 +53,7 @@ function LoginContent() {
           title: "Error de autenticación",
           description: "No se pudo iniciar sesión con Google. Por favor, intente de nuevo.",
         });
-        localStorage.removeItem("userRole"); // Clean up
+        localStorage.removeItem("userRole"); // Limpiar en caso de error
         setLoading(false);
         setIsAuthenticating(false);
       }
@@ -60,22 +66,22 @@ function LoginContent() {
   const handleGoogleSignIn = async (role: 'asesor' | 'encargado') => {
     if (isAuthenticating) return;
     
-    // 1. Set role in localStorage BEFORE redirecting
+    // 1. Guardar el rol ANTES de redirigir. Es la clave.
     localStorage.setItem("userRole", role);
-    console.log(`Role set in localStorage: '${role}'`);
+    console.log(`Rol guardado en localStorage: '${role}'`);
     
     setIsAuthenticating(true);
 
-    // 2. Initiate redirect sign-in
+    // 2. Iniciar el flujo de redirección.
     await signInWithRedirect(auth, googleProvider).catch(error => {
-        console.error("Error starting redirect sign-in", error);
+        console.error("Error al iniciar la redirección de login", error);
         toast({
             variant: "destructive",
-            title: "Error de inicio",
-            description: "No se pudo iniciar el proceso de login. Revisa la consola para más detalles."
+            title: "Error",
+            description: "No se pudo iniciar el proceso de login. Revisa la consola."
         });
         setIsAuthenticating(false);
-        localStorage.removeItem("userRole"); // Clean up on failure
+        localStorage.removeItem("userRole"); // Limpiar si falla el inicio
     });
   };
 
@@ -83,16 +89,16 @@ function LoginContent() {
     e.preventDefault();
     if (isAuthenticating) return;
     
-    // Only asesores can log in with email
+    // Solo asesores pueden loguearse con email/pass
     localStorage.setItem("userRole", "asesor");
     setIsAuthenticating(true);
 
     try {
         await signInWithEmailAndPassword(auth, email, password);
-        // onAuthStateChanged will handle successful redirection
+        // onAuthStateChanged se encargará de la redirección al dashboard
         toast({ title: "Iniciando sesión...", description: "Serás redirigido en breve."});
     } catch (error) {
-        console.error("Email Sign In Error: ", error);
+        console.error("Error de login con Email: ", error);
         toast({ variant: "destructive", title: "Error", description: "Email o contraseña incorrectos." });
         setIsAuthenticating(false);
     }
