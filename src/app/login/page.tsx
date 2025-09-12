@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { auth, googleProvider } from "@/lib/firebase";
-import { onAuthStateChanged, signInWithEmailAndPassword, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
+import { onAuthStateChanged, signInWithRedirect, getRedirectResult, User, signInWithEmailAndPassword } from "firebase/auth";
 
 function LoginContent() {
   const [email, setEmail] = useState("");
@@ -22,16 +22,13 @@ function LoginContent() {
   const [isAuthenticating, setIsAuthenticating] = useState(false);
 
   useEffect(() => {
-    // 1. Check for redirect result from Google
     const processRedirectResult = async () => {
       try {
         const result = await getRedirectResult(auth);
         if (result) {
-          // User has successfully signed in via redirect.
-          // The onAuthStateChanged listener will handle the final redirection.
           toast({ title: "¡Éxito!", description: "Has iniciado sesión." });
+          // onAuthStateChanged will handle the final redirection.
         } else {
-           // No redirect result, check for existing session.
            const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
               router.replace('/dashboard');
@@ -53,7 +50,6 @@ function LoginContent() {
     };
     
     processRedirectResult();
-
   }, [router, toast]);
 
 
@@ -61,13 +57,19 @@ function LoginContent() {
     if (isAuthenticating) return;
     setIsAuthenticating(true);
     
-    // Set role in localStorage BEFORE redirecting
     localStorage.setItem("userRole", role);
     console.log(`Role set in localStorage: '${role}'`);
 
-    await signInWithRedirect(auth, googleProvider);
+    await signInWithRedirect(auth, googleProvider).catch(error => {
+        console.error("Error starting redirect sign-in", error);
+        toast({
+            variant: "destructive",
+            title: "Error de inicio",
+            description: "No se pudo iniciar el proceso de login. Revisa la consola para más detalles."
+        });
+        setIsAuthenticating(false);
+    });
   };
-
 
   const handleEmailSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,26 +122,24 @@ function LoginContent() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button 
-                    className="w-full text-white bg-blue-600 hover:bg-blue-700"
-                    onClick={() => handleGoogleSignIn('asesor')}
-                    disabled={isAuthenticating}
-                >
-                   {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
-                    Asesor (con Google)
-                </Button>
-                <Button 
-                    variant="outline"
-                    className="w-full text-white bg-gray-800 hover:bg-gray-700 border-gray-700"
-                    onClick={() => handleGoogleSignIn('encargado')}
-                    disabled={isAuthenticating}
-                >
-                   {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
-                    Encargado (con Google)
-                </Button>
-              </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+            <Button 
+                className="w-full text-white bg-blue-600 hover:bg-blue-700"
+                onClick={() => handleGoogleSignIn('asesor')}
+                disabled={isAuthenticating}
+            >
+               {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
+                Asesor (con Google)
+            </Button>
+            <Button 
+                variant="outline"
+                className="w-full text-white bg-gray-800 hover:bg-gray-700 border-gray-700"
+                onClick={() => handleGoogleSignIn('encargado')}
+                disabled={isAuthenticating}
+            >
+               {isAuthenticating ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512"><path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 126 21.2 177.2 56.4L351.3 128C322.7 100.2 288.7 84 248 84c-80.9 0-146.5 65.5-146.5 146.5S167.1 397.4 248 397.4c84.3 0 117.8-65.2 122.9-97.4H248v-83.8h236.1c2.3 12.7 3.9 26.9 3.9 41.4z"></path></svg>}
+                Encargado (con Google)
+            </Button>
           </div>
           <div className="relative my-4">
             <div className="absolute inset-0 flex items-center">
@@ -207,4 +207,3 @@ export default function LoginPage() {
   );
 }
 
-    
