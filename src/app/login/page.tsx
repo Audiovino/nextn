@@ -20,12 +20,16 @@ function LoginContent() {
   const [role, setRole] = useState<"asesor" | "encargado" | null>(null);
 
   useEffect(() => {
+    // Esta función maneja el resultado después de que el usuario vuelve de la página de Google.
     const processRedirect = async () => {
+        // Marcamos que estamos procesando para mostrar el spinner
+        setIsAuthenticating(true); 
         try {
             const result = await getRedirectResult(auth);
             if (result) {
+                // Si hay un resultado, significa que el login fue exitoso.
                 toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
-                // onAuthStateChanged se encargará de la redirección al dashboard
+                // El `onAuthStateChanged` se encargará de redirigir al dashboard.
             }
         } catch (error: any) {
             console.error("Google Redirect Error:", error);
@@ -36,19 +40,21 @@ function LoginContent() {
             });
             localStorage.removeItem("userRole"); // Limpiar en caso de error
         } finally {
-             // Siempre detenemos la autenticación visual y cargamos la página
+             // Siempre detenemos el spinner, ya sea éxito o error.
             setIsAuthenticating(false);
-            setLoading(false);
         }
     };
     
     processRedirect();
 
+    // Este listener observa el estado de autenticación.
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
+        // Si hay un usuario, lo redirigimos al dashboard.
         router.replace('/dashboard');
       } else {
-        setLoading(false); // Solo si no hay usuario ni proceso de redirect
+        // Si no hay usuario, terminamos la carga para mostrar la página de login.
+        setLoading(false); 
       }
     });
 
@@ -67,14 +73,15 @@ function LoginContent() {
       return;
     }
     
+    // Guardamos el rol en localStorage ANTES de redirigir. Es crucial.
     localStorage.setItem("userRole", role);
     console.log(`Rol guardado en localStorage: '${role}'`);
     
     setIsAuthenticating(true);
     
     try {
+      // Iniciamos el flujo de redirección. La página se irá a Google.
       await signInWithRedirect(auth, googleProvider);
-      // La redirección ocurrirá aquí. El código en useEffect manejará el resultado al volver.
     } catch (error: any) {
       console.error("Google Redirect Start Error:", error);
       toast({
@@ -92,7 +99,7 @@ function LoginContent() {
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-          <p className="mt-4 text-lg">{isAuthenticating ? "Redirigiendo a Google..." : "Verificando sesión..."}</p>
+          <p className="mt-4 text-lg">{isAuthenticating ? "Completando inicio de sesión..." : "Verificando..."}</p>
         </div>
       </div>
     );
@@ -120,18 +127,28 @@ function LoginContent() {
               Seleccioná tu rol para continuar
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
-             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <CardContent className="space-y-6">
+             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Button 
-                    variant={role === 'asesor' ? 'default' : 'outline'}
-                    className={cn("w-full py-3", role === 'asesor' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700')}
+                    variant="outline"
+                    className={cn(
+                        "w-full py-3 transition-colors", 
+                        role === 'asesor' 
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-500' 
+                            : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700'
+                    )}
                     onClick={() => setRole('asesor')}
                 >
                     Soy Asesor
                 </Button>
                 <Button 
-                    variant={role === 'encargado' ? 'default' : 'outline'}
-                    className={cn("w-full py-3", role === 'encargado' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700')}
+                    variant="outline"
+                    className={cn(
+                        "w-full py-3 transition-colors", 
+                        role === 'encargado' 
+                            ? 'bg-blue-600 hover:bg-blue-700 text-white border-blue-500' 
+                            : 'text-white bg-gray-800/80 hover:bg-gray-700 border-gray-700'
+                    )}
                     onClick={() => setRole('encargado')}
                 >
                     Soy Encargado

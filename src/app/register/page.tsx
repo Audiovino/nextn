@@ -38,32 +38,35 @@ function RegisterForm() {
 
      useEffect(() => {
         const processRedirect = async () => {
-            setIsAuthenticating(true);
+            // No iniciamos el spinner aquí para evitar parpadeos innecesarios
             try {
                 const result = await getRedirectResult(auth);
                 if (result) {
+                    setIsAuthenticating(true); // Mostrar spinner solo si hay un resultado de redirect
                     toast({ title: "¡Cuenta creada!", description: "Completando configuración..." });
                     // onAuthStateChanged se encargará del resto
                 }
             } catch (error) {
                  console.error("Error en redirect de registro:", error);
                  toast({ variant: "destructive", title: "Error", description: "No se pudo completar el registro con Google." });
-            } finally {
-                setIsAuthenticating(false);
+                 setIsAuthenticating(false);
             }
         };
 
         processRedirect();
 
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            setLoading(false);
             if (currentUser) {
                 const userRole = localStorage.getItem('userRole');
+                // Si es encargado y tiene datos de onboarding, va a la página de bienvenida.
                 if (userRole === 'encargado' && localStorage.getItem('onboardingData')) {
                     router.replace('/register/welcome');
                 } else {
+                    // Para cualquier otro caso (asesor, o encargado ya onboardeado), va al dashboard.
                     router.replace('/dashboard');
                 }
+            } else {
+                setLoading(false); // Si no hay usuario, mostramos la página de registro.
             }
         });
 
@@ -74,16 +77,13 @@ function RegisterForm() {
     const handleGoogleSignIn = async (selectedRole: 'asesor' | 'encargado') => {
         if (isAuthenticating) return;
         
-        // 1. Guardar rol ANTES de la redirección
+        // Guardar rol ANTES de la redirección
         localStorage.setItem("userRole", selectedRole);
         console.log(`Rol guardado para registro: '${selectedRole}'`);
         
-        setIsAuthenticating(true);
-
         if (selectedRole === 'encargado') {
             if (!encargadoName || !encargadoBuildingAddress || !encargadoWhatsapp) {
                 toast({ variant: "destructive", title: "Campos incompletos", description: "Por favor, completa todos tus datos antes de continuar." });
-                setIsAuthenticating(false);
                 return;
             }
              // Guardar datos de pre-registro para la página de bienvenida
@@ -91,8 +91,10 @@ function RegisterForm() {
             localStorage.setItem('onboardingData', JSON.stringify(onboardingData));
             console.log('Datos de onboarding guardados para encargado.');
         }
+
+        setIsAuthenticating(true);
         
-        // 2. Iniciar flujo de redirección
+        // Iniciar flujo de redirección
         try {
             await signInWithRedirect(auth, googleProvider);
             // El usuario será redirigido a Google. El código en useEffect manejará el regreso.
@@ -129,12 +131,12 @@ function RegisterForm() {
         }
     }
     
-    if (loading) {
+    if (loading || isAuthenticating) {
         return (
           <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
             <div className="text-center text-white">
               <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
-              <p className="mt-4 text-lg">Cargando...</p>
+              <p className="mt-4 text-lg">{isAuthenticating ? "Completando registro..." : "Cargando..."}</p>
             </div>
           </div>
         );
