@@ -91,11 +91,6 @@ function DashboardLayoutContent({
   }, [router, pathname]);
 
 
-  const closeSidebar = () => {
-    setOpen(false)
-    setOpenMobile(false)
-  }
-
   const handleLogout = async () => {
     closeSidebar();
     await signOut(auth);
@@ -103,6 +98,7 @@ function DashboardLayoutContent({
     localStorage.removeItem('encargadoBuildings');
     localStorage.removeItem('futbol_predictions_v2');
     localStorage.removeItem('futbol_podium_v2');
+    localStorage.removeItem('onboardingData');
     router.push('/');
   }
 

@@ -9,7 +9,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { auth, googleProvider } from "@/lib/firebase";
-import { onAuthStateChanged, signInWithRedirect, getRedirectResult, User } from "firebase/auth";
+import { onAuthStateChanged, signInWithRedirect, getRedirectResult } from "firebase/auth";
 import { cn } from "@/lib/utils";
 
 function LoginContent() {
@@ -20,16 +20,12 @@ function LoginContent() {
   const [role, setRole] = useState<"asesor" | "encargado" | null>(null);
 
   useEffect(() => {
-    // Esta función maneja el resultado después de que el usuario vuelve de la página de Google.
     const processRedirect = async () => {
-        // Marcamos que estamos procesando para mostrar el spinner
         setIsAuthenticating(true); 
         try {
             const result = await getRedirectResult(auth);
             if (result) {
-                // Si hay un resultado, significa que el login fue exitoso.
                 toast({ title: "¡Éxito!", description: "Has iniciado sesión correctamente." });
-                // El `onAuthStateChanged` se encargará de redirigir al dashboard.
             }
         } catch (error: any) {
             console.error("Google Redirect Error:", error);
@@ -38,22 +34,18 @@ function LoginContent() {
                 title: "Error de autenticación",
                 description: "No se pudo completar el inicio de sesión con Google.",
             });
-            localStorage.removeItem("userRole"); // Limpiar en caso de error
+            localStorage.removeItem("userRole");
         } finally {
-             // Siempre detenemos el spinner, ya sea éxito o error.
             setIsAuthenticating(false);
         }
     };
     
     processRedirect();
 
-    // Este listener observa el estado de autenticación.
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
-        // Si hay un usuario, lo redirigimos al dashboard.
         router.replace('/dashboard');
       } else {
-        // Si no hay usuario, terminamos la carga para mostrar la página de login.
         setLoading(false); 
       }
     });
@@ -73,14 +65,12 @@ function LoginContent() {
       return;
     }
     
-    // Guardamos el rol en localStorage ANTES de redirigir. Es crucial.
     localStorage.setItem("userRole", role);
     console.log(`Rol guardado en localStorage: '${role}'`);
     
     setIsAuthenticating(true);
     
     try {
-      // Iniciamos el flujo de redirección. La página se irá a Google.
       await signInWithRedirect(auth, googleProvider);
     } catch (error: any) {
       console.error("Google Redirect Start Error:", error);
@@ -89,7 +79,7 @@ function LoginContent() {
         title: "Error de autenticación",
         description: "No se pudo iniciar el proceso de sesión con Google. Por favor, intente de nuevo.",
       });
-      localStorage.removeItem("userRole"); // Limpiar en caso de error
+      localStorage.removeItem("userRole");
       setIsAuthenticating(false);
     }
   };
