@@ -98,7 +98,8 @@ const teamNameMapping: { [key: string]: string } = {
     'Boca': 'Boca Juniors',
     'River': 'River Plate',
     'Independiente Rivadavia': 'Ind. Rivadavia',
-    'Defensa y Justicia': 'Defensa y Just.'
+    'Defensa y Justicia': 'Defensa y J...',
+    'Central Córdoba': 'Central Cór...'
 };
 
 const getTeamDisplayName = (teamName: string) => teamNameMapping[teamName] || teamName;
@@ -123,19 +124,19 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
     const isDisabled = false; // Aquí puedes añadir lógica para deshabilitar si el partido ya empezó
 
     return (
-        <div className="bg-slate-200/90 rounded-lg p-3 text-slate-800 border border-slate-300/70 space-y-3">
+        <div className="bg-slate-200/90 rounded-lg p-3 text-slate-800 border border-slate-300/70 space-y-2">
             <div className="grid grid-cols-3 items-center gap-2 text-center">
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-center justify-center">
                     <div className="font-bold text-lg text-blue-700">{match.homeShort}</div>
                     <div className="text-xs text-slate-500 truncate w-20">{getTeamDisplayName(match.homeTeam)}</div>
                 </div>
                 <div className="text-xl font-bold text-slate-400">VS</div>
-                <div className="flex flex-col items-center">
+                <div className="flex flex-col items-center justify-center">
                     <div className="font-bold text-lg text-red-700">{match.awayShort}</div>
                     <div className="text-xs text-slate-500 truncate w-20">{getTeamDisplayName(match.awayTeam)}</div>
                 </div>
             </div>
-             <div className="flex items-center justify-center space-x-2">
+             <div className="flex items-center justify-center gap-2">
                 <Input
                     type="number"
                     className={cn(
@@ -149,7 +150,7 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     onChange={(e) => onPredictionChange(match.id, 'home', e.target.value)}
                     disabled={isDisabled}
                 />
-                <span className="text-slate-500 font-bold text-lg">-</span>
+                <span className="text-slate-500 font-bold">-</span>
                 <Input
                     type="number"
                     className={cn(
@@ -163,12 +164,12 @@ const MatchCardComponent = ({ match, prediction, onPredictionChange, onSavePredi
                     onChange={(e) => onPredictionChange(match.id, 'away', e.target.value)}
                     disabled={isDisabled}
                 />
-                 <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled} size="sm" variant="outline" className="h-10 text-xs bg-slate-100 border-slate-300 text-slate-600 hover:bg-slate-200">
+                 <Button onClick={() => onSavePrediction(match.id)} disabled={isDisabled} size="sm" variant="outline" className="h-10 text-xs bg-white border-slate-300 text-slate-600 hover:bg-slate-50 flex-shrink-0 px-3">
                     <CheckCircle className="mr-1 h-4 w-4"/>
-                    {isSaved ? 'Actualizar' : 'Guardar'}
+                    Guardar
                 </Button>
             </div>
-            <div className="text-center">
+            <div className="text-center pt-1">
                 <span className="text-xs font-semibold bg-slate-600 text-white px-2 py-1 rounded-full">PROGRAMADO</span>
             </div>
         </div>
@@ -310,7 +311,7 @@ export default function FutbolPage() {
                         <h3 className="text-xl font-bold text-white">Torneo Clausura 2025</h3>
                         <div className="flex items-center justify-center gap-4 mt-2">
                             <Select value={selectedFecha} onValueChange={setSelectedFecha}>
-                                <SelectTrigger className="w-[280px] bg-black/20 border-yellow-400/30 text-white mx-auto">
+                                <SelectTrigger className="w-full sm:w-[280px] bg-black/20 border-yellow-400/30 text-white mx-auto">
                                     <SelectValue placeholder="Seleccionar fecha" />
                                 </SelectTrigger>
                                 <SelectContent className="bg-black/80 backdrop-blur-md border-yellow-400/30 text-white">
@@ -432,6 +433,4 @@ export default function FutbolPage() {
     );
 }
 
-    
-    
     
