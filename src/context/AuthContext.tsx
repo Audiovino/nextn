@@ -45,7 +45,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('userRole', role);
       const provider = new GoogleAuthProvider();
       
-      // Siempre usar redirect para evitar problemas de popups en iframes
+      // Siempre usar redirect para evitar problemas de popups y ser compatible en todos los entornos.
       await signInWithRedirect(auth, provider);
       
     } catch (error: any) {
