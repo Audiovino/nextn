@@ -8,8 +8,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body suppressHydrationWarning>
+    <html lang="es" suppressHydrationWarning>
+      <body>
         <ClientAuthProvider>
           {children}
           <Toaster />
