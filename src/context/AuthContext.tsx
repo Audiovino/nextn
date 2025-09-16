@@ -2,7 +2,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, User, getRedirectResult, signOut, signInWithPopup, signInWithRedirect, GoogleAuthProvider } from 'firebase/auth';
+import { onAuthStateChanged, User, getRedirectResult, signOut, signInWithRedirect, GoogleAuthProvider } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 
@@ -23,35 +23,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      setUser(firebaseUser);
-      
-      if (firebaseUser) {
-        const role = localStorage.getItem('userRole');
-        setUserRole(role);
-      } else {
-        setUserRole(null);
-        localStorage.removeItem('userRole');
-      }
-      
-      setLoading(false);
-    });
+    // Primero, verificamos si venimos de una redirección de login
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          // Si hay un resultado, el usuario se acaba de loguear.
+          // onAuthStateChanged se encargará del resto.
+          console.log("Redirect result success:", result.user.displayName);
+        }
+        // Si no hay resultado, no hacemos nada y dejamos que onAuthStateChanged actúe.
+      })
+      .catch((error) => {
+        console.error("Error getting redirect result:", error);
+      })
+      .finally(() => {
+         // Después de verificar el redirect, configuramos el listener normal.
+        const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+          setUser(firebaseUser);
+          
+          if (firebaseUser) {
+            const role = localStorage.getItem('userRole');
+            setUserRole(role);
+          } else {
+            setUserRole(null);
+            localStorage.removeItem('userRole');
+          }
+          
+          setLoading(false);
+        });
 
-    return () => unsubscribe();
+        return () => unsubscribe();
+      });
+
   }, []);
 
   const loginWithGoogle = async (role: 'asesor' | 'encargado') => {
     try {
       localStorage.setItem('userRole', role);
       const provider = new GoogleAuthProvider();
-      
-      // Siempre usar redirect para evitar problemas de popups y ser compatible en todos los entornos.
       await signInWithRedirect(auth, provider);
-      
     } catch (error: any) {
       console.error('❌ Error en login con Google:', error.message);
-      // No usamos alert aquí para una mejor UX
-      // El error se mostrará en la consola del desarrollador.
     }
   };
 
