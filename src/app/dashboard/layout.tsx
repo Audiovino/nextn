@@ -16,6 +16,8 @@ import {
   Loader2,
   Bell,
   UserCircle,
+  Cube,
+  X
 } from "lucide-react"
 import {
   Sidebar,
@@ -36,7 +38,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { usePathname, useRouter } from "next/navigation"
 import { HeaderTitle } from "@/components/header-title"
 import { Button } from "@/components/ui/button"
-import React, { useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import { useAuth } from "@/context/AuthContext"
 
 
@@ -63,6 +65,7 @@ function DashboardLayoutContent({
   const router = useRouter();
   const { user, loading, userRole, logout } = useAuth();
   const pathname = usePathname();
+  const [is3DModalOpen, setIs3DModalOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -166,16 +169,30 @@ function DashboardLayoutContent({
                 </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
-                <IsActiveProvider path="/dashboard/truco">
-                    {(isActive) => (
-                      <SidebarMenuButton asChild tooltip="Juego Truco" isActive={isActive} onClick={closeSidebar}>
-                        <Link href="/dashboard/truco" className="flex items-center gap-2">
-                          <Swords />
-                          <span>Juego Truco</span>
-                        </Link>
-                      </SidebarMenuButton>
-                    )}
-                </IsActiveProvider>
+              <Dialog open={is3DModalOpen} onOpenChange={setIs3DModalOpen}>
+                <DialogTrigger asChild>
+                  <SidebarMenuButton tooltip="TU IMAGEN 3D" onClick={closeSidebar} className="flex items-center gap-2">
+                    <Cube />
+                    <span>TU IMAGEN 3D</span>
+                  </SidebarMenuButton>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl w-full h-[80vh] p-0 bg-gray-900 border-gray-700">
+                  <div className="relative w-full h-full">
+                    <iframe
+                      src="https://figure-gen-c229081e.base44.app"
+                      className="w-full h-full border-0"
+                      allow="camera; microphone"
+                    ></iframe>
+                    <button
+                      onClick={() => setIs3DModalOpen(false)}
+                      className="absolute top-2 right-2 p-1 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors z-10"
+                      aria-label="Cerrar"
+                    >
+                      <X className="h-6 w-6" />
+                    </button>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </SidebarMenuItem>
             
             <SidebarMenuItem>
