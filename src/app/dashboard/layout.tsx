@@ -16,7 +16,7 @@ import {
   Loader2,
   Bell,
   UserCircle,
-  Cube,
+  Box,
   X
 } from "lucide-react"
 import {
@@ -172,7 +172,7 @@ function DashboardLayoutContent({
               <Dialog open={is3DModalOpen} onOpenChange={setIs3DModalOpen}>
                 <DialogTrigger asChild>
                   <SidebarMenuButton tooltip="TU IMAGEN 3D" onClick={closeSidebar} className="flex items-center gap-2">
-                    <Cube />
+                    <Box />
                     <span>TU IMAGEN 3D</span>
                   </SidebarMenuButton>
                 </DialogTrigger>
@@ -350,3 +350,5 @@ export default function DashboardLayout({
     </SidebarProvider>
   )
 }
+
+    
