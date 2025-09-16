@@ -65,7 +65,6 @@ function DashboardLayoutContent({
   const router = useRouter();
   const { user, loading, userRole, logout } = useAuth();
   const pathname = usePathname();
-  const [is3DModalOpen, setIs3DModalOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -169,30 +168,12 @@ function DashboardLayoutContent({
                 </IsActiveProvider>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <Dialog open={is3DModalOpen} onOpenChange={setIs3DModalOpen}>
-                <DialogTrigger asChild>
-                  <SidebarMenuButton tooltip="TU IMAGEN 3D" onClick={closeSidebar} className="flex items-center gap-2">
+                <SidebarMenuButton asChild tooltip="TU IMAGEN 3D">
+                  <Link href="https://figure-gen-c229081e.base44.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
                     <Box />
                     <span>TU IMAGEN 3D</span>
-                  </SidebarMenuButton>
-                </DialogTrigger>
-                <DialogContent className="max-w-4xl w-full h-[80vh] p-0 bg-gray-900 border-gray-700">
-                  <div className="relative w-full h-full">
-                    <iframe
-                      src="https://figure-gen-c229081e.base44.app"
-                      className="w-full h-full border-0"
-                      allow="camera; microphone"
-                    ></iframe>
-                    <button
-                      onClick={() => setIs3DModalOpen(false)}
-                      className="absolute top-2 right-2 p-1 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors z-10"
-                      aria-label="Cerrar"
-                    >
-                      <X className="h-6 w-6" />
-                    </button>
-                  </div>
-                </DialogContent>
-              </Dialog>
+                  </Link>
+                </SidebarMenuButton>
             </SidebarMenuItem>
             
             <SidebarMenuItem>
