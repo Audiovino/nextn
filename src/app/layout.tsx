@@ -1,5 +1,5 @@
 import './globals.css';
-import { AuthProvider } from '@/context/AuthContext';
+import { ClientAuthProvider } from '@/context/ClientAuthProvider';
 import { Toaster } from '@/components/ui/toaster';
 
 export default function RootLayout({
@@ -8,12 +8,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body suppressHydrationWarning={true}>
-        <AuthProvider>
+    <html lang="es" suppressHydrationWarning>
+      <body>
+        <ClientAuthProvider>
           {children}
           <Toaster />
-        </AuthProvider>
+        </ClientAuthProvider>
       </body>
     </html>
   );
