@@ -45,16 +45,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('userRole', role);
       const provider = new GoogleAuthProvider();
       
-      // En entornos de iframe (como Firebase Studio), popup falla. Usar redirect.
-      const isIframe = window.self !== window.top;
-      if (isIframe) {
-          await signInWithRedirect(auth, provider);
-      } else {
-          await signInWithPopup(auth, provider);
-      }
+      // Siempre usar redirect para evitar problemas de popups en iframes
+      await signInWithRedirect(auth, provider);
+      
     } catch (error: any) {
       console.error('❌ Error en login con Google:', error.message);
-      alert('Hubo un error al iniciar sesión con Google. Intenta de nuevo.');
+      // No usamos alert aquí para una mejor UX
+      // El error se mostrará en la consola del desarrollador.
     }
   };
 

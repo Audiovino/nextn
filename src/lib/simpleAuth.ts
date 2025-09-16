@@ -1,4 +1,3 @@
-
 // src/lib/simpleAuth.ts
 import { auth } from '@/lib/firebase';
 import { 
@@ -97,22 +96,9 @@ export async function loginWithEmail(email: string, password: string) {
 
 export async function loginWithGoogle() {
     try {
-        console.log("🔍 Login con Google...");
+        console.log("🔍 Login con Google (usando redirect)...");
         const provider = new GoogleAuthProvider();
-        
-        const isFirebaseStudio = window.location.hostname.includes('cloudworkstations.dev') || 
-                                window.location.hostname.includes('firebase.google.com');
-        
-        if (isFirebaseStudio) {
-            console.log("🏢 Firebase Studio detectado, usando redirect...");
-            await signInWithRedirect(auth, provider);
-        } else {
-            console.log("💻 Entorno normal, usando popup...");
-            const result = await signInWithPopup(auth, provider);
-            if (result.user) {
-                // El rol ya se debería haber seteado en el onClick del botón de login.
-            }
-        }
+        await signInWithRedirect(auth, provider);
     } catch (error) {
         console.error("❌ Error en login con Google:", error);
         throw error;
