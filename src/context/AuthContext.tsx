@@ -2,7 +2,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, User, getRedirectResult, signOut, signInWithRedirect, GoogleAuthProvider } from 'firebase/auth';
+import { onAuthStateChanged, User, getRedirectResult, signOut, signInWithRedirect, GoogleAuthProvider, signInWithEmailAndPassword } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 
@@ -11,6 +11,7 @@ interface AuthContextType {
   loading: boolean;
   userRole: string | null;
   loginWithGoogle: (role: 'asesor' | 'encargado') => Promise<void>;
+  loginWithEmail: (email: string, password: string, role: 'asesor' | 'encargado') => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -24,37 +25,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     // Primero, verificamos si venimos de una redirección de login
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result) {
-          // Si hay un resultado, el usuario se acaba de loguear.
-          // onAuthStateChanged se encargará del resto.
-          console.log("Redirect result success:", result.user.displayName);
+    const checkRedirect = async () => {
+        try {
+            const result = await getRedirectResult(auth);
+            if (result) {
+                // Si hay un resultado, el usuario se acaba de loguear.
+                // onAuthStateChanged se encargará del resto, pero ya podemos marcar como no cargando.
+                console.log("Redirect result success:", result.user.displayName);
+            }
+        } catch (error) {
+            console.error("Error getting redirect result:", error);
+        } finally {
+            // Después de verificar el redirect, configuramos el listener normal.
+            const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+                setUser(firebaseUser);
+                
+                if (firebaseUser) {
+                    const role = localStorage.getItem('userRole');
+                    setUserRole(role);
+                } else {
+                    setUserRole(null);
+                    localStorage.removeItem('userRole');
+                }
+                setLoading(false);
+            });
+
+            return unsubscribe;
         }
-        // Si no hay resultado, no hacemos nada y dejamos que onAuthStateChanged actúe.
-      })
-      .catch((error) => {
-        console.error("Error getting redirect result:", error);
-      })
-      .finally(() => {
-         // Después de verificar el redirect, configuramos el listener normal.
-        const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-          setUser(firebaseUser);
-          
-          if (firebaseUser) {
-            const role = localStorage.getItem('userRole');
-            setUserRole(role);
-          } else {
-            setUserRole(null);
-            localStorage.removeItem('userRole');
-          }
-          
-          setLoading(false);
-        });
+    };
 
-        return () => unsubscribe();
+    const unsubscribePromise = checkRedirect();
+
+    return () => {
+      unsubscribePromise.then(unsubscribe => {
+        if (unsubscribe) unsubscribe();
       });
-
+    };
   }, []);
 
   const loginWithGoogle = async (role: 'asesor' | 'encargado') => {
@@ -64,6 +70,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       await signInWithRedirect(auth, provider);
     } catch (error: any) {
       console.error('❌ Error en login con Google:', error.message);
+      // Re-throw para manejarlo en el componente si es necesario
+      throw error;
+    }
+  };
+
+  const loginWithEmail = async (email: string, password: string, role: 'asesor' | 'encargado') => {
+    try {
+      localStorage.setItem('userRole', role);
+      await signInWithEmailAndPassword(auth, email, password);
+      // onAuthStateChanged se encargará de la redirección
+    } catch (error: any) {
+      console.error('❌ Error en login con Email:', error.message);
+      // Limpiar rol si el login falla
+      localStorage.removeItem('userRole');
+      // Re-throw para que el formulario pueda mostrar un error
+      throw error;
     }
   };
 
@@ -86,6 +108,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     loading,
     userRole,
     loginWithGoogle,
+    loginWithEmail,
     logout,
   };
 

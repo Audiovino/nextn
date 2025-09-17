@@ -7,6 +7,8 @@ import { Home, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
@@ -14,10 +16,13 @@ import { useAuth } from "@/context/AuthContext";
 function LoginContent() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user, loading: authLoading, loginWithGoogle } = useAuth();
+  const { user, loading: authLoading, loginWithGoogle, loginWithEmail } = useAuth();
   
   const [role, setRole] = useState<"asesor" | "encargado" | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
 
   useEffect(() => {
     if (!authLoading && user) {
@@ -43,13 +48,40 @@ function LoginContent() {
     await loginWithGoogle(role);
   };
 
+  const handleEmailSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!email || !password) {
+      toast({
+        variant: "destructive",
+        title: "Campos requeridos",
+        description: "Por favor, ingresa tu email y contraseña.",
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await loginWithEmail(email, password, role || 'asesor');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Error al iniciar sesión",
+        description: "El email o la contraseña son incorrectos. Por favor, intentá de nuevo.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   if (authLoading || isSubmitting || user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-hero bg-cover bg-center">
         <div className="text-center text-white">
           <Loader2 className="animate-spin h-12 w-12 mx-auto text-white"/>
           <p className="mt-4 text-lg">
-            {isSubmitting ? "Redirigiendo a Google..." : "Verificando sesión..."}
+            {isSubmitting ? "Iniciando sesión..." : "Verificando sesión..."}
           </p>
         </div>
       </div>
@@ -104,6 +136,25 @@ function LoginContent() {
                 >
                     Soy Encargado
                 </Button>
+            </div>
+            
+            <form onSubmit={handleEmailSignIn} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input id="email" type="email" placeholder="tu@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="bg-slate-800/50 border-slate-600 text-white placeholder:text-slate-300" />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="password">Contraseña</Label>
+                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required className="bg-slate-800/50 border-slate-600 text-white" />
+              </div>
+              <Button type="submit" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Iniciar Sesión con Email"}
+              </Button>
+            </form>
+
+            <div className="relative">
+                <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-slate-700" /></div>
+                <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-slate-400 backdrop-blur-sm">O</span></div>
             </div>
 
             <Button 
