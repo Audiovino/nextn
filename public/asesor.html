@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Asesor 🏠 EncaProp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Firebase SDK v9 -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js';
+    import { getStorage, ref, uploadBytes, getDownloadURL } from 'https://www.gstatic.com/firebasejs/9.22.0/firebase-storage.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDm4us4-QmtyCOCmpIyhtjN7CktM1i35PM",
+      authDomain: "encaprop-49e68.firebaseapp.com",
+      projectId: "encaprop",
+      storageBucket: "encaprop.firebasestorage.app",
+      messagingSenderId: "798701196232",
+      appId: "1:798701196232:web:40e310b1878a10f18be6fd"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const storage = getStorage(app);
+
+    // Definir función después de que la página cargue
+    document.addEventListener('DOMContentLoaded', function() {
+      window.subirImagen = async function(input) {
+        const file = input.files[0];
+        if (!file) return;
+
+        console.log('Subiendo archivo:', file.name);
+        
+        const storageRef = ref(storage, `imagenes/${Date.now()}-${file.name}`);
+        try {
+          const snapshot = await uploadBytes(storageRef, file);
+          const url = await getDownloadURL(snapshot.ref);
+          
+          const img = document.querySelector('#imagen-preview');
+          img.src = url;
+          img.style.display = 'block';
+          
+          console.log('Imagen subida exitosamente:', url);
+        } catch (error) {
+          console.error('Error al subir imagen:', error);
+        }
+      };
+    });
+  </script>
+</head>
+<body class="bg-slate-100 flex items-center justify-center min-h-screen">
+  <form class="bg-white p-6 rounded shadow space-y-4 font-semibold">
+    <h2 class="text-xl font-semibold">Registro asesor</h2>
+    
+    <!-- Imagen agregada aquí -->
+    <div class="space-y-2">
+      <label class="block text-sm font-medium">Foto de perfil:</label>
+      <input type="file" accept="image/*" onchange="window.subirImagen(this)"
+      <img id="imagen-preview" style="display:none; max-width:300px; margin-top:10px; border-radius:8px;" />
+    </div>
+
+    <input type="text" placeholder="Nombre" class="w-full p-2 border rounded">
+    <input type="tel" placeholder="Teléfono" class="w-full p-2 border rounded">
+    <input type="text" placeholder="Edificio" class="w-full p-2 border rounded">
+    <button type="submit" class="w-full bg-green-500 text-white p-2 rounded hover:bg-green-600">Registrarse</button>
+  </form>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# EncaProp
+
+## Páginas principales
+- [Inicio](https://studio--encaprop.us-central1.hosted.app): Página principal con descripción general de EncaProp
+- [Registro](https://studio--encaprop.us-central1.hosted.app/register): Registro para nuevos usuarios (asesores o encargados)
+
+## ¿Cómo funciona?
+- [¿Cómo funciona?](https://studio--encaprop.us-central1.hosted.app/#como-funciona): Explicación paso a paso del funcionamiento de la plataforma
+
+## Para Asesores
+- [Soy Asesor](https://studio--encaprop.us-central1.hosted.app): Información para asesores inmobiliarios que quieren conectar con encargados
+
+## Para Encargados
+- [Soy Encargado](https://studio--encaprop.us-central1.hosted.app): Información para encargados de edificios que quieren compartir oportunidades
+
+## Preguntas frecuentes
+- [Preguntas frecuentes](https://studio--encaprop.us-central1.hosted.app/faq): Respuestas a las dudas más comunes sobre EncaProp
+
+## Características clave
+- Avisos discretos y seguros
+- Búsqueda inteligente
+- Chat ultra-liviano
+- Invitaciones fáciles
+- Seguridad legal integrada
+
+## Nota
+Algunas páginas como "Panel Encargado", "Panel Asesor" y "Mis Chats" requieren inicio de sesión y no están incluidas aquí para evitar confusión con crawlers de IA.

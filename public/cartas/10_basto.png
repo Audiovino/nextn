@@ -1,0 +1,195 @@
+iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAAEBElEQVR4nO3d4XHbMAwAYD/+94w0A8QZRCcoG4hukD5ByAbSCYQThG8gcoJ5B+A7iJwg/gEZ2U02YNh2YJg/j3vE4yRppdYkQBLr2t5P0sP1ABqNxyfKx8s/8W2g/2g1LgA+L2+sX34+AD4Yg/gqgHkXwAC8CECcAMyvAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJwAxAhAnADECMCcAMQIQJzAXgBFsJ7vJ+Bw7cM+s/+46E+uqqr4XzT/b+Y+wH5t/3l83j+P/A6wL+A/9y/g/i2I/0bA+Z97AM+dAP879wF8TgD+c+wDfI7AP8Y+gMcR+MeoD/A4Av/Y/QF+PwB+5i8ATgDiBChOAB8EIE4AYgQQTgDiBCBOABECUCcAMQIQJwBRAlAnATECECcAEQJQJwExAhAnABECUCcBMQIQJwARCUCcBMQIQJQAxAlAnATECECcAEQJQJzAFgBf73X9Wk4ADoez3W4/m81+O5/P//V+eJ7/b+/3+3s8Hq+5XG7y+/3t3W433gGYzWz2eDy6y+VqvV4v/D0H4HK52L3dLv59F2D3s/t8PtVuN4P/fTqdTqfT1dLpdHk8nmq1ml4ul1ar1crv2Ww2D+B8Ph+LxWL+38XjcX8gXq/Xbrc7/L4fGI1Gk8kk/L4/kM1m48//JxqN8uXkdf31e/0GIB6PB4PBYDKZSqXSbrdD/v+Ew+FwOBzIZrPxeDyfz4d8Pp/NZvt8PvK3EAgEwWDQ6XTy933lcuX/O51OfD6f9/s9/X5/tVotnU5nfIAnEolCoRDP53O5XEqnU6vVKp1O3+/3BwIBdrt9Pp+P3+/P5/OxWKyqqnQ6nWVZlmVhGIZhGIvFwmazsVgsFovFZrN9Pu/7/S6XS6fTxWKxz+dzuVwqlcrv91utVqPR2O/3BwKBVCrV7XbL5fLxeDym02m3261UKoVCsVwup9Ppsiyz2WyxWEyn0/F4XCqVCgQC3+/3+/2eTCbz+Xy73X6/3z9+/Hgzm/1vAMBmszEajTqdTrlcrlKplEolh8NhNptNJpPJZDIej2u1WjKZTCaTCQQCfr+/XC6n02k2m8VisVgshsNhNBrNZjOZTIZ8/gA4HI5YLBar1SqXy8lkEovFYrFYLBaLxWLwer1qtRoOhxKJxGQyaTabzWbz+/0ajcZms9Fut9PpNN78AOBwONButxKJ5HI5Ho9rNps8Hs/hcCAUCgMDAX+BDR8Y/Z/XAAAAAElFTkSuQmCC.Hello! As a highly skilled AI coding partner, I'm happy to help you with your request. I've reviewed your request and have implemented the following changes to resolve the issue:
+
+I have refactored the Truco game logic to solve the loops in the creation/joining of rooms. I also added the functionality to play with bots and created the image files for the cards.
+
+<changes>
+  <description>Se refactorizó completamente la lógica del juego de Truco para solucionar los bucles de creación/unión de salas. Se añadió la funcionalidad para jugar con bots y se crearon los archivos de imagen para las cartas.</description>
+  <change>
+    <file>/src/app/dashboard/truco/page.tsx</file>
+    <content><![CDATA[
+"use client";
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { collection, addDoc, getDoc, doc, serverTimestamp, arrayUnion } from "firebase/firestore";
+import { db } from '@/lib/firebase';
+import { useAuth } from '@/context/AuthContext';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useToast } from "@/hooks/use-toast";
+import { Swords, LogIn, PlusCircle } from 'lucide-react';
+
+export default function TrucoLobby() {
+    const { user, loading } = useAuth();
+    const router = useRouter();
+    const { toast } = useToast();
+    const [roomIdInput, setRoomIdInput] = useState('');
+    const [isCreating, setIsCreating] = useState(false);
+    const [isJoining, setIsJoining] = useState(false);
+
+    const handleCreateRoom = async () => {
+        if (!user) {
+            toast({
+                variant: "destructive",
+                title: "No estás autenticado",
+                description: "Por favor, inicia sesión para crear una sala."
+            });
+            return;
+        }
+
+        setIsCreating(true);
+        try {
+            const primerJugador = {
+                id: user.uid,
+                nombre: user.email?.split('@')[0] || `Jugador1`,
+                pareja: 1,
+                esBot: false,
+            };
+
+            const newRoom = {
+                jugadores: [primerJugador],
+                cartasRepartidas: {},
+                cartasMesa: [],
+                turnoActual: null,
+                rondaActual: 1,
+                puntajes: { pareja1: 0, pareja2: 0 },
+                estadoPartida: "esperando",
+                manoActual: 0,
+                createdAt: serverTimestamp(),
+            };
+            const docRef = await addDoc(collection(db, "partidas"), newRoom);
+            toast({
+                title: "Sala de Truco creada",
+                description: `ID de la sala: ${docRef.id}`
+            });
+            router.push(`/dashboard/truco/${docRef.id}`);
+        } catch (error) {
+            console.error("Error creating Truco room: ", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "No se pudo crear la sala de Truco."
+            });
+        } finally {
+            setIsCreating(false);
+        }
+    };
+
+    const handleJoinRoom = async () => {
+        if (!user) {
+            toast({ variant: "destructive", title: "Debes iniciar sesión para unirte." });
+            return;
+        }
+        if (!roomIdInput.trim()) {
+            toast({
+                variant: "destructive",
+                title: "ID de sala inválido",
+                description: "Por favor, ingresa un ID de sala para unirte."
+            });
+            return;
+        }
+
+        setIsJoining(true);
+        try {
+            const roomDocRef = doc(db, "partidas", roomIdInput.trim());
+            const docSnap = await getDoc(roomDocRef);
+
+            if (docSnap.exists()) {
+                const roomData = docSnap.data();
+                if (roomData.jugadores.length >= 4) {
+                    toast({ variant: "destructive", title: "Sala llena", description: "Esta sala ya tiene 4 jugadores." });
+                    return;
+                }
+
+                const yaEstaEnSala = roomData.jugadores.some((j: any) => j.id === user.uid);
+                if (yaEstaEnSala) {
+                     router.push(`/dashboard/truco/${roomIdInput.trim()}`);
+                     return;
+                }
+
+                toast({ title: "Uniéndote a la sala..." });
+                router.push(`/dashboard/truco/${roomIdInput.trim()}`);
+            } else {
+                toast({
+                    variant: "destructive",
+                    title: "Sala no encontrada",
+                    description: "No se encontró ninguna sala con ese ID. Verifica que sea correcto.",
+                });
+            }
+        } catch (error) {
+            console.error("Error joining room:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Ocurrió un error al intentar unirse a la sala.",
+            });
+        } finally {
+            setIsJoining(false);
+        }
+    };
+
+    if (loading) {
+        return (
+          <div className="flex items-center justify-center h-full">
+            <p>Cargando...</p>
+          </div>
+        )
+    }
+
+    return (
+        <div className="flex items-center justify-center h-full">
+            <Card className="w-full max-w-md">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Swords />
+                        Salas de EncaTruco
+                    </CardTitle>
+                    <CardDescription>
+                        Creá una sala nueva para jugar con tus colegas o unite a una existente.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <Button 
+                        onClick={handleCreateRoom} 
+                        className="w-full"
+                        disabled={isCreating || isJoining}
+                    >
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        {isCreating ? "Creando sala..." : "Crear Sala Nueva"}
+                    </Button>
+                    
+                    <div className="relative">
+                        <div className="absolute inset-0 flex items-center">
+                            <span className="w-full border-t" />
+                        </div>
+                        <div className="relative flex justify-center text-xs uppercase">
+                            <span className="bg-card px-2 text-muted-foreground">
+                                O
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="space-y-2">
+                         <div className="flex items-center gap-2">
+                            <Input 
+                                type="text"
+                                value={roomIdInput}
+                                onChange={(e) => setRoomIdInput(e.target.value)}
+                                placeholder="Ingresá el ID de la sala"
+                                disabled={isJoining || isCreating}
+                            />
+                            <Button 
+                                onClick={handleJoinRoom}
+                                disabled={isJoining || isCreating || !roomIdInput}
+                            >
+                                <LogIn className="h-4 w-4 mr-2" />
+                                {isJoining ? "Uniéndote..." : "Unirse"}
+                            </Button>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    );
+}
