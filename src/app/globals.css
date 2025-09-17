@@ -1,15 +1,21 @@
+<<<<<<< HEAD
 /* globals.css */
 
 /* ===================== */
 /* Tailwind directives   */
 /* ===================== */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+<<<<<<< HEAD
 /* ===================== */
 /* Variables CSS         */
 /* ===================== */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 :root {
   --background: 222.2 84% 4.9%;
   --foreground: 210 40% 100%;
@@ -55,6 +61,7 @@
   --ring: 212.7 26.8% 83.9%;
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Border utility         */
 /* ===================== */
@@ -67,6 +74,15 @@
 /* ===================== */
 body {
   @apply bg-background text-foreground;
+=======
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 }
 
 img {
@@ -74,17 +90,28 @@ img {
   height: auto;
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Backgrounds           */
 /* ===================== */
 .bg-hero {
   background-image: url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg');
   background-attachment: fixed;
+=======
+.bg-hero {
+    background-image: url('https://archive.org/download/fire-shot-capture-129-my-virtual-showroom-tu-apartamento-en-el-mejor-proyecto-ww/dreamina-2025-07-07-9841-video%20de%20vista%20aerea%20acercandose%20lentamn....jpeg');
+    background-attachment: fixed;
+}
+
+.text-shadow {
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 }
 
 .bg-metallic-gradient {
   background: linear-gradient(145deg, hsl(215 30% 25%), hsl(215 35% 15%));
 }
+<<<<<<< HEAD
 
 /* ===================== */
 /* Text utilities        */
@@ -102,6 +129,15 @@ img {
 /* ===================== */
 /* 3D transforms         */
 /* ===================== */
+=======
+.text-metallic {
+    color: hsl(210 40% 90%);
+}
+.text-metallic-strong {
+    color: hsl(210 40% 98%);
+}
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .perspective-1000 {
   perspective: 1000px;
 }
@@ -112,9 +148,12 @@ img {
   backface-visibility: hidden;
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Header                */
 /* ===================== */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .header-sticky {
   position: sticky;
   top: 0;
@@ -123,23 +162,38 @@ img {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+<<<<<<< HEAD
 .header-default {
   background-color: hsla(220, 13%, 18%, 0.8);
 }
+=======
+
+.header-default {
+  background-color: hsla(220, 13%, 18%, 0.8);
+}
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .header-scrolled {
   background-color: hsla(220, 13%, 18%, 0.95);
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 @supports not (backdrop-filter: blur(12px)) {
   .header-sticky {
     background-color: hsla(var(--background), 0.98);
   }
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Nav bar               */
 /* ===================== */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .nav-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -150,6 +204,10 @@ img {
     padding: 0 2rem;
   }
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .nav-content {
   display: flex;
   align-items: center;
@@ -162,6 +220,10 @@ img {
     height: 5rem;
   }
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .nav-link {
   color: #FFF;
   text-decoration: none;
@@ -183,28 +245,47 @@ img {
   box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.5);
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Mobile menu           */
 /* ===================== */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .mobile-menu {
   overflow: hidden;
   transition: all 0.3s ease;
   border-top: 1px solid rgba(51, 65, 85, 0.3);
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .mobile-menu.open {
   max-height: 20rem; 
   opacity: 1;
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .mobile-menu.closed {
   max-height: 0;
   opacity: 0;
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .mobile-menu-content {
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .mobile-menu-link {
   display: block;
   padding: 1rem;
@@ -214,15 +295,26 @@ img {
   transition: background-color 0.15s ease;
   min-height: 44px;
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .mobile-menu-link:hover {
   background-color: rgba(51, 65, 85, 0.3);
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Main container & content */
 .main-container {
   flex: 1;
 }
+=======
+.main-container {
+  flex: 1;
+}
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .content-section {
   padding: 4rem 1rem;
 }
@@ -232,8 +324,11 @@ img {
   }
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Buttons               */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .btn {
   display: inline-flex;
   align-items: center;
@@ -248,6 +343,10 @@ img {
   transition: all 0.15s ease;
   min-height: 44px;
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .btn-primary {
   background: linear-gradient(145deg, hsl(210, 15%, 40%), hsl(210, 15%, 20%));
   color: white;
@@ -257,6 +356,10 @@ img {
   background: linear-gradient(145deg, hsl(210, 15%, 45%), hsl(210, 15%, 25%));
   transform: scale(1.05);
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .btn-secondary {
   background: transparent;
   color: white;
@@ -268,8 +371,11 @@ img {
   background-color: rgba(255, 255, 255, 0.1);
 }
 
+<<<<<<< HEAD
 /* ===================== */
 /* Animations             */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .fade-in {
   opacity: 0;
   transform: translateY(2rem);
@@ -279,6 +385,10 @@ img {
   opacity: 1;
   transform: translateY(0);
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .scroll-indicator {
   position: absolute;
   bottom: 2rem;
@@ -303,6 +413,7 @@ img {
   border-radius: 0.125rem;
   animation: pulse 2s infinite;
 }
+<<<<<<< HEAD
 @keyframes bounce {
   0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
   40% { transform: translateX(-50%) translateY(-10px); }
@@ -315,6 +426,29 @@ img {
 
 /* ===================== */
 /* Footer                */
+=======
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  40% {
+    transform: translateX(-50%) translateY(-10px);
+  }
+  60% {
+    transform: translateX(-50%) translateY(-5px);
+  }
+}
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .footer {
   background-color: #0f172a;
   color: white;
@@ -343,19 +477,33 @@ img {
 .footer-link:hover {
   color: white;
 }
+<<<<<<< HEAD
 
 /* ===================== */
 /* Misc                  */
+=======
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
 .will-change-transform {
   will-change: transform;
 }
 
+<<<<<<< HEAD
 /* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
+=======
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> a99191b41823872a1c31a4ffefdd193d4b7d1921
